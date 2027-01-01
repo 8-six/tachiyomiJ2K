@@ -48,6 +48,10 @@ data class TrackWorkMetadata(
         val number: Double?
             get() = index?.toDoubleOrNull()
 
+        /** Whether it is the front of the work, as far as the tracker says; see [CoverFront]. */
+        val isFront: Boolean
+            get() = CoverFront.isShownBy(type = type, note = note)
+
         internal val quality: CoverQuality
             get() = CoverQuality.ofSize(width = width, height = height)
     }

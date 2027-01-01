@@ -117,7 +117,7 @@
     <string name="auto_sync_tracker_details_on_refresh">Manter detalhes sincronizados</string>
     <string name="auto_sync_tracker_details_on_refresh_summary">Também sincroniza os detalhes sempre que o rastreamento é atualizado, como ao abrir uma série</string>
     <string name="tracker_details_overwrite_edits">Substituir detalhes que editei</string>
-    <string name="tracker_details_overwrite_edits_summary">Para sincronizações automáticas. Sincronizar manualmente sempre substitui os detalhes escolhidos para sincronizar</string>
+    <string name="tracker_details_overwrite_edits_summary">Para sincronizações automáticas; a manual sempre substitui. Uma capa escolhida por você nunca é substituída</string>
     <string name="tracker_details_cover">Capa</string>
     <string name="tracker_details_cover_selection_summary">A mais recente com boa nitidez; uma capa pequena só entra quando não há outra melhor</string>
     <string name="tracker_details_cover_best_quality">A melhor de todos os serviços</string>

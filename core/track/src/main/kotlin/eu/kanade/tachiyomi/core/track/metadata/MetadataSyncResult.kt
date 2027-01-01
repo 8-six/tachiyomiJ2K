@@ -12,9 +12,13 @@ sealed interface MetadataSyncResult {
         val reasons: List<String>,
     ) : MetadataSyncResult
 
-    /** The details that changed, and what went wrong without stopping the sync, like a cover that didn't load. */
+    /**
+     * The details that changed, and what went wrong without stopping the sync, like a cover that didn't load.
+     * [isCoverMissed] when a cover was wanted and none of those offered could be had.
+     */
     data class Synced(
         val changed: Set<Field>,
         val warnings: List<String> = emptyList(),
+        val isCoverMissed: Boolean = false,
     ) : MetadataSyncResult
 }

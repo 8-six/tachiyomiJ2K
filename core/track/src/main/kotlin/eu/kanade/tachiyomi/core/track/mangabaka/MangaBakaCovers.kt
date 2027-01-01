@@ -4,13 +4,14 @@ import eu.kanade.tachiyomi.core.track.mangabaka.MangaBakaMetadataOptions.Compani
 import eu.kanade.tachiyomi.core.track.mangabaka.MangaBakaMetadataOptions.Companion.COVER_LATEST
 import eu.kanade.tachiyomi.core.track.mangabaka.MangaBakaMetadataOptions.Companion.COVER_TYPE_ANY
 import eu.kanade.tachiyomi.core.track.mangabaka.MangaBakaMetadataOptions.Companion.LANGUAGE_ANY
+import eu.kanade.tachiyomi.core.track.metadata.CoverFront
 import eu.kanade.tachiyomi.core.track.metadata.CoverQuality
 
 /** Picks one of the extra covers (volumes, seasons, ...) MangaBaka keeps for a series, as J2K's `MangaBakaCovers`. */
 internal object MangaBakaCovers {
     /**
      * The cover [options] ask for: with [MangaBakaMetadataOptions.coverMode] [COVER_LATEST] the highest numbered one,
-     * with [COVER_FIRST] the lowest, of the type the options name and, unless they allow any, rated safe. A cover that
+     * with [COVER_FIRST] the lowest, of the type the options name, or any front cover, and, unless they allow any, rated safe. A cover that
      * is too small to be sharp is only taken when every other one is.
      *
      * @param images the extra covers of the series.
@@ -31,7 +32,7 @@ internal object MangaBakaCovers {
                 .asSequence()
                 .filter { it.url != null }
                 .filter { !options.isCoverSafeOnly || it.contentRating == null || it.isSafe() }
-                .filter { options.coverType == COVER_TYPE_ANY || it.type.equals(options.coverType, ignoreCase = true) }
+                .filter { it.isOfType(options.coverType) }
                 .filter { language == LANGUAGE_ANY || language.isEmpty() || it.matchesLanguage(language) }
                 .toList()
 
@@ -60,6 +61,14 @@ internal object MangaBakaCovers {
             else -> null
         }
     }
+
+    // Any type is any that shows the front: MangaBaka keeps back covers and posters next to them as "other".
+    private fun MangaBakaImage.isOfType(wanted: String): Boolean =
+        if (wanted == COVER_TYPE_ANY) {
+            CoverFront.isShownBy(type = type, note = note)
+        } else {
+            type.equals(wanted, ignoreCase = true)
+        }
 
     private fun MangaBakaImage.isSafe(): Boolean = contentRating == MangaBakaItem.SAFE_RATING
 

@@ -59,7 +59,12 @@ internal class TrackerEntryMetadata(
         }
 
     override suspend fun cover(url: String): CoverChange =
-        attempt("load a cover") { metadata.loadCover(url) } ?: CoverChange.Keep
+        attempt("load a cover") {
+            val (cover, problem) = metadata.loadCover(url)
+
+            problem?.let { reason -> logger.warning("A cover was not loaded: $reason") }
+            cover
+        } ?: CoverChange.Keep
 
     override suspend fun services(key: WorkKey): List<EntryDetailsService> =
         attempt("list the services") {
@@ -77,7 +82,13 @@ internal class TrackerEntryMetadata(
             }
 
             is MetadataSyncResult.Synced -> {
-                if (result.changed.isEmpty()) EntrySyncResult.UNCHANGED else EntrySyncResult.SYNCED
+                result.warnings.forEach { reason -> logger.warning("Details synced in part: $reason") }
+
+                when {
+                    result.isCoverMissed -> EntrySyncResult.SYNCED_WITHOUT_COVER
+                    result.changed.isEmpty() -> EntrySyncResult.UNCHANGED
+                    else -> EntrySyncResult.SYNCED
+                }
             }
         }
 

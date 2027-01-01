@@ -168,6 +168,7 @@ private fun syncText(result: EntrySyncResult): String =
     stringResource(
         when (result) {
             EntrySyncResult.SYNCED -> R.string.entry_sync_done
+            EntrySyncResult.SYNCED_WITHOUT_COVER -> R.string.entry_sync_without_cover
             EntrySyncResult.UNCHANGED -> R.string.entry_sync_unchanged
             EntrySyncResult.NO_SOURCES -> R.string.entry_sync_no_sources
             EntrySyncResult.FAILED -> R.string.entry_sync_failed

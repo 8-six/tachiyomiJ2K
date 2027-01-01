@@ -28,6 +28,7 @@ import eu.kanade.tachiyomi.core.track.sync.TrackedWorks
 import eu.kanade.tachiyomi.data.download.DownloadNetworkStatus
 import eu.kanade.tachiyomi.data.entry.CachedEntryMetadata
 import eu.kanade.tachiyomi.data.entry.CoverChoicePrefetch
+import eu.kanade.tachiyomi.data.entry.CoverShrinker
 import eu.kanade.tachiyomi.data.entry.TrackerEntryMetadata
 import eu.kanade.tachiyomi.data.track.AppTrackRefresher
 import eu.kanade.tachiyomi.data.track.AppTrackers
@@ -154,6 +155,7 @@ object TrackingBindings {
             custom = editing.custom,
             client = network.client,
             settings = { details.read().metadataSettings() },
+            shrinkCover = CoverShrinker::shrink,
         )
     }
 

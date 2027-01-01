@@ -1,11 +1,13 @@
 package eu.kanade.tachiyomi.core.track.metadata
 
 import eu.kanade.tachiyomi.core.data.CoverChange
+import eu.kanade.tachiyomi.core.data.WorkCustomCover
 import eu.kanade.tachiyomi.core.data.WorkCustomInfo
 import eu.kanade.tachiyomi.core.track.Track
 import eu.kanade.tachiyomi.core.track.TrackSearch
 import eu.kanade.tachiyomi.core.track.TrackerException
 import eu.kanade.tachiyomi.core.track.TrackerIds
+import eu.kanade.tachiyomi.core.track.metadata.TrackWorkMetadata.CoverCandidate
 import eu.kanade.tachiyomi.core.track.metadata.TrackWorkMetadata.Field
 import kotlinx.coroutines.test.runTest
 import mockwebserver3.MockResponse
@@ -13,6 +15,7 @@ import mockwebserver3.MockWebServer
 import okio.Buffer
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.BeforeEach
@@ -283,8 +286,65 @@ class TrackMetadataSyncTest {
 
                 assertEquals(setOf(Field.TITLE), result.changed)
                 assertEquals(1, result.warnings.size)
+                assertTrue(result.isCoverMissed)
                 assertEquals("Baka", edits()?.title)
                 assertNull(custom.cover(key))
+            }
+        }
+
+    @Test
+    fun `a cover that fails to load gives way to the next best`() =
+        runTest {
+            withMetadataFixture(this) {
+                val best = CoverCandidate(url = server.url("/best.png").toString(), width = 900, height = 1300)
+                val next = CoverCandidate(url = server.url("/next.png").toString(), width = 700, height = 1000)
+
+                link(mangaBaka)
+                server.enqueue(MockResponse.Builder().code(HTTP_NOT_FOUND).build())
+                server.enqueue(cover())
+                mangaBaka.details = TrackWorkMetadata(coverUrl = next.url, covers = listOf(next, best))
+
+                val result = sync.sync(key = key, overwrite = false) as MetadataSyncResult.Synced
+
+                assertEquals(setOf(Field.COVER), result.changed)
+                assertFalse(result.isCoverMissed)
+                assertEquals("/best.png", server.takeRequest().url.encodedPath)
+                assertEquals("/next.png", server.takeRequest().url.encodedPath)
+                assertTrue(COVER.contentEquals(custom.cover(key)))
+            }
+        }
+
+    @Test
+    fun `a cover too large to keep is made smaller`() =
+        runTest {
+            withMetadataFixture(this) {
+                link(mangaBaka)
+                server.enqueue(cover(ByteArray(WorkCustomCover.MAX_BYTES + 1)))
+                mangaBaka.details = TrackWorkMetadata(coverUrl = server.url("/huge.png").toString())
+                shrinkCover = { COVER }
+
+                assertEquals(
+                    MetadataSyncResult.Synced(setOf(Field.COVER)),
+                    sync.sync(key = key, overwrite = false),
+                )
+                assertTrue(COVER.contentEquals(custom.cover(key)))
+            }
+        }
+
+    @Test
+    fun `a cover the user picked stays, even when overwriting`() =
+        runTest {
+            withMetadataFixture(this) {
+                link(mangaBaka)
+                custom.edit(key = key, info = WorkCustomInfo(author = "Mine"), cover = CoverChange.Replace(NEW_COVER))
+                mangaBaka.details = TrackWorkMetadata(authors = "A", coverUrl = server.url("/1.png").toString())
+
+                assertEquals(
+                    MetadataSyncResult.Synced(setOf(Field.AUTHORS)),
+                    sync.sync(key = key, overwrite = true),
+                )
+                assertTrue(NEW_COVER.contentEquals(custom.cover(key)))
+                assertEquals(0, server.requestCount)
             }
         }
 

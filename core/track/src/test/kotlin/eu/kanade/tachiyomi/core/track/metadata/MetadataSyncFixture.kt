@@ -37,6 +37,7 @@ internal class MetadataSyncFixture(
     val custom = LibraryEditingRepository(database, dispatcher).custom
     var settings = TrackMetadataSettings()
     var client: OkHttpClient = OkHttpClient()
+    var shrinkCover: (ByteArray) -> ByteArray? = { null }
 
     val sync: TrackMetadataSync
         get() =
@@ -47,6 +48,7 @@ internal class MetadataSyncFixture(
                 custom = custom,
                 client = client,
                 settings = { settings },
+                shrinkCover = { bytes -> shrinkCover(bytes) },
             )
 
     init {

@@ -13,7 +13,13 @@ class CoverChooserTest {
         vararg candidates: CoverCandidate,
         sizes: Map<String, Pair<Int, Int>> = emptyMap(),
     ): CoverCandidate? =
-        CoverChooser.choose(candidates.toList()) { url ->
+        rank(*candidates, sizes = sizes).firstOrNull()
+
+    private suspend fun rank(
+        vararg candidates: CoverCandidate,
+        sizes: Map<String, Pair<Int, Int>> = emptyMap(),
+    ): List<CoverCandidate> =
+        CoverChooser.rank(candidates.toList()) { url ->
             measured += url
             sizes[url]
         }
@@ -120,5 +126,25 @@ class CoverChooserTest {
             assertEquals("only", choose(CoverCandidate(url = "only"))?.url)
             assertEquals(emptyList<String>(), measured)
             assertNull(choose())
+        }
+
+    @Test
+    fun `the covers come from the best to the worst, without those that don't show the front`() =
+        runTest {
+            val ranked =
+                rank(
+                    CoverCandidate(url = "old", width = 690, height = 1000, type = "volume", index = "1"),
+                    CoverCandidate(url = "poster", width = 2000, height = 3000, type = "other", index = "9"),
+                    CoverCandidate(url = "new", width = 690, height = 1000, type = "volume", index = "8"),
+                    CoverCandidate(url = "back", width = 690, height = 1000, type = "volume", note = "Back cover"),
+                )
+
+            assertEquals(listOf("new", "old"), ranked.map { it.url })
+        }
+
+    @Test
+    fun `a cover that doesn't show the front is better than none`() =
+        runTest {
+            assertEquals("poster", choose(CoverCandidate(url = "poster", type = "other"))?.url)
         }
 }

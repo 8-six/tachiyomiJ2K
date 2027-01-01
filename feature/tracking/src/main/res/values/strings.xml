@@ -117,7 +117,7 @@
     <string name="auto_sync_tracker_details_on_refresh">Keep details in sync</string>
     <string name="auto_sync_tracker_details_on_refresh_summary">Also sync details whenever tracking is refreshed, like when opening a series</string>
     <string name="tracker_details_overwrite_edits">Replace details I edited</string>
-    <string name="tracker_details_overwrite_edits_summary">For automatic syncs. Syncing by hand always replaces the details you chose to sync</string>
+    <string name="tracker_details_overwrite_edits_summary">For automatic syncs; syncing by hand always replaces them. A cover you picked yourself is never replaced</string>
     <string name="tracker_details_cover">Cover</string>
     <string name="tracker_details_cover_selection_summary">The newest one that is sharp enough; a small cover is only taken when there is no better one</string>
     <string name="tracker_details_cover_best_quality">The best of all trackers</string>

@@ -97,6 +97,14 @@ class MangaBakaCoversTest {
     }
 
     @Test
+    fun `any type is any that shows the front`() {
+        val fronts = images.filter { it.type != "other" }.map { it.url }
+
+        assertEquals(24, fronts.size)
+        assertNull(choose(COVER_LATEST, list = images.filter { it.type == "other" }))
+    }
+
+    @Test
     fun `no cover left after filtering gives nothing`() {
         assertNull(choose(COVER_LATEST, language = "de"))
         assertNull(choose(COVER_LATEST, list = emptyList()))

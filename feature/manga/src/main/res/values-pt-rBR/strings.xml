@@ -256,6 +256,7 @@
     <string name="entry_tracking_refresh">Atualizar rastreamento</string>
     <string name="entry_tracking_refreshed">Rastreamento atualizado</string>
     <string name="entry_sync_done">Detalhes sincronizados</string>
+    <string name="entry_sync_without_cover">Detalhes sincronizados, mas nenhuma capa pôde ser carregada</string>
     <string name="entry_sync_unchanged">Os detalhes já estavam atualizados</string>
     <string name="entry_sync_no_sources">Nenhum serviço tem detalhes desta série</string>
     <string name="entry_sync_failed">Não foi possível sincronizar os detalhes</string>

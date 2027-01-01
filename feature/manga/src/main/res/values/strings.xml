@@ -254,6 +254,7 @@
     <string name="entry_tracking_refresh">Refresh tracking</string>
     <string name="entry_tracking_refreshed">Tracking refreshed</string>
     <string name="entry_sync_done">Details synced</string>
+    <string name="entry_sync_without_cover">Details synced, but no cover could be loaded</string>
     <string name="entry_sync_unchanged">Details were already up to date</string>
     <string name="entry_sync_no_sources">No tracker has details for this entry</string>
     <string name="entry_sync_failed">Could not sync the details</string>

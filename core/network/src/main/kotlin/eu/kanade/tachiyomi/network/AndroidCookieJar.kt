@@ -84,8 +84,9 @@ class AndroidCookieJar : CookieJar {
         return selected.size
     }
 
+    // With a callback the WebView wants a thread with a looper, and throws on any other.
     fun removeAll() {
-        manager?.removeAllCookies {}
+        manager?.removeAllCookies(null)
     }
 
     private companion object {

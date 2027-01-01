@@ -3,12 +3,15 @@ package eu.kanade.tachiyomi.network
 import okhttp3.Cookie
 import okhttp3.HttpUrl.Companion.toHttpUrl
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
+import java.util.concurrent.atomic.AtomicReference
+import kotlin.concurrent.thread
 
 @RunWith(RobolectricTestRunner::class)
 class AndroidCookieJarTest {
@@ -37,6 +40,18 @@ class AndroidCookieJarTest {
 
         assertEquals(listOf("s1"), sameHost.map { it.value })
         assertTrue(otherHost.isEmpty())
+    }
+
+    @Test
+    @Config(shadows = [LooperCookieManager::class])
+    fun `cookies are cleared from a thread without a looper`() {
+        val failure = AtomicReference<Throwable>()
+
+        jar.saveFromResponse(httpsUrl, listOf(checkNotNull(Cookie.parse(httpsUrl, "session=s1"))))
+        thread { runCatching { jar.removeAll() }.onFailure(failure::set) }.join()
+
+        assertNull(failure.get())
+        assertTrue(jar.get(httpsUrl).isEmpty())
     }
 
     @Test

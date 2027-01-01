@@ -1,6 +1,7 @@
 package eu.kanade.tachiyomi.core.ui.components
 
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.toPixelMap
@@ -26,6 +27,7 @@ class ChapterDownloadButtonTest {
     val composeRule = createComposeRule()
 
     private var status by mutableStateOf(ChapterDownloadStatus.DOWNLOADING)
+    private var progress by mutableFloatStateOf(0f)
 
     @Test
     fun `a download that finishes shows a check for a moment, then the saved arrow`() {
@@ -51,6 +53,30 @@ class ChapterDownloadButtonTest {
     }
 
     @Test
+    fun `the ring keeps moving between two pages`() {
+        composeRule.setContent {
+            TachiTheme(dynamicColor = false) {
+                ChapterDownloadButton(download = ChapterDownload(status, progress), onAction = {})
+            }
+        }
+
+        composeRule.mainClock.autoAdvance = false
+
+        PAGES.forEach { page ->
+            composeRule.mainClock.advanceTimeBy(PAGE)
+            composeRule.runOnUiThread { progress = page }
+        }
+
+        val looks =
+            List(MOMENTS) {
+                composeRule.mainClock.advanceTimeBy(PAGE / MOMENTS / 2)
+                pixels()
+            }
+
+        assertEquals(looks.size, looks.distinct().size)
+    }
+
+    @Test
     fun `a chapter found on the disk was not just downloaded`() {
         val isFinished =
             isDownloadFinished(
@@ -68,6 +94,10 @@ class ChapterDownloadButtonTest {
     }
 
     private companion object {
+        val PAGES = listOf(0.1f, 0.2f, 0.3f)
+
+        const val PAGE = 1_600L
+        const val MOMENTS = 5
         const val FADED_IN = 500L
         const val LONG_AFTER = 2_000L
     }

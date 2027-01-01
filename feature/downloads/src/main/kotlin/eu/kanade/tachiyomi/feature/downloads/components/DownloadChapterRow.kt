@@ -20,6 +20,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import eu.kanade.tachiyomi.core.designsystem.theme.LocalTachiSpacing
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
 import eu.kanade.tachiyomi.core.ui.components.TachiLinearProgress
+import eu.kanade.tachiyomi.core.ui.components.rememberSteadyProgress
 import eu.kanade.tachiyomi.core.ui.components.trailingIconEdge
 import eu.kanade.tachiyomi.feature.downloads.R
 import eu.kanade.tachiyomi.feature.downloads.state.DownloadItem
@@ -118,7 +119,10 @@ private fun DownloadChapterStatus(
             if (item.totalPages == 0) {
                 TachiLinearProgress(modifier = Modifier.fillMaxWidth())
             } else {
-                TachiLinearProgress(progress = { item.progress }, modifier = Modifier.fillMaxWidth())
+                TachiLinearProgress(
+                    progress = rememberSteadyProgress(item.progress),
+                    modifier = Modifier.fillMaxWidth(),
+                )
             }
         }
     }

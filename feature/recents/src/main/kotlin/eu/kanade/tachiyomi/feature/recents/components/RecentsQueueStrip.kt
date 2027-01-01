@@ -18,6 +18,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -37,6 +38,7 @@ import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
 import eu.kanade.tachiyomi.core.designsystem.theme.scaled
 import eu.kanade.tachiyomi.core.ui.components.LocalBottomBarPadding
 import eu.kanade.tachiyomi.core.ui.components.TachiLinearProgress
+import eu.kanade.tachiyomi.core.ui.components.rememberSteadyProgress
 import eu.kanade.tachiyomi.feature.recents.R
 import eu.kanade.tachiyomi.feature.recents.state.RecentsQueue
 import eu.kanade.tachiyomi.feature.recents.state.RecentsQueueHold
@@ -99,7 +101,10 @@ internal fun RecentsQueueStrip(
             )
         }
 
-        TachiLinearProgress(modifier = Modifier.fillMaxWidth(), progress = { queue.progress })
+        // The next chapter starts from its own progress instead of from where the last one ended.
+        key(queue.workTitle, queue.chapterTitle) {
+            TachiLinearProgress(modifier = Modifier.fillMaxWidth(), progress = rememberSteadyProgress(queue.progress))
+        }
     }
 }
 

@@ -13,8 +13,10 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.ReadOnlyComposable
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
@@ -140,7 +142,7 @@ private fun DownloadGlyph(
     if (hasChanged) {
         MovingGlyph(from = first, to = look, sign = download.status.sign(hasCheck))
     } else {
-        GlyphFrame(look = { look }, sign = download.status.sign(hasCheck))
+        GlyphFrame(look = { look }, progress = { look.progress }, sign = download.status.sign(hasCheck))
     }
 }
 
@@ -155,17 +157,20 @@ private fun MovingGlyph(
     val tint = remember { Animatable(from.tint) }
     val fill = remember { Animatable(from.fill) }
     val ring = remember { Animatable(from.ring) }
-    val progress = remember { Animatable(from.progress) }
+    // A ring that fades out keeps what it showed, so a cancelled download does not run back.
+    var kept by remember { mutableFloatStateOf(from.progress) }
+    val progress = rememberSteadyProgress(progress = kept, start = from.progress)
     val color = motion.defaultEffectsSpec<Color>()
     val amount = motion.defaultEffectsSpec<Float>()
-    val advance = motion.slowEffectsSpec<Float>()
 
-    LaunchedEffect(to) {
+    SideEffect { if (to.ring > 0f || to.progress > 0f) kept = to.progress }
+
+    // Each page that ends leaves the rest of the glyph alone.
+    LaunchedEffect(to.copy(progress = 0f)) {
         launch { outline.animateTo(targetValue = to.outline, animationSpec = color) }
         launch { tint.animateTo(targetValue = to.tint, animationSpec = color) }
         launch { fill.animateTo(targetValue = to.fill, animationSpec = amount) }
         launch { ring.animateTo(targetValue = to.ring, animationSpec = amount) }
-        launch { progress.animateTo(targetValue = to.progress, animationSpec = advance) }
     }
 
     GlyphFrame(
@@ -175,9 +180,10 @@ private fun MovingGlyph(
                 tint = tint.value,
                 fill = fill.value,
                 ring = ring.value,
-                progress = progress.value,
+                progress = kept,
             )
         },
+        progress = progress,
         sign = sign,
     )
 }
@@ -251,6 +257,7 @@ private fun downloadLook(download: ChapterDownload): DownloadGlyphLook {
 @Composable
 private fun GlyphFrame(
     look: () -> DownloadGlyphLook,
+    progress: () -> Float,
     sign: DownloadSign,
 ) {
     val filling = MaterialTheme.colorScheme.primary
@@ -274,7 +281,7 @@ private fun GlyphFrame(
     ) {
         if (isRingShown) {
             TachiProgressRing(
-                progress = { look().progress },
+                progress = progress,
                 modifier = Modifier.size(CircleSize).graphicsLayer { alpha = look().ring },
                 strokeWidth = 2.dp,
             )

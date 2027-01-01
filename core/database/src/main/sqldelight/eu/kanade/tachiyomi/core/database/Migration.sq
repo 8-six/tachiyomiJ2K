@@ -3,3 +3,7 @@ UPDATE work SET favorite = ? WHERE source_id = ? AND path = ?;
 
 deleteTrackingByKey:
 DELETE FROM tracking WHERE work_id = ? AND sync_id = ?;
+
+-- What J2K carries to the chapter that replaces the old one, besides its reading state.
+updateChapterMarks:
+UPDATE chapter SET bookmark_color = ?, blacklisted = ?, date_fetch = ? WHERE work_id = ? AND path = ?;

@@ -3,6 +3,7 @@ package eu.kanade.tachiyomi.core.data.migration
 import app.cash.sqldelight.driver.jdbc.sqlite.JdbcSqliteDriver
 import eu.kanade.tachiyomi.core.data.CategoryKey
 import eu.kanade.tachiyomi.core.data.CategoryRecord
+import eu.kanade.tachiyomi.core.data.ChapterRecord
 import eu.kanade.tachiyomi.core.data.HistoryRecord
 import eu.kanade.tachiyomi.core.data.LibraryRepository
 import eu.kanade.tachiyomi.core.data.LibraryState
@@ -181,6 +182,41 @@ class MigrationApplyTest {
                     assertInstanceOf(MigrationPlanRejectedException::class.java, result.exceptionOrNull())
                     assertEquals(before, library.fullSnapshot())
                 }
+            }
+        }
+
+    @Test
+    fun `a chapter keeps its bookmark color and its place out of the list in the new source`() =
+        runTest {
+            val dispatcher = StandardTestDispatcher(testScheduler)
+
+            JdbcSqliteDriver(JdbcSqliteDriver.IN_MEMORY, schema = TachiDatabase.Schema).use { driver ->
+                val library = LibraryRepository(TachiDatabase(driver), dispatcher)
+                val seed = seedState(kind = MediaKind.MANGA)
+                val marked =
+                    ChapterRecord(
+                        path = "/s1",
+                        title = "Chapter 1",
+                        isBookmarked = true,
+                        bookmarkColor = 7,
+                        isBlacklisted = true,
+                        dateFetch = 500,
+                    )
+
+                library
+                    .restore(seed.copy(works = seed.works.map { work -> work.copy(chapterDetails = listOf(marked)) }))
+
+                val plan = planFor(kind = MediaKind.MANGA, mode = MigrationMode.COPY, now = 900)
+
+                assertTrue(MigrationRepository(TachiDatabase(driver), dispatcher).apply(plan).isSuccess)
+
+                val queries = TachiDatabase(driver).libraryQueries
+                val destination = queries.workByKey(2, "/dest").executeAsOne()
+                val copied = queries.chapterByKey(destination.id, "/d1").executeAsOne()
+
+                assertEquals(7, copied.bookmark_color)
+                assertTrue(copied.blacklisted)
+                assertEquals(500, copied.date_fetch)
             }
         }
 

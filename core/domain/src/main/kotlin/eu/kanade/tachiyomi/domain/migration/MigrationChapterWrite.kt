@@ -9,4 +9,6 @@ data class MigrationChapterWrite(
     val position: ReadingPosition,
     val isRead: Boolean,
     val isBookmarked: Boolean,
+    /** The chapters of the source work that this one stands for. */
+    val sourcePaths: List<String> = emptyList(),
 )

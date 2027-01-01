@@ -141,6 +141,46 @@ class MigrationOnlineTest {
         }
 
     @Test
+    fun `preparing a stored destination keeps genres the source left out and takes the chapter memo`() =
+        runTest {
+            val dispatcher = StandardTestDispatcher(testScheduler)
+            val candidate = onlineCandidate(key = onlineKey, sourceName = "Source Two")
+            val first = onlineDestination()
+            val memo = """{"id":1}"""
+            val second =
+                first.copy(genres = emptyList(), chapters = first.chapters.map { chapter -> chapter.copy(memo = memo) })
+
+            JdbcSqliteDriver(JdbcSqliteDriver.IN_MEMORY, schema = TachiDatabase.Schema).use { driver ->
+                val database = TachiDatabase(driver)
+                val library = LibraryRepository(database, dispatcher)
+
+                library.restore(seedState())
+
+                for (destination in listOf(first, second)) {
+                    val online = FakeOnlineSource(destination = destination)
+
+                    MigrationRepository(database, dispatcher, online).prepareOnlineDestination(candidate)
+                }
+
+                val prepared = library.fullSnapshot().works.single { work -> work.work.key == onlineKey }
+                val workId =
+                    database.libraryQueries
+                        .workByKey(onlineKey.sourceId, onlineKey.path)
+                        .executeAsOne()
+                        .id
+
+                assertEquals(listOf("Action", "Drama"), prepared.metadata.genres)
+                assertEquals(
+                    memo,
+                    database.libraryQueries
+                        .chapterByKey(workId, "/ch1")
+                        .executeAsOne()
+                        .memo,
+                )
+            }
+        }
+
+    @Test
     fun `a failed fetch leaves the library unchanged`() =
         runTest {
             val dispatcher = StandardTestDispatcher(testScheduler)

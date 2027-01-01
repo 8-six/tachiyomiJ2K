@@ -604,6 +604,9 @@ UPDATE chapter SET
     title = ?, scanlator = ?, chapter_number = ?, date_upload = ?, source_order = ?, memo = ?
 WHERE work_id = ? AND path = ?;
 
+updateChapterMemo:
+UPDATE chapter SET memo = ? WHERE work_id = ? AND path = ?;
+
 setChapterBookmark:
 UPDATE chapter SET bookmarked = ?, bookmark_color = ? WHERE work_id = ? AND path = ?;
 

@@ -79,8 +79,11 @@ class ClearDatabaseRepositoryTest {
             val queries = database.libraryQueries
             val read = queries.insertWorkRow(WorkSeed(sourceId = 1L, path = "/read", isFavorite = false))
             val started = queries.insertWorkRow(WorkSeed(sourceId = 1L, path = "/started", isFavorite = false))
+            val forgotten = queries.insertWorkRow(WorkSeed(sourceId = 1L, path = "/forgotten", isFavorite = false))
             val unread = queries.insertWorkRow(WorkSeed(sourceId = 1L, path = "/unread", isFavorite = false))
 
+            // Its history was removed, which leaves the page in the chapter.
+            queries.insertChapterRow(forgotten, ChapterSeed(path = "/f1", position = 4L, isRead = false))
             queries.insertChapterRow(read, ChapterSeed(path = "/r1", isRead = true))
             queries.insertChapterRow(started, ChapterSeed(path = "/p1", isRead = false))
             queries.insertHistoryRow(started, "/p1", lastRead = 5L)
@@ -90,6 +93,7 @@ class ClearDatabaseRepositoryTest {
 
             assertNotNull(queries.workByKey(source_id = 1L, path = "/read").executeAsOneOrNull())
             assertNotNull(queries.workByKey(source_id = 1L, path = "/started").executeAsOneOrNull())
+            assertNotNull(queries.workByKey(source_id = 1L, path = "/forgotten").executeAsOneOrNull())
             assertNull(queries.workByKey(source_id = 1L, path = "/unread").executeAsOneOrNull())
         }
 

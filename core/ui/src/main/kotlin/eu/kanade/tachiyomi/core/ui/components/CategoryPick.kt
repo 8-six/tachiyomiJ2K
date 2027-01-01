@@ -14,6 +14,10 @@ data class CategoryPick(
     val depth: Int = 0,
 )
 
+/** The names of the rows that are fully checked. */
+fun Map<String, ToggleableState>.checkedNames(): Set<String> =
+    filterValues { state -> state == ToggleableState.On }.keys
+
 /**
  * J2K's tri-state cycle: a row that started partly checked goes partly, checked, unchecked and back,
  * any other row flips between checked and unchecked.

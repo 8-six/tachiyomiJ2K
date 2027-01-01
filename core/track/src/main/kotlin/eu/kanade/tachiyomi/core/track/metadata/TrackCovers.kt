@@ -12,7 +12,7 @@ import java.io.IOException
 internal class TrackCovers(
     private val client: OkHttpClient,
 ) {
-    /** [metadata] with the sharpest of its covers, see [CoverChooser]; sizes not given are read from the images. */
+    /** [metadata] with the best of its covers, see [CoverChooser]; sizes not given are read from the images. */
     suspend fun best(metadata: TrackWorkMetadata): TrackWorkMetadata {
         val best =
             CoverChooser.choose(metadata.coverCandidates()) { url ->

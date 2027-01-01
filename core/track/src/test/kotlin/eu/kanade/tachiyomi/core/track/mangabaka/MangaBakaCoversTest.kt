@@ -136,6 +136,33 @@ class MangaBakaCoversTest {
     }
 
     @Test
+    fun `a cover too small to be sharp loses to an older sharp one`() {
+        val list =
+            listOf(
+                image(id = 1, index = 1.0, language = "ko", createdAt = "2026-01-01", width = 300, height = 430),
+                image(id = 2, index = 5.0, language = "ko", createdAt = "2026-02-01", width = 690, height = 1000),
+                image(id = 3, index = 6.0, language = "ko", createdAt = "2026-03-01", width = 800, height = 1150),
+                image(id = 4, index = 7.0, language = "ko", createdAt = "2026-04-01", width = 300, height = 430),
+            )
+
+        assertEquals("https://img/3", choose(COVER_LATEST, list = list))
+        assertEquals("https://img/2", choose(COVER_FIRST, list = list))
+        // When every one is small the newest is still the newest.
+        assertEquals("https://img/4", choose(COVER_LATEST, list = listOf(list.first(), list.last())))
+    }
+
+    @Test
+    fun `a cover of unknown size is not held back`() {
+        val list =
+            listOf(
+                image(id = 1, index = 5.0, language = "ko", createdAt = "2026-01-01", width = 690, height = 1000),
+                image(id = 2, index = 6.0, language = "ko", createdAt = "2026-02-01"),
+            )
+
+        assertEquals("https://img/2", choose(COVER_LATEST, list = list))
+    }
+
+    @Test
     fun `the size of the chosen cover is known`() {
         val chosen =
             MangaBakaCovers.choose(

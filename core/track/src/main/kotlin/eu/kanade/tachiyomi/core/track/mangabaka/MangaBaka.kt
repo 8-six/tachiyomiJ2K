@@ -190,24 +190,9 @@ class MangaBaka(
             api
                 .getSeriesImages(item.id)
                 .filter { !options.isCoverSafeOnly || it.contentRating == null || it.contentRating == "safe" }
-                .mapNotNull(::candidate)
+                .mapNotNull { image -> image.toCandidate() }
 
         return listOfNotNull(series) + extras
-    }
-
-    private fun candidate(image: MangaBakaImage): CoverCandidate? {
-        val file = image.raw
-        val url = file?.url ?: return null
-
-        return CoverCandidate(
-            url = url,
-            width = file.width,
-            height = file.height,
-            type = image.type,
-            index = image.index,
-            language = image.language,
-            note = image.note,
-        )
     }
 
     /** [track] with the user's library entry; [TrackerException.NotFound] when it isn't in the library. */

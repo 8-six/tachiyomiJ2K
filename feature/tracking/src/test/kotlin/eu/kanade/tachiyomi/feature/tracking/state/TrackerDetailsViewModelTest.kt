@@ -38,13 +38,14 @@ class TrackerDetailsViewModelTest {
     private fun TrackerDetailsViewModel.items(order: TrackerDetailsOrder) = state.value.settings.items(order)
 
     @Test
-    fun `starts from J2K's defaults`() {
+    fun `starts from the defaults`() {
         val settings = viewModel().state.value.settings
 
         assertEquals(
             setOf(
                 TrackerDetailsSwitch.ANONYMOUS_TRACKERS,
                 TrackerDetailsSwitch.FILL_GAPS,
+                TrackerDetailsSwitch.COMICK_LATEST_COVER,
                 TrackerDetailsSwitch.SERIES_TYPE_TAG,
                 TrackerDetailsSwitch.HIDE_SPOILER_TAGS,
                 TrackerDetailsSwitch.MANGABAKA_COVER_SAFE_ONLY,

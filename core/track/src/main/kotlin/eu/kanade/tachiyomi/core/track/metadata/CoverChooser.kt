@@ -2,13 +2,13 @@ package eu.kanade.tachiyomi.core.track.metadata
 
 import eu.kanade.tachiyomi.core.track.metadata.TrackWorkMetadata.CoverCandidate
 
-/** Picks the best cover of those the trackers of a series offer: the one with the most pixels. */
+/**
+ * Picks the cover to use of those the trackers of a series offer: the newest of the sharpest [CoverQuality] there is.
+ * A cover with a volume or season number is newer than one without, which is mostly the cover of the first volume.
+ */
 object CoverChooser {
-    // A cover this much wider than tall is a banner.
-    private const val LANDSCAPE_RATIO = 1.1
-
     /**
-     * @param candidates in the order of the trackers, which decides between covers of the same size.
+     * @param candidates in the order of the trackers, which decides between covers that are just as good.
      * @param measure the size of an image, asked for those that were offered without one. Null if it can't be told.
      *   [ImageDimensions.measure] reads it from the start of the image.
      */
@@ -29,11 +29,11 @@ object CoverChooser {
                 }
             }
 
-        // Covers are portrait. A wide image is a banner, it is only used when there is nothing else.
         val best =
             measured.withIndex().maxWithOrNull(
                 compareBy<IndexedValue<CoverCandidate>>(
-                    { !it.value.isLandscape() },
+                    { it.value.quality },
+                    { it.value.number ?: Double.NEGATIVE_INFINITY },
                     { it.value.pixels },
                     { -it.index },
                 ),
@@ -41,7 +41,4 @@ object CoverChooser {
 
         return best?.value
     }
-
-    private fun CoverCandidate.isLandscape(): Boolean =
-        width != null && height != null && width > height * LANDSCAPE_RATIO
 }

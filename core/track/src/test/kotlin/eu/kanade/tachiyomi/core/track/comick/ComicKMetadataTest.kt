@@ -132,7 +132,8 @@ class ComicKMetadataTest {
         assertEquals(listOf("twelve.jpg", "mid.jpg"), latest.covers.map { it.url.substringAfterLast('/') })
         assertEquals("https://meo.comick.pictures/twelve.jpg", latest.coverUrl)
 
-        val primary = parse(name = "comic_volume_covers.json")
+        val primary =
+            parse(name = "comic_volume_covers.json", options = MetadataOptions(isUsingComickLatestCover = false))
 
         assertEquals(listOf("mid.jpg"), primary.covers.map { it.url.substringAfterLast('/') })
     }

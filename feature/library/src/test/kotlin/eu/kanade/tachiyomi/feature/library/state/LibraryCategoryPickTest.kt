@@ -81,7 +81,7 @@ class LibraryCategoryPickTest {
             listOf(
                 CategoryPick(name = "Reading", state = ToggleableState.On, count = 2),
                 CategoryPick(name = "Later", state = ToggleableState.Indeterminate, count = 1),
-                CategoryPick(name = "Done", state = ToggleableState.Off),
+                CategoryPick(name = "Done", state = ToggleableState.Off, count = 0),
             ),
             picks,
         )

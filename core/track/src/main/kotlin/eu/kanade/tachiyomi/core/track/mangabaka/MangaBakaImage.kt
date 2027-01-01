@@ -1,5 +1,6 @@
 package eu.kanade.tachiyomi.core.track.mangabaka
 
+import eu.kanade.tachiyomi.core.track.metadata.TrackWorkMetadata.CoverCandidate
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
@@ -31,6 +32,22 @@ internal class MangaBakaImage(
         val language = language ?: return false
 
         return language.equals(code, ignoreCase = true) || language.startsWith("$code-", ignoreCase = true)
+    }
+
+    /** The cover as it is offered next to those of other trackers; null without an image. */
+    fun toCandidate(): CoverCandidate? {
+        val file = raw
+        val url = file?.url ?: return null
+
+        return CoverCandidate(
+            url = url,
+            width = file.width,
+            height = file.height,
+            type = type,
+            index = index ?: indexNumeric?.toString(),
+            language = language,
+            note = note,
+        )
     }
 
     @Serializable

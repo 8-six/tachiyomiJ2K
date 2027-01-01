@@ -4,12 +4,14 @@ import eu.kanade.tachiyomi.core.track.mangabaka.MangaBakaMetadataOptions.Compani
 import eu.kanade.tachiyomi.core.track.mangabaka.MangaBakaMetadataOptions.Companion.COVER_LATEST
 import eu.kanade.tachiyomi.core.track.mangabaka.MangaBakaMetadataOptions.Companion.COVER_TYPE_ANY
 import eu.kanade.tachiyomi.core.track.mangabaka.MangaBakaMetadataOptions.Companion.LANGUAGE_ANY
+import eu.kanade.tachiyomi.core.track.metadata.CoverQuality
 
 /** Picks one of the extra covers (volumes, seasons, ...) MangaBaka keeps for a series, as J2K's `MangaBakaCovers`. */
 internal object MangaBakaCovers {
     /**
      * The cover [options] ask for: with [MangaBakaMetadataOptions.coverMode] [COVER_LATEST] the highest numbered one,
-     * with [COVER_FIRST] the lowest, of the type the options name and, unless they allow any, rated safe.
+     * with [COVER_FIRST] the lowest, of the type the options name and, unless they allow any, rated safe. A cover that
+     * is too small to be sharp is only taken when every other one is.
      *
      * @param images the extra covers of the series.
      * @param language only covers in this language, [LANGUAGE_ANY] for all of them. "zh" also matches "zh-Hant".
@@ -37,6 +39,7 @@ internal object MangaBakaCovers {
 
         val newestFirst =
             compareBy<MangaBakaImage>(
+                { it.quality() },
                 { it.indexNumeric ?: Double.NEGATIVE_INFINITY },
                 { it.isOriginalLanguage() },
                 { it.pixels() },
@@ -44,6 +47,7 @@ internal object MangaBakaCovers {
             )
         val oldestFirst =
             compareBy<MangaBakaImage>(
+                { -it.quality().ordinal },
                 { it.indexNumeric ?: Double.POSITIVE_INFINITY },
                 { !it.isOriginalLanguage() },
                 { -it.pixels() },
@@ -58,6 +62,11 @@ internal object MangaBakaCovers {
     }
 
     private fun MangaBakaImage.isSafe(): Boolean = contentRating == MangaBakaItem.SAFE_RATING
+
+    // One whose size MangaBaka doesn't know is not held against it.
+    private fun MangaBakaImage.quality(): CoverQuality =
+        CoverQuality.ofSize(width = raw?.width, height = raw?.height).takeIf { it != CoverQuality.UNKNOWN }
+            ?: CoverQuality.GOOD
 
     private fun MangaBakaImage.pixels(): Long = (raw?.width ?: 0).toLong() * (raw?.height ?: 0)
 }

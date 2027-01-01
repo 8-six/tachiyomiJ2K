@@ -88,6 +88,33 @@ class CoverChooserTest {
         }
 
     @Test
+    fun `the newest sharp cover beats a bigger old one`() =
+        runTest {
+            val best =
+                choose(
+                    CoverCandidate(url = "first volume", width = 1400, height = 2000, index = "1"),
+                    CoverCandidate(url = "no number", width = 2000, height = 3000),
+                    CoverCandidate(url = "newest", width = 690, height = 1000, index = "12"),
+                    CoverCandidate(url = "older", width = 960, height = 1400, index = "11.5"),
+                )
+
+            assertEquals("newest", best?.url)
+        }
+
+    @Test
+    fun `a newer cover that is a thumbnail loses to a sharp old one`() =
+        runTest {
+            val best =
+                choose(
+                    CoverCandidate(url = "newest", index = "12"),
+                    CoverCandidate(url = "sharp", width = 700, height = 1000, index = "3"),
+                    sizes = mapOf("newest" to (225 to 320)),
+                )
+
+            assertEquals("sharp", best?.url)
+        }
+
+    @Test
     fun `one cover isn't measured and no cover is none`() =
         runTest {
             assertEquals("only", choose(CoverCandidate(url = "only"))?.url)

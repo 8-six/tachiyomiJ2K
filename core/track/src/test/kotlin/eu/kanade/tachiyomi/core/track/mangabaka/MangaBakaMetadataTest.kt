@@ -256,10 +256,13 @@ class MangaBakaMetadataTest {
 
             val metadata = service().metadata(harbor)
 
-            assertEquals(
-                CoverCandidate(url = "https://images.mangabaka.dev/covers/4", width = 720, height = 1024),
-                metadata.covers.single(),
-            )
+            val latest = metadata.covers.first()
+
+            assertEquals("https://images.mangabaka.dev/covers/4", latest.url)
+            assertEquals(720 to 1024, latest.width to latest.height)
+            assertEquals("4", latest.index)
+            // The cover of the series stays as the other choice.
+            assertEquals(2, metadata.covers.size)
 
             takeRequest()
             val first = takeRequest()

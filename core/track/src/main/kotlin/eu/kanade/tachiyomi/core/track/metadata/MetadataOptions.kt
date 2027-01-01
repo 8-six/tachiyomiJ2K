@@ -12,7 +12,7 @@ data class MetadataOptions(
     val titleOrder: List<String> = orderFor(titleStyle),
     val isHidingSpoilerTags: Boolean = true,
     val minTagRank: Int = DEFAULT_MIN_TAG_RANK,
-    val isUsingComickLatestCover: Boolean = false,
+    val isUsingComickLatestCover: Boolean = true,
 ) {
     companion object {
         const val TITLE_AUTO = "auto"

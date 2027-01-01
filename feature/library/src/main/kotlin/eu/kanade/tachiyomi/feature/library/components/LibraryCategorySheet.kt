@@ -7,6 +7,7 @@ import androidx.compose.ui.state.ToggleableState
 import eu.kanade.tachiyomi.core.domain.WorkKey
 import eu.kanade.tachiyomi.core.ui.components.CategoryPick
 import eu.kanade.tachiyomi.core.ui.components.TachiCategorySheet
+import eu.kanade.tachiyomi.core.ui.components.checkedNames
 import eu.kanade.tachiyomi.feature.library.R
 import eu.kanade.tachiyomi.feature.library.state.LibraryEvent
 import eu.kanade.tachiyomi.feature.library.state.categoryChange
@@ -48,7 +49,7 @@ private fun movedTo(
     states: Map<String, ToggleableState>,
     defaultName: String,
 ): String? {
-    val checked = states.filterValues { state -> state == ToggleableState.On }.keys
+    val checked = states.checkedNames()
     val isPartial = states.containsValue(ToggleableState.Indeterminate)
 
     return when {

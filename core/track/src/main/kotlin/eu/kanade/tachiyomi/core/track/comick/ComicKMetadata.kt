@@ -112,16 +112,14 @@ object ComicKMetadata {
         trackerId: Int,
     ): List<CoverCandidate> {
         val primary = covers.firstOrNull { it["is_primary"].bool() } ?: covers.firstOrNull()
+        // The newest of the sharpest: the latest volume may have a thumbnail only.
         val newest =
             covers
-                .mapNotNull { cover -> cover.text("vol")?.toFloatOrNull()?.let { volume -> cover to volume } }
-                .maxByOrNull { (_, volume) -> volume }
-                ?.first
-        val wanted = if (isLatestWanted) listOf(newest, primary) else listOf(primary)
+                .mapNotNull { cover -> cover.toCandidate(trackerId)?.takeIf { it.number != null } }
+                .maxWithOrNull(compareBy({ it.quality }, { it.number }))
+        val wanted = if (isLatestWanted) listOf(newest) else emptyList()
 
-        return wanted
-            .mapNotNull { it?.toCandidate(trackerId) }
-            .distinctBy { it.url }
+        return (wanted + primary?.toCandidate(trackerId)).filterNotNull().distinctBy { it.url }
     }
 
     private fun JsonObject.toCandidate(trackerId: Int): CoverCandidate? =
@@ -131,6 +129,7 @@ object ComicKMetadata {
                 width = this["w"].int(),
                 height = this["h"].int(),
                 source = trackerId,
+                index = text("vol"),
             )
         }
 

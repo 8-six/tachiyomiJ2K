@@ -12,7 +12,7 @@ enum class TrackerDetailsSwitch(
     FILL_GAPS(TrackPreferenceKeys.METADATA_FILL_GAPS, true),
     SYNC_ON_REFRESH(TrackPreferenceKeys.METADATA_AUTO_SYNC_ON_REFRESH, false),
     OVERWRITE_EDITS(TrackPreferenceKeys.METADATA_OVERWRITE_EDITS, false),
-    COMICK_LATEST_COVER(TrackPreferenceKeys.COMICK_LATEST_COVER, false),
+    COMICK_LATEST_COVER(TrackPreferenceKeys.COMICK_LATEST_COVER, true),
     SERIES_TYPE_TAG(TrackPreferenceKeys.METADATA_SERIES_TYPE_TAG, true),
     ALTERNATIVE_TITLES(TrackPreferenceKeys.METADATA_ALTERNATIVE_TITLES, false),
     HIDE_SPOILER_TAGS(TrackPreferenceKeys.HIDE_SPOILER_TAGS, true),

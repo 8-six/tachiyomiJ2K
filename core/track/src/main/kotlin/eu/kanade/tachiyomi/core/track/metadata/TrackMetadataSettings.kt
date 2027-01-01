@@ -3,7 +3,7 @@ package eu.kanade.tachiyomi.core.track.metadata
 import eu.kanade.tachiyomi.core.track.metadata.TrackWorkMetadata.Field
 
 /**
- * What J2K's tracker details settings say about syncing details from trackers to a work. The defaults are J2K's.
+ * What J2K's tracker details settings say about syncing details from trackers to a work, with its defaults.
  *
  * [trackers] are the trackers in the order they are asked in, keyed by id, each with whether it is used.
  * [trackerFields] limits what a tracker may provide; a tracker missing from it may provide every [fields] entry.

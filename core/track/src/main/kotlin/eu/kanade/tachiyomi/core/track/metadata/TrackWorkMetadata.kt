@@ -43,6 +43,13 @@ data class TrackWorkMetadata(
     ) {
         val pixels: Long
             get() = if (width != null && height != null) width.toLong() * height else 0L
+
+        /** [index] as a number, to tell the newer of two covers. */
+        val number: Double?
+            get() = index?.toDoubleOrNull()
+
+        internal val quality: CoverQuality
+            get() = CoverQuality.ofSize(width = width, height = height)
     }
 
     /** The covers that can be chosen from: the offered ones, or the one cover there is. */

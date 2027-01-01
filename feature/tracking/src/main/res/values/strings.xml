@@ -118,11 +118,11 @@
     <string name="tracker_details_overwrite_edits">Replace details I edited</string>
     <string name="tracker_details_overwrite_edits_summary">For automatic syncs. Syncing by hand always replaces the details you chose to sync</string>
     <string name="tracker_details_cover">Cover</string>
-    <string name="tracker_details_cover_selection_summary">Covers are compared by their size in pixels, read from the start of each image. MangaBaka covers can be small, ComicK often has bigger ones</string>
-    <string name="tracker_details_cover_best_quality">The sharpest of all trackers</string>
+    <string name="tracker_details_cover_selection_summary">The newest cover that is sharp enough is used. The size is read from the start of each image, and a small cover is only taken when there is no better one</string>
+    <string name="tracker_details_cover_best_quality">The best of all trackers</string>
     <string name="tracker_details_cover_first_tracker">The one of the first tracker that has one</string>
     <string name="comick_latest_cover">ComicK: use the latest volume cover</string>
-    <string name="comick_latest_cover_summary">Instead of the cover of the series</string>
+    <string name="comick_latest_cover_summary">When it is sharp enough, instead of the cover of the series</string>
     <string name="tracker_details_tags_titles">Tags and titles</string>
     <string name="tracker_details_tags_mode">Tags</string>
     <string name="tracker_details_tags_replace">Replace the series\' tags</string>

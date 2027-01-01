@@ -4,6 +4,7 @@ import eu.kanade.tachiyomi.core.track.mangabaka.MangaBakaMetadataOptions.Compani
 import eu.kanade.tachiyomi.core.track.mangabaka.MangaBakaMetadataOptions.Companion.LANGUAGE_ANY
 import eu.kanade.tachiyomi.core.track.mangabaka.MangaBakaMetadataOptions.Companion.LANGUAGE_ORIGINAL
 import eu.kanade.tachiyomi.core.track.mangabaka.MangaBakaMetadataOptions.Companion.TAG_GENRES
+import eu.kanade.tachiyomi.core.track.metadata.CoverQuality
 import eu.kanade.tachiyomi.core.track.metadata.MetadataText
 import eu.kanade.tachiyomi.core.track.metadata.TrackWorkMetadata
 import eu.kanade.tachiyomi.core.track.metadata.TrackWorkMetadata.CoverCandidate
@@ -20,7 +21,7 @@ internal class MangaBakaMetadataBuilder(
 ) {
     suspend fun build(item: MangaBakaItem): TrackWorkMetadata {
         val warnings = mutableListOf<String>()
-        val cover = chooseCover(item = item, warnings = warnings)
+        val covers = chooseCovers(item = item, warnings = warnings)
         val title = item.chooseBestTitle(options.titleLanguages)
         val otherTitles =
             listOf(item.title, item.nativeTitle, item.romanizedTitle) + item.titles.orEmpty().map { it.title }
@@ -28,8 +29,8 @@ internal class MangaBakaMetadataBuilder(
         return TrackWorkMetadata(
             remoteId = item.id,
             title = title,
-            coverUrl = cover?.url,
-            covers = listOfNotNull(cover),
+            coverUrl = covers.firstOrNull()?.url,
+            covers = covers,
             description = item.description?.run { trim().takeIf { it.isNotEmpty() } },
             authors =
                 item.authors
@@ -49,17 +50,18 @@ internal class MangaBakaMetadataBuilder(
         )
     }
 
-    // The series cover, or the extra cover the options ask for when there is one, with its size where MangaBaka says
-    // what it is.
-    private suspend fun chooseCover(
+    // The cover to use first: the series cover, or the extra cover the options ask for when there is one. The series
+    // cover stays next to it, or in front of it when it is known to be the sharper of the two.
+    private suspend fun chooseCovers(
         item: MangaBakaItem,
         warnings: MutableList<String>,
-    ): CoverCandidate? {
+    ): List<CoverCandidate> {
         val main = seriesCover(item)
+        val extra = if (options.coverMode == COVER_DEFAULT) null else extraCover(item = item, warnings = warnings)
+        val isMainSharper =
+            main != null && extra != null && extra.quality != CoverQuality.UNKNOWN && main.quality > extra.quality
 
-        if (options.coverMode == COVER_DEFAULT) return main
-
-        return extraCover(item = item, warnings = warnings) ?: main
+        return listOfNotNull(extra, main).sortedByDescending { cover -> isMainSharper && cover == main }
     }
 
     private fun seriesCover(item: MangaBakaItem): CoverCandidate? {
@@ -101,9 +103,7 @@ internal class MangaBakaMetadataBuilder(
                 )
             }
 
-        val raw = chosen?.raw
-
-        return raw?.url?.let { CoverCandidate(url = it, width = raw.width, height = raw.height) }
+        return chosen?.toCandidate()
     }
 
     // Genres plus every tag of the selected groups. MangaBaka splits its tags into groups (themes, narrative tropes,

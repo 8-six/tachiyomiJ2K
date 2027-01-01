@@ -118,11 +118,11 @@
     <string name="tracker_details_overwrite_edits">Substituir detalhes que editei</string>
     <string name="tracker_details_overwrite_edits_summary">Para sincronizações automáticas. Sincronizar manualmente sempre substitui os detalhes escolhidos para sincronizar</string>
     <string name="tracker_details_cover">Capa</string>
-    <string name="tracker_details_cover_selection_summary">As capas são comparadas pelo tamanho em pixels, lido do início de cada imagem. As capas do MangaBaka podem ser pequenas, o ComicK costuma ter maiores</string>
-    <string name="tracker_details_cover_best_quality">A mais nítida de todos os serviços</string>
+    <string name="tracker_details_cover_selection_summary">É usada a capa mais recente que tenha boa nitidez. O tamanho é lido do início de cada imagem, e uma capa pequena só entra quando não há outra melhor</string>
+    <string name="tracker_details_cover_best_quality">A melhor de todos os serviços</string>
     <string name="tracker_details_cover_first_tracker">A do primeiro serviço que tiver uma</string>
     <string name="comick_latest_cover">ComicK: usar a capa do volume mais recente</string>
-    <string name="comick_latest_cover_summary">Em vez da capa da série</string>
+    <string name="comick_latest_cover_summary">Quando tem boa nitidez, em vez da capa da série</string>
     <string name="tracker_details_tags_titles">Marcações e títulos</string>
     <string name="tracker_details_tags_mode">Marcações</string>
     <string name="tracker_details_tags_replace">Substituir as marcações da série</string>

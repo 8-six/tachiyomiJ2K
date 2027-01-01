@@ -90,6 +90,37 @@ class LibraryRestoreTest {
         }
 
     @Test
+    fun `a backup without the date a work was added takes the one of its chapters`() =
+        runTest {
+            val dispatcher = StandardTestDispatcher(testScheduler)
+
+            JdbcSqliteDriver(JdbcSqliteDriver.IN_MEMORY, schema = TachiDatabase.Schema).use { driver ->
+                val library = LibraryRepository(TachiDatabase(driver), dispatcher)
+
+                library.restore(undatedBackup())
+
+                assertEquals(65_678, library.getWorkMetadata(mergeKey)?.dateAdded)
+            }
+        }
+
+    @Test
+    fun `a backup without the date a work was added keeps the one stored`() =
+        runTest {
+            val dispatcher = StandardTestDispatcher(testScheduler)
+
+            JdbcSqliteDriver(JdbcSqliteDriver.IN_MEMORY, schema = TachiDatabase.Schema).use { driver ->
+                val database = TachiDatabase(driver)
+                val library = LibraryRepository(database, dispatcher)
+                val workId = database.libraryQueries.insertWorkRow(WorkSeed(path = "/merge"))
+
+                database.libraryQueries.updateWorkDateAdded(date_added = 1234, id = workId)
+                library.restore(undatedBackup())
+
+                assertEquals(1234, library.getWorkMetadata(mergeKey)?.dateAdded)
+            }
+        }
+
+    @Test
     fun `a chapter takes the pages left of the side that read further, and the backup's memo when it has none`() =
         runTest {
             val dispatcher = StandardTestDispatcher(testScheduler)
@@ -351,6 +382,28 @@ class LibraryRestoreTest {
                 assertEquals(1, restored.mergedMembers.size)
             }
         }
+
+    private fun undatedBackup(): LibraryState =
+        LibraryState(
+            works =
+                listOf(
+                    WorkRecord(
+                        work = Work(key = mergeKey, title = "Merge", kind = MediaKind.MANGA, isFavorite = true),
+                        chapters =
+                            listOf(
+                                Chapter(
+                                    path = "/ch1",
+                                    title = "Chapter 1",
+                                    sourceOrder = 0,
+                                    position = ReadingPosition.Page(0),
+                                    isRead = false,
+                                    isBookmarked = false,
+                                ),
+                            ),
+                        chapterDetails = listOf(ChapterRecord(path = "/ch1", title = "Chapter 1", dateFetch = 5678)),
+                    ),
+                ),
+        )
 
     private fun idempotentState(categoryKey: CategoryKey): LibraryState =
         LibraryState(

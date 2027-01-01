@@ -263,6 +263,9 @@ internal class LibraryRestoreWriter(
         }
 
         val chapters = restoreChapters(workId, record)
+
+        queries.fillMissingWorkDateAdded(workId)
+
         val highlights =
             restoreHighlights(
                 workId = workId,
@@ -372,7 +375,7 @@ internal class LibraryRestoreWriter(
             description = existing.description ?: metadata.description,
             status = state.status,
             thumbnail_url = existing.thumbnail_url ?: metadata.thumbnailUrl,
-            date_added = metadata.dateAdded,
+            date_added = metadata.dateAdded.takeIf { it > 0 } ?: existing.date_added,
             chapter_flags = metadata.chapterFlags.toLong(),
             viewer_flags = metadata.viewerFlags.toLong(),
             last_update = state.lastUpdate,

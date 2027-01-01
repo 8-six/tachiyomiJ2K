@@ -1,0 +1,7 @@
+-- Works added before the app stored the date get the one of their first chapter list. Its chapters are fetched a
+-- millisecond apart, and the minute keeps them all from showing as updates.
+UPDATE work SET date_added = COALESCE(
+    (SELECT MIN(chapter.date_fetch) + 60000 FROM chapter WHERE chapter.work_id = work.id AND chapter.date_fetch > 0),
+    0
+)
+WHERE favorite = 1 AND date_added = 0;

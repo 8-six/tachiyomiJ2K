@@ -1,0 +1,39 @@
+#!/usr/bin/env bash
+#
+# pre-commit - Check exactly what is staged, before it becomes a commit.
+#
+# `git config core.hooksPath scripts/hooks` turns it on.
+#
+
+set -euo pipefail
+IFS=$'\n\t'
+
+main() {
+    local mode=text
+    local file commit
+    local parent=()
+
+    git diff --cached --check
+
+    while read -r file; do
+        case ${file} in
+        *.md | *.sh | *.py | .agents/* | .github/* | e2e/* | scripts/*) ;;
+        *) mode=quick ;;
+        esac
+    done < <(git diff --cached --name-only --no-renames)
+
+    if git rev-parse --quiet --verify HEAD >/dev/null; then
+        parent=(-p HEAD)
+    fi
+
+    commit="$(git commit-tree "${parent[@]}" -m check "$(git write-tree)")"
+
+    if ! tools/check-commit.sh "${mode}" "${commit}"; then
+        echo "pre-commit: not committed, tools/check.sh ${mode} failed on it in build/check/copy" >&2
+        exit 1
+    fi
+
+    echo "pre-commit: ${mode} check passed in ${SECONDS} s"
+}
+
+main "$@"

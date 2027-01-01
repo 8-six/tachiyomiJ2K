@@ -942,6 +942,7 @@ class AppReaderContentLoaderTest {
                     storage = FileDownloadStorage(File(application.filesDir, "downloads")),
                     layout = DownloadLayout(),
                 ),
+            diskCache = testReaderDiskCache(application),
             networkStatus = ReaderNetworkStatus { isNetworkAvailable },
             ioDispatcher = testDispatcher,
         )

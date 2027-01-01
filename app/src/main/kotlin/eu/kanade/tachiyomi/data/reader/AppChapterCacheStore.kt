@@ -12,25 +12,23 @@ import kotlinx.coroutines.withContext
 import java.io.File
 import java.io.IOException
 
-/**
- * Settings > Advanced > Clear chapter cache. Online pages stay in memory here, so the reader's disk cache is the
- * folder of images it copies out of novel chapters.
- */
+/** Settings > Advanced > Clear chapter cache: the online chapters kept on disk and the images of novel chapters. */
 @Inject
 @ContributesBinding(AppScope::class)
 class AppChapterCacheStore(
     application: Application,
+    private val diskCache: ReaderDiskCache,
     @param:IoDispatcher private val ioDispatcher: CoroutineDispatcher,
 ) : ChapterCacheStore {
     private val files =
         ChapterCacheFiles(roots = listOf(File(application.cacheDir, AppReaderContentLoader.NOVEL_IMAGES_DIR)))
 
-    override suspend fun size(): Long = withContext(ioDispatcher) { files.size() }
+    override suspend fun size(): Long = withContext(ioDispatcher) { diskCache.size() + files.size() }
 
     override suspend fun clear(): Int? =
         withContext(ioDispatcher) {
             try {
-                files.clear()
+                diskCache.clear() + files.clear()
             } catch (error: IOException) {
                 Log.w(TAG, "Cannot clear the chapter cache", error)
                 null

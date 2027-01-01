@@ -312,6 +312,7 @@ class LocalEpubNovelTest {
                     storage = FileDownloadStorage(File(application.filesDir, "downloads")),
                     layout = DownloadLayout(),
                 ),
+            diskCache = testReaderDiskCache(application),
             networkStatus = ReaderNetworkStatus { true },
             ioDispatcher = dispatcher,
         )

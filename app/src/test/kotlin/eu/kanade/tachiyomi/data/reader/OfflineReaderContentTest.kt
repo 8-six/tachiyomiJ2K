@@ -585,6 +585,7 @@ class OfflineReaderContentTest {
                     storage = FileDownloadStorage(downloadsRoot),
                     layout = layout,
                 ),
+            diskCache = testReaderDiskCache(application),
             networkStatus = ReaderNetworkStatus { true },
             ioDispatcher = testDispatcher,
         )

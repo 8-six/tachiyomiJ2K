@@ -36,13 +36,14 @@ class AppReaderContentLoader(
     library: LibraryRepository,
     entries: SourceEntries,
     offlineReader: OfflineChapterReader,
+    diskCache: ReaderDiskCache,
     private val networkStatus: ReaderNetworkStatus,
     @param:IoDispatcher private val ioDispatcher: CoroutineDispatcher,
 ) : ReaderContentLoader {
     private val cache = ReaderCache()
     private val images = NovelLocalImages(root = File(application.cacheDir, NOVEL_IMAGES_DIR))
     private val local = LocalReaderContent(roots = localRoots, ioDispatcher = ioDispatcher, images = images)
-    private val remote = RemoteReaderContent(sources = sources, cache = cache, entries = entries)
+    private val remote = RemoteReaderContent(sources = sources, cache = cache, stored = diskCache, entries = entries)
     private val offline =
         OfflineReaderContent(
             reader = offlineReader,

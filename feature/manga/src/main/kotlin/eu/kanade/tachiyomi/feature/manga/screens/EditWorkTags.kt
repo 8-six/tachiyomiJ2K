@@ -1,5 +1,7 @@
 package eu.kanade.tachiyomi.feature.manga.screens
 
+import androidx.compose.animation.animateBounds
+import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -21,6 +23,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -30,6 +33,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.layout.LookaheadScope
 import androidx.compose.ui.platform.LocalViewConfiguration
 import androidx.compose.ui.platform.ViewConfiguration
 import androidx.compose.ui.res.stringResource
@@ -39,6 +43,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.testTag
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
+import eu.kanade.tachiyomi.core.designsystem.theme.LocalReduceMotion
 import eu.kanade.tachiyomi.core.designsystem.theme.scaled
 import eu.kanade.tachiyomi.core.ui.components.TachiAssistChip
 import eu.kanade.tachiyomi.core.ui.components.TachiDropdownMenu
@@ -47,6 +52,7 @@ import eu.kanade.tachiyomi.core.ui.components.TachiInputChip
 import eu.kanade.tachiyomi.core.ui.components.TachiMenuItem
 import eu.kanade.tachiyomi.core.ui.components.TachiTooltip
 import eu.kanade.tachiyomi.core.ui.components.tachiCard
+import eu.kanade.tachiyomi.core.ui.components.tachiFadeIn
 import eu.kanade.tachiyomi.feature.manga.R
 import eu.kanade.tachiyomi.feature.manga.state.WorkEditFields
 
@@ -72,40 +78,67 @@ internal fun TagsRow(
     // What was being typed is kept, so the field comes back with it.
     var isAdding by rememberSaveable { mutableStateOf(form.tag.text.isNotEmpty()) }
 
-    Column(modifier = Modifier.tachiCard().padding(start = scaled(16.dp), end = scaled(4.dp), bottom = scaled(8.dp))) {
+    Column(
+        modifier =
+            Modifier
+                .tachiCard()
+                .animateContentSize(MaterialTheme.motionScheme.fastSpatialSpec())
+                .padding(start = scaled(16.dp), end = scaled(4.dp), bottom = scaled(8.dp)),
+    ) {
         TagsHeading(
             onReset = { form.genres = source.genres }.takeIf { tags != source.genres },
         )
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(scaled(8.dp))) {
-            tags.forEachIndexed { index, tag ->
-                TagChip(
-                    tag = tag,
-                    isCustom = source.genres.none { it.equals(tag, ignoreCase = true) },
-                    place = TagPlace(index = index, lastIndex = tags.lastIndex),
-                    onMove = { to -> form.genres = (tags - tag).toMutableList().apply { add(to, tag) } },
-                    onRemove = { form.genres = tags - tag },
-                )
-            }
+        LookaheadScope {
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(scaled(8.dp))) {
+                tags.forEachIndexed { index, tag ->
+                    key(tag) {
+                        TagSlot {
+                            TagChip(
+                                tag = tag,
+                                isCustom = source.genres.none { it.equals(tag, ignoreCase = true) },
+                                place = TagPlace(index = index, lastIndex = tags.lastIndex),
+                                onMove = { to -> form.genres = (tags - tag).toMutableList().apply { add(to, tag) } },
+                                onRemove = { form.genres = tags - tag },
+                            )
+                        }
+                    }
+                }
 
-            unused.forEach { tag -> UnusedTagChip(tag = tag, onAdd = { form.genres = tags + tag }) }
+                unused.forEach { tag ->
+                    key(tag) {
+                        TagSlot { UnusedTagChip(tag = tag, onAdd = { form.genres = tags + tag }) }
+                    }
+                }
 
-            if (!isAdding) {
-                TachiAssistChip(
-                    onClick = { isAdding = true },
-                    label = { Text(stringResource(R.string.entry_edit_add_tag)) },
-                    leadingIcon = {
-                        Icon(
-                            Icons.Filled.Add,
-                            contentDescription = null,
-                            modifier = Modifier.size(AssistChipDefaults.IconSize),
-                        )
-                    },
-                )
+                if (!isAdding) TagSlot { AddTagChip(onClick = { isAdding = true }) }
             }
         }
 
         if (isAdding) TagField(form = form)
     }
+}
+
+// A chip fades in where it arrives, and the others slide to the room it makes or leaves.
+@Composable
+private fun LookaheadScope.TagSlot(chip: @Composable () -> Unit) {
+    val motion = if (LocalReduceMotion.current) Modifier else Modifier.animateBounds(this)
+
+    Box(modifier = motion.tachiFadeIn(Unit)) { chip() }
+}
+
+@Composable
+private fun AddTagChip(onClick: () -> Unit) {
+    TachiAssistChip(
+        onClick = onClick,
+        label = { Text(stringResource(R.string.entry_edit_add_tag)) },
+        leadingIcon = {
+            Icon(
+                Icons.Filled.Add,
+                contentDescription = null,
+                modifier = Modifier.size(AssistChipDefaults.IconSize),
+            )
+        },
+    )
 }
 
 @Composable
@@ -115,7 +148,7 @@ private fun TagsHeading(onReset: (() -> Unit)?) {
     Row(verticalAlignment = Alignment.CenterVertically) {
         Text(
             text = name,
-            style = MaterialTheme.typography.labelSmall,
+            style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.weight(1f).padding(vertical = scaled(6.dp)).semantics { heading() },
         )
@@ -130,7 +163,7 @@ private fun TagField(form: WorkEditForm) {
 
     SideEffect(focus) { focus.requestFocus() }
 
-    Row(verticalAlignment = Alignment.CenterVertically) {
+    Row(modifier = Modifier.tachiFadeIn(Unit), verticalAlignment = Alignment.CenterVertically) {
         LabeledTextField(
             state = form.tag,
             label = stringResource(R.string.entry_edit_add_tag),

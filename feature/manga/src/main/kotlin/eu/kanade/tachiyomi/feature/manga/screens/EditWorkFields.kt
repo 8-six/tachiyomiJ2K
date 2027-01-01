@@ -108,7 +108,10 @@ internal data class RowChoice(
     val note: String? = null,
 )
 
-/** A choice as a row of the card: its name, what is picked and, when that is not the source's, the original. */
+/**
+ * A choice as a row of the card, drawn as the texts beside it: its name, what is picked and, when that is not the
+ * source's, the original.
+ */
 @Composable
 internal fun ChoiceRow(
     name: String,
@@ -136,11 +139,10 @@ internal fun ChoiceRow(
         },
     ) {
         Column {
-            Text(text = name, style = MaterialTheme.typography.bodyLarge)
+            FieldLabel(text = name, isActive = false)
             Text(
                 text = listOfNotNull(choice.labels[choice.selected], choice.note).joinToString(" · "),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                style = MaterialTheme.typography.bodyLarge,
             )
         }
     }
@@ -262,7 +264,7 @@ private fun FieldLabel(
 
     Text(
         text = text,
-        style = MaterialTheme.typography.labelSmall,
+        style = MaterialTheme.typography.bodySmall,
         color = if (isActive) colors.primary else colors.onSurfaceVariant,
     )
 }

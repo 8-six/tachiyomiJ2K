@@ -14,7 +14,7 @@ import eu.kanade.tachiyomi.core.ui.R as UiR
 
 const val REPO_DELETE_CONFIRM_TAG = "repo_delete_confirm"
 
-/** J2K's "Delete store" confirmation, named by the store's name or URL. */
+/** J2K's "Delete repo" confirmation, named by the repository's name or URL. */
 @Composable
 internal fun RepoDeleteDialog(
     repo: RepoInfo,

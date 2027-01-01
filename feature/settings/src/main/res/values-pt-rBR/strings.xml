@@ -404,11 +404,11 @@
     <string name="all_read_manga">Todas as séries lidas</string>
     <string name="app_settings">Configurações do app</string>
     <string name="source_settings">Configurações das fontes</string>
-    <string name="extension_repos">Lojas de extensões</string>
+    <string name="extension_repos">Repositórios de extensões</string>
     <plurals name="extension_store_count">
-        <item quantity="one">%d loja</item>
-        <item quantity="many">%d lojas</item>
-        <item quantity="other">%d lojas</item>
+        <item quantity="one">%d repositório</item>
+        <item quantity="many">%d repositórios</item>
+        <item quantity="other">%d repositórios</item>
     </plurals>
     <string name="private_settings">Incluir configurações sensíveis (ex.: tokens de login dos serviços de rastreamento)</string>
     <string name="private_settings_warning">Quem tiver este arquivo pode entrar nos seus serviços de rastreamento. Mantenha-o em sigilo.</string>

@@ -28,8 +28,8 @@
     <string name="extensions_plugin">LNReader plugin</string>
     <string name="extensions_empty">No extensions found</string>
     <plurals name="extensions_repositories_failed">
-        <item quantity="one">%d store could not be read</item>
-        <item quantity="other">%d stores could not be read</item>
+        <item quantity="one">%d repository could not be read</item>
+        <item quantity="other">%d repositories could not be read</item>
     </plurals>
     <string name="extensions_install_failed">Could not install %1$s</string>
     <string name="extensions_trust_failed">Could not trust %1$s</string>
@@ -42,29 +42,29 @@
     <string name="extensions_incognito">Incognito mode</string>
     <string name="extensions_incognito_summary">Pause reading history for extension</string>
     <string name="extensions_source_settings">Settings of %1$s</string>
-    <string name="extensions_obsolete_warning">No store offers this extension any more. It may stop working and cause problems in the app, so uninstalling it is recommended.</string>
+    <string name="extensions_obsolete_warning">No repository offers this extension any more. It may stop working and cause problems in the app, so uninstalling it is recommended.</string>
     <string name="extensions_untrusted_warning">This extension is signed with a certificate you have not trusted, so it is not loaded. A malicious extension could read the logins saved in the app or run any code. Trust it only if you accept that risk.</string>
     <string name="extensions_uninstall_title">Uninstall %1$s?</string>
     <string name="extensions_uninstall_message">Its sources leave Browse. Entries from them stay in your library.</string>
-    <string name="repos_title">Extension stores</string>
-    <string name="repos_add">Add store</string>
+    <string name="repos_title">Extension repositories</string>
+    <string name="repos_add">Add repository</string>
     <string name="repos_url">URL</string>
     <string name="repos_checking">Checking…</string>
     <string name="repos_error_blank">The URL cannot be blank</string>
-    <string name="repos_error_invalid">Invalid store URL. It must start with https://</string>
-    <string name="repos_error_duplicate">This store already exists!</string>
-    <string name="repos_error_unreachable">Could not reach or parse this store</string>
-    <string name="repos_delete_title">Remove store</string>
-    <string name="repos_delete_message">Do you wish to remove the store \"%1$s\"?</string>
-    <string name="repos_deleted">Store removed</string>
-    <string name="repos_change_failed">Could not change the stores</string>
+    <string name="repos_error_invalid">Invalid repository URL. It must start with https://</string>
+    <string name="repos_error_duplicate">This repository already exists!</string>
+    <string name="repos_error_unreachable">Could not reach or parse this repository</string>
+    <string name="repos_delete_title">Remove repository</string>
+    <string name="repos_delete_message">Do you wish to remove the repository \"%1$s\"?</string>
+    <string name="repos_deleted">Repository removed</string>
+    <string name="repos_change_failed">Could not change the repositories</string>
     <string name="repos_enable">Enable</string>
     <string name="repos_disable">Disable</string>
     <string name="repos_disabled">Disabled</string>
     <string name="repos_website">Open website</string>
     <string name="repos_discord">Open Discord</string>
-    <string name="repos_empty">No stores yet</string>
-    <string name="repos_failed">Could not load the stores</string>
+    <string name="repos_empty">No repositories yet</string>
+    <string name="repos_failed">Could not load the repositories</string>
     <plurals name="repos_extension_count">
         <item quantity="one">%d extension</item>
         <item quantity="other">%d extensions</item>
@@ -75,7 +75,7 @@
     </plurals>
     <string name="repos_check_failed">Did not answer the last time</string>
     <string name="extensions_settings">Extension settings</string>
-    <string name="extensions_open_repo">Open store website</string>
+    <string name="extensions_open_repo">Open repository website</string>
     <string name="extensions_enable_all">Enable all</string>
     <string name="extensions_disable_all">Disable all</string>
     <string name="extensions_clear_cookies">Clear cookies</string>
@@ -104,8 +104,8 @@
     <string name="extensions_migrate_works">Migrate entries</string>
     <string name="extensions_novels">novels</string>
     <string name="extensions_show_nsfw">Show 18+</string>
-    <string name="repos_help">About the stores</string>
-    <string name="repos_info">Add more stores to Tachi. This should be the URL to the store\'s index file, with Tachiyomi extensions for manga or LNReader plugins for novels.</string>
+    <string name="repos_help">About the repositories</string>
+    <string name="repos_info">Add more repositories to Tachi. This should be the URL to the repository\'s index file, with Tachiyomi extensions for manga or LNReader plugins for novels.</string>
     <string name="repos_options">Options of %1$s</string>
     <string name="repos_unread">Not read yet</string>
 </resources>

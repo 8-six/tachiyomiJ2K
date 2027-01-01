@@ -2,7 +2,6 @@ package eu.kanade.tachiyomi.feature.extensions.components
 
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.LazyListState
@@ -15,10 +14,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.dp
-import eu.kanade.tachiyomi.core.designsystem.theme.scaled
 import eu.kanade.tachiyomi.core.ui.components.TachiCardDepth
-import eu.kanade.tachiyomi.core.ui.components.TachiFoldCountRow
 import eu.kanade.tachiyomi.core.ui.components.TachiFoldTitle
 import eu.kanade.tachiyomi.core.ui.components.TachiSectionTitle
 import eu.kanade.tachiyomi.core.ui.components.tachiCardRow
@@ -36,7 +32,6 @@ const val EXTENSION_GROUP_TAG = "extension_group_"
 
 private const val TITLE_TYPE = "title"
 private const val EXTENSION_TYPE = "extension"
-private val LanguageGap = 10.dp
 
 /** The groups of the Extensions tab. Each folds, except while a search shows all it finds. */
 @Composable
@@ -183,33 +178,25 @@ private fun LazyListScope.installed(
     }
 }
 
-// An open language is a card of its own; the closed ones beside each other share one.
+// Each language is a title over the card of its extensions.
 private fun LazyListScope.available(
     state: ExtensionsUiState,
     actions: ExtensionListActions,
 ) {
-    val languages = state.groups.available
-
     item(key = "available", contentType = TITLE_TYPE) {
         TachiSectionTitle(title = stringResource(R.string.extensions_available), modifier = tachiRowMotion())
     }
 
-    languages.forEachIndexed { index, language ->
+    state.groups.available.forEach { language ->
         val isOpen = state.isOpen(language)
-        val isFirst = isOpen || languages.getOrNull(index - 1)?.let(state::isOpen) != false
-        val isLast = !isOpen && languages.getOrNull(index + 1)?.let(state::isOpen) != false
 
-        item(key = language.group, contentType = "language") {
-            TachiFoldCountRow(
-                label = languageLabel(language.lang, LocalConfiguration.current.locales[0]),
+        item(key = language.group, contentType = TITLE_TYPE) {
+            TachiFoldTitle(
+                title = languageLabel(language.lang, LocalConfiguration.current.locales[0]),
                 count = language.items.size,
                 isExpanded = isOpen,
                 onExpandedChange = state.fold(language.group, actions),
-                modifier =
-                    tachiRowMotion()
-                        .padding(top = if (isFirst && index > 0) scaled(LanguageGap) else 0.dp)
-                        .tachiCardRow(isFirst = isFirst, isLast = isLast)
-                        .testTag(EXTENSION_GROUP_TAG + language.group),
+                modifier = tachiRowMotion().testTag(EXTENSION_GROUP_TAG + language.group),
             )
         }
 
@@ -219,16 +206,13 @@ private fun LazyListScope.available(
                 key = { _, extension -> "${language.group}/${extension.id}" },
                 contentType = { _, _ -> EXTENSION_TYPE },
             ) { row, extension ->
-                TachiCardDepth {
-                    ListedExtension(
-                        extension = extension,
-                        state = state,
-                        actions = actions,
-                        modifier =
-                            tachiRowMotion()
-                                .tachiCardRow(isFirst = false, isLast = row == language.items.lastIndex),
-                    )
-                }
+                ListedExtension(
+                    extension = extension,
+                    state = state,
+                    actions = actions,
+                    modifier =
+                        tachiRowMotion().tachiCardRow(isFirst = row == 0, isLast = row == language.items.lastIndex),
+                )
             }
         }
     }

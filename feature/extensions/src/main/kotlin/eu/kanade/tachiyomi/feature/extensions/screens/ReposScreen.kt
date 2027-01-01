@@ -99,7 +99,7 @@ fun ReposContent(
     TachiScaffold(
         modifier = modifier,
         topBar = { ReposTopBar(state = state, onBack = onBack) },
-        floatingActionButton = { if (!state.isLoading && !state.isFailed) AddStoreButton(onEvent = onEvent) },
+        floatingActionButton = { if (!state.isLoading && !state.isFailed) AddRepoButton(onEvent = onEvent) },
         snackbarHost = { TachiSnackbarHost(snackbar) },
     ) { padding ->
         ReposBody(state = state, onEvent = onEvent, contentPadding = padding)
@@ -179,7 +179,7 @@ private fun ReposTopBar(
 }
 
 @Composable
-private fun AddStoreButton(onEvent: (ReposEvent) -> Unit) {
+private fun AddRepoButton(onEvent: (ReposEvent) -> Unit) {
     val label = stringResource(R.string.repos_add)
 
     TachiExtendedFab(
@@ -210,7 +210,7 @@ private fun ReposList(
             item(key = "empty", contentType = "empty") {
                 EmptyState(
                     title = stringResource(R.string.repos_empty),
-                    icon = ImageVector.vectorResource(R.drawable.ic_store_24dp),
+                    icon = ImageVector.vectorResource(R.drawable.ic_repository_24dp),
                     modifier = Modifier.fillParentMaxHeight(),
                 )
             }

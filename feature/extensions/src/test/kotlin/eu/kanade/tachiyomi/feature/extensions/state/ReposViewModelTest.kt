@@ -224,7 +224,7 @@ class ReposViewModelTest {
         }
 
     @Test
-    fun `the same URL may be a store and a plugin repository`() =
+    fun `the same URL may be an extension and a plugin repository`() =
         withViewModel { viewModel ->
             repos.readable += KEIYOUSHI
             viewModel.onEvent(ReposEvent.AddClicked())

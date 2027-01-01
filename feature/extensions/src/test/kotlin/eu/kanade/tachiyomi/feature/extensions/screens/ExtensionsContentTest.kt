@@ -252,7 +252,7 @@ class ExtensionsContentTest {
     fun `a message shows once and is marked shown`() {
         show(EXTENSIONS_STATE.copy(message = ExtensionsMessage.RepositoriesFailed(count = 2)))
 
-        composeRule.onNodeWithText("2 stores could not be read").assertIsDisplayed()
+        composeRule.onNodeWithText("2 repositories could not be read").assertIsDisplayed()
         assertTrue(ExtensionsEvent.MessageShown in events)
     }
 

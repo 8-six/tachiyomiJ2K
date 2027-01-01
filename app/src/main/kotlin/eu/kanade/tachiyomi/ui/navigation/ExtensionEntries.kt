@@ -13,7 +13,7 @@ import eu.kanade.tachiyomi.feature.extensions.screens.ExtensionsScreen
 import eu.kanade.tachiyomi.feature.extensions.screens.ReposScreen
 import eu.kanade.tachiyomi.feature.settings.SettingsSection
 
-/** The Extensions tab, and the stores and the details that it, the settings and links lead to. */
+/** The Extensions tab, and the repositories and the details that it, the settings and links lead to. */
 internal fun EntryProviderScope<NavKey>.extensionEntries(
     graph: AppGraph,
     backStack: NavBackStack<NavKey>,

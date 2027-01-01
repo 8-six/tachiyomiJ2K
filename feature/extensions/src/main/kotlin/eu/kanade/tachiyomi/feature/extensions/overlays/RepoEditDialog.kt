@@ -33,8 +33,8 @@ const val REPO_URL_FIELD_TAG = "repo_url_field"
 const val REPO_SAVE_TAG = "repo_save"
 
 /**
- * J2K edits a store in its row; here a dialog holds the URL, shows why it was refused under the field, and spins
- * while the index is read. A new store also says what it lists.
+ * J2K edits a repository in its row; here a dialog holds the URL, shows why it was refused under the field, and spins
+ * while the index is read. A new repository also says what it lists.
  */
 @Composable
 internal fun RepoEditDialog(
@@ -72,7 +72,7 @@ internal fun RepoEditDialog(
     )
 }
 
-// A store lists manga extensions or novel plugins, and only its owner knows which before it is read.
+// A repository lists manga extensions or novel plugins, and only its owner knows which before it is read.
 @Composable
 private fun KindField(
     editor: RepoEditor,

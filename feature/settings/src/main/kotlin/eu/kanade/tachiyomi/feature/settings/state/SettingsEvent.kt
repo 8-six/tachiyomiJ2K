@@ -240,7 +240,7 @@ sealed interface SettingsEvent {
     /** The view model clears the trusted extensions; extensions already loaded stay until the app restarts. */
     data object RevokeTrustConfirmed : Browse
 
-    /** Opens the extension stores page; the screen handles it, the state does not change. */
+    /** Opens the extension repositories page; the screen handles it, the state does not change. */
     data object ExtensionReposRequested : SettingsEvent
 
     /** Opens the library duplicates page; the screen handles it, the state does not change. */

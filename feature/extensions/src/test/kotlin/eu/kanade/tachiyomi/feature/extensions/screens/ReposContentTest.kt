@@ -40,15 +40,15 @@ class ReposContentTest {
     private val events = mutableListOf<ReposEvent>()
 
     @Test
-    fun `the help says what a store is and names the app Tachi`() {
+    fun `the help says what a repository is and names the app Tachi`() {
         show(REPOS_STATE)
 
-        composeRule.onNodeWithContentDescription("About the stores").performClick()
-        composeRule.onNodeWithText("Add more stores to Tachi.", substring = true).assertIsDisplayed()
+        composeRule.onNodeWithContentDescription("About the repositories").performClick()
+        composeRule.onNodeWithText("Add more repositories to Tachi.", substring = true).assertIsDisplayed()
     }
 
     @Test
-    fun `stores are grouped by kind with the name and the last read`() {
+    fun `repositories are grouped by kind with the name and the last read`() {
         show(REPOS_STATE)
 
         composeRule.onNodeWithText("Manga").assertIsDisplayed()
@@ -83,7 +83,7 @@ class ReposContentTest {
     }
 
     @Test
-    fun `a plugin store has no switch, and only a store with a Discord offers it`() {
+    fun `a plugin repository has no switch, and only one with a Discord offers it`() {
         show(REPOS_STATE)
 
         composeRule.onNodeWithContentDescription("Options of ${TestRepos.plugins.title}").performClick()
@@ -93,7 +93,7 @@ class ReposContentTest {
     }
 
     @Test
-    fun `a new store says what it lists, and an edited one cannot change it`() {
+    fun `a new repository says what it lists, and an edited one cannot change it`() {
         var state by mutableStateOf(REPOS_ADD_STATE)
 
         composeRule.setContent {
@@ -113,7 +113,7 @@ class ReposContentTest {
     fun `the dialog shows the error under the field and sends edits and save`() {
         show(REPOS_EDITOR_STATE)
 
-        composeRule.onNodeWithText("Could not reach or parse this store").assertIsDisplayed()
+        composeRule.onNodeWithText("Could not reach or parse this repository").assertIsDisplayed()
         composeRule.onNodeWithTag(REPO_URL_FIELD_TAG).performTextReplacement("https://example.org")
         composeRule.onNodeWithTag(REPO_SAVE_TAG).performClick()
 
@@ -127,10 +127,10 @@ class ReposContentTest {
     }
 
     @Test
-    fun `the delete confirmation names the store`() {
+    fun `the delete confirmation names the repository`() {
         show(REPOS_STATE.copy(removing = TestRepos.keiyoushi))
 
-        composeRule.onNodeWithText("Do you wish to remove the store \"Keiyoushi\"?").assertIsDisplayed()
+        composeRule.onNodeWithText("Do you wish to remove the repository \"Keiyoushi\"?").assertIsDisplayed()
         composeRule.onNodeWithTag(REPO_DELETE_CONFIRM_TAG).performClick()
 
         assertEquals(listOf(ReposEvent.RemoveConfirmed), events)

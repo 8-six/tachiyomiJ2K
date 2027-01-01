@@ -206,7 +206,7 @@ private fun DetailsMenu(
             if (hasRepo) {
                 TachiMenuAction(
                     label = stringResource(R.string.extensions_open_repo),
-                    icon = painterResource(R.drawable.ic_store_24dp),
+                    icon = painterResource(R.drawable.ic_repository_24dp),
                     onClick = { pick(ExtensionDetailsEvent.OpenRepoClicked) },
                     modifier = Modifier.testTag(EXTENSION_OPEN_REPO_TAG),
                 )

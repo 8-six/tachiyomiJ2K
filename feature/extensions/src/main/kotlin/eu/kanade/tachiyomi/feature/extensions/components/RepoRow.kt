@@ -34,7 +34,7 @@ import eu.kanade.tachiyomi.feature.extensions.state.RepoKind
 import eu.kanade.tachiyomi.feature.extensions.state.ReposEvent
 import eu.kanade.tachiyomi.core.ui.R as UiR
 
-/** A store: its name, or its URL until it was read, how that went, and a ⋮ with all it can do. A press edits it. */
+/** A repository: its name, or its URL until it was read, how that went, and its ⋮. A press edits it. */
 @Composable
 internal fun RepoRow(
     repo: RepoInfo,
@@ -50,7 +50,7 @@ internal fun RepoRow(
         icon = {
             Box(modifier = Modifier.size(TachiSourceIconSize), contentAlignment = Alignment.Center) {
                 Icon(
-                    painter = painterResource(R.drawable.ic_store_24dp),
+                    painter = painterResource(R.drawable.ic_repository_24dp),
                     contentDescription = null,
                     tint = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -67,7 +67,7 @@ internal fun RepoRow(
     }
 }
 
-// A switched off store is not read, so its last read says nothing. One not read yet shows where it is.
+// A switched off repository is not read, so its last read says nothing. One not read yet shows where it is.
 @Composable
 @ReadOnlyComposable
 private fun status(repo: RepoInfo): String {

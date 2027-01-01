@@ -51,8 +51,8 @@ const val EXTENSIONS_UNINSTALL_CONFIRM_TAG = "extensions_uninstall_confirm"
 
 /**
  * The Extensions tab: what waits for the user, what is installed and what each language still offers. It leads to an
- * extension's details, the stores, the settings of extensions, the website of one still to install and to migration,
- * where [onMigrate] gets the works that lost their source.
+ * extension's details, the repositories, the settings of extensions, the website of one still to install and to
+ * migration, where [onMigrate] gets the works that lost their source.
  */
 @Suppress("LongParameterList") // The view model, the places the list leads to and the update all link.
 @Composable

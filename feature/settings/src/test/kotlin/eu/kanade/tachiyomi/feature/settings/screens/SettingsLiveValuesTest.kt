@@ -151,7 +151,7 @@ class SettingsLiveValuesTest {
             "warm.cube" to SettingsReaderItems.lut.key,
             "#123456" to SettingsNovelColor.TEXT.item.key,
             "book face" to "novel_font",
-            "3 stores" to "pref_edit_extension_repos",
+            "3 repositories" to "pref_edit_extension_repos",
             "quad9" to "doh_provider",
         ).forEach { (query, key) ->
             assertTrue("$query finds $key", key in index.search(query).map { it.key })

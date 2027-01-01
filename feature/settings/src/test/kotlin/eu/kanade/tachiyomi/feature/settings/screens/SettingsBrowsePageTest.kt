@@ -78,7 +78,7 @@ class SettingsBrowsePageTest {
     fun `the extension stores row counts the stores as J2K does`() {
         show(SettingsUiState(extensionStoreCount = 3))
 
-        composeRule.onNodeWithText("3 stores").assertIsDisplayed()
+        composeRule.onNodeWithText("3 repositories").assertIsDisplayed()
     }
 
     @Test

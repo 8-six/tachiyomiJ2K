@@ -8,7 +8,7 @@ import eu.kanade.tachiyomi.core.ui.components.TachiAlertDialog
 import eu.kanade.tachiyomi.core.ui.components.TachiTextButton
 import eu.kanade.tachiyomi.feature.extensions.R
 
-/** J2K's note on what a store is and which URL adds one. */
+/** J2K's note on what a repository is and which URL adds one. */
 @Composable
 internal fun RepoHelpDialog(
     onDismiss: () -> Unit,

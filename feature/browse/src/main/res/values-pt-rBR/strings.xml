@@ -2,7 +2,7 @@
 <resources>
     <string name="browse_title">Explorar</string>
     <string name="browse_search">Pesquisar séries em todas as fontes</string>
-    <string name="browse_group_by_repository">Agrupar por loja</string>
+    <string name="browse_group_by_repository">Agrupar por repositório</string>
     <string name="browse_local_folders">Pastas locais</string>
     <string name="browse_settings">Configurações</string>
     <string name="browse_sources">Fontes</string>
@@ -23,7 +23,7 @@
     <string name="browse_sources_none_shown">Nenhuma de %1$d</string>
     <string name="browse_section_other">Outras</string>
     <string name="browse_section_all">Todas</string>
-    <string name="browse_section_unknown_repository">Loja desconhecida</string>
+    <string name="browse_section_unknown_repository">Repositório desconhecido</string>
     <string name="browse_local_source">Fonte local</string>
     <string name="browse_local_unreadable_book">Não foi possível ler %1$s. Verifique se o arquivo está completo e atualize.</string>
     <string name="browse_latest">Novidades</string>

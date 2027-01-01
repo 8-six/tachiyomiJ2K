@@ -39,7 +39,7 @@ import eu.kanade.tachiyomi.core.ui.R as UiR
 const val EXTENSIONS_STORES_TAG = "extensions_stores"
 const val EXTENSIONS_FILTER_TAG = "extensions_filter"
 
-/** The title of the Extensions tab with the stores and the ⋮ beside it, over the search with its filter. */
+/** The title of the Extensions tab with the repositories and the ⋮ beside it, over the search with its filter. */
 @Suppress("LongParameterList") // The state, its events and the places the header leads to.
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -59,7 +59,7 @@ internal fun ExtensionsTopBar(
         modifier = modifier,
         actions = {
             TachiIconButton(
-                icon = ImageVector.vectorResource(R.drawable.ic_store_24dp),
+                icon = ImageVector.vectorResource(R.drawable.ic_repository_24dp),
                 contentDescription = stringResource(R.string.repos_title),
                 onClick = onStoresClick,
                 modifier = Modifier.testTag(EXTENSIONS_STORES_TAG),

@@ -49,7 +49,7 @@ internal class ExtensionsMotionTest : MotionTest() {
             type(hasSetTextAction(), "ga")
             back()
 
-            step("Lojas")
+            step("Repositórios")
             tap(hasTestTag(EXTENSIONS_STORES_TAG))
             tap(hasTestTag(REPO_ADD_TAG))
             back()

@@ -5,7 +5,7 @@ import androidx.compose.runtime.Immutable
 /** A snackbar on the repositories screen. */
 @Immutable
 sealed interface ReposMessage {
-    /** J2K's "Store deleted", with Undo. */
+    /** J2K's "Repo deleted", with Undo. */
     data class Removed(
         val repo: RepoInfo,
     ) : ReposMessage

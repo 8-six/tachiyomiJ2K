@@ -29,6 +29,7 @@ import eu.kanade.tachiyomi.extension.InstallerDownloader
 import eu.kanade.tachiyomi.extension.PreferredExtensionInstaller
 import eu.kanade.tachiyomi.extension.PrivateExtensionInstaller
 import eu.kanade.tachiyomi.extension.PrivateExtensionStore
+import eu.kanade.tachiyomi.extension.SequentialExtensionInstaller
 import eu.kanade.tachiyomi.extension.ShizukuAvailability
 import eu.kanade.tachiyomi.extension.ShizukuExtensionInstaller
 import eu.kanade.tachiyomi.extension.ShizukuFallback
@@ -63,16 +64,20 @@ object ExtensionInstallBindings {
     @Provides
     fun provideInstallerApkVerifier(packages: ExtensionPackages): InstallerApkVerifier = InstallerApkVerifier(packages)
 
+    // One instance, so the confirmations of the whole app take turns.
     @Provides
+    @SingleIn(AppScope::class)
     fun provideSystemInstaller(
         application: Application,
         notifier: InstallConfirmationNotifier,
         @IoDispatcher ioDispatcher: CoroutineDispatcher,
-    ): SystemExtensionInstaller =
-        SystemExtensionInstaller(
-            context = application,
-            ioDispatcher = ioDispatcher,
-            notifier = notifier,
+    ): SequentialExtensionInstaller =
+        SequentialExtensionInstaller(
+            SystemExtensionInstaller(
+                context = application,
+                ioDispatcher = ioDispatcher,
+                notifier = notifier,
+            ),
         )
 
     @Provides
@@ -99,7 +104,7 @@ object ExtensionInstallBindings {
     fun provideShizukuInstaller(
         application: Application,
         bridge: AndroidShizukuBridge,
-        system: SystemExtensionInstaller,
+        system: SequentialExtensionInstaller,
         @MainDispatcher mainDispatcher: CoroutineDispatcher,
     ): ShizukuExtensionInstaller =
         ShizukuExtensionInstaller(
@@ -116,7 +121,7 @@ object ExtensionInstallBindings {
     @Provides
     fun bindExtensionInstaller(
         preferences: Preferences,
-        system: SystemExtensionInstaller,
+        system: SequentialExtensionInstaller,
         shizuku: ShizukuExtensionInstaller,
         private: PrivateExtensionInstaller,
         store: PrivateExtensionStore,

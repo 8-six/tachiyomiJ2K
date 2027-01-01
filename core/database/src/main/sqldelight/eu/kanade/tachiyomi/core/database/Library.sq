@@ -776,10 +776,11 @@ SELECT
     work.smart_merge_mode AS smart_merge_mode
 FROM chapter
 JOIN work ON work.id = chapter.work_id
-WHERE chapter.work_id IN :workIds AND chapter.blacklisted = 0
-    AND EXISTS (
-        SELECT 1 FROM chapter AS unread
-        WHERE unread.work_id = chapter.work_id AND unread.read = 0 AND unread.blacklisted = 0
+WHERE chapter.blacklisted = 0
+    -- Asked once for all the works. Per chapter it reads a finished work's whole list for each of its chapters.
+    AND chapter.work_id IN (
+        SELECT unread.work_id FROM chapter AS unread
+        WHERE unread.work_id IN :workIds AND unread.read = 0 AND unread.blacklisted = 0
     )
 ORDER BY chapter.work_id, chapter.path;
 

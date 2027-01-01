@@ -136,6 +136,40 @@ class RecentsRepositoryTest {
         }
 
     @Test
+    fun `only works with a chapter left to read give their whole visible list`() =
+        withRecents { fixture ->
+            val started = fixture.work(path = "/started", title = "Started")
+            val finished = fixture.work(path = "/finished", title = "Finished")
+            val hidden = fixture.work(path = "/hidden", title = "Only a hidden chapter is left")
+            val empty = fixture.work(path = "/empty", title = "No chapters")
+
+            fixture.work(path = "/other", title = "Not asked for")
+            fixture.chapters(
+                path = "/started",
+                ChapterRecord(path = "/s1", title = "Read", isRead = true),
+                ChapterRecord(path = "/s2", title = "Unread"),
+                ChapterRecord(path = "/s3", title = "Hidden", isBlacklisted = true),
+            )
+            fixture.chapters(path = "/finished", ChapterRecord(path = "/f1", title = "Read", isRead = true))
+            fixture.chapters(
+                path = "/hidden",
+                ChapterRecord(path = "/h1", title = "Read", isRead = true),
+                ChapterRecord(path = "/h2", title = "Hidden", isBlacklisted = true),
+            )
+            fixture.chapters(path = "/other", ChapterRecord(path = "/o1", title = "Unread"))
+
+            val rows =
+                fixture.database.libraryQueries
+                    .nextUnreadChapters(workIds = listOf(started, finished, hidden, empty))
+                    .executeAsList()
+
+            assertEquals(
+                listOf(started to "/s1", started to "/s2"),
+                rows.map { row -> row.work_id to row.chapter_path },
+            )
+        }
+
+    @Test
     fun `the next chapter skips a hidden scanlator`() =
         withRecents { fixture ->
             val blue = fixture.work(path = "/blue", title = "Blue Period")

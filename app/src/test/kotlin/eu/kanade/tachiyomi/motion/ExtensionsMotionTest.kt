@@ -6,10 +6,9 @@ import androidx.compose.ui.test.hasText
 import eu.kanade.tachiyomi.feature.extensions.components.EXTENSIONS_FILTER_TAG
 import eu.kanade.tachiyomi.feature.extensions.components.EXTENSIONS_LIST_TAG
 import eu.kanade.tachiyomi.feature.extensions.components.EXTENSIONS_MORE_TAG
-import eu.kanade.tachiyomi.feature.extensions.components.EXTENSIONS_STORES_TAG
 import eu.kanade.tachiyomi.feature.extensions.components.EXTENSION_TRUST_CONFIRM_TAG
+import eu.kanade.tachiyomi.feature.extensions.components.REPO_ADD_TAG
 import eu.kanade.tachiyomi.feature.extensions.screens.EXTENSION_DETAILS_LIST_TAG
-import eu.kanade.tachiyomi.feature.extensions.screens.REPO_ADD_TAG
 import eu.kanade.tachiyomi.ui.main.MainDestination
 import eu.kanade.tachiyomi.ui.main.components.bottomNavItemTag
 import org.junit.Test
@@ -25,6 +24,10 @@ internal class ExtensionsMotionTest : MotionTest() {
             step("Extensões")
             hold(200)
             tap(hasTestTag(bottomNavItemTag(MainDestination.EXTENSIONS)))
+
+            step("Repositórios")
+            tap(hasTestTag(REPO_ADD_TAG))
+            back()
 
             step("Confiar em uma extensão")
             tap(hasText("Confiar"), inside = EXTENSIONS_LIST_TAG)
@@ -47,12 +50,6 @@ internal class ExtensionsMotionTest : MotionTest() {
             step("Pesquisar")
             tap(hasText("Pesquisar extensões"))
             type(hasSetTextAction(), "ga")
-            back()
-
-            step("Repositórios")
-            tap(hasTestTag(EXTENSIONS_STORES_TAG))
-            tap(hasTestTag(REPO_ADD_TAG))
-            back()
             back()
 
             step("Menu")

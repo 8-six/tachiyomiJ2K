@@ -14,9 +14,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import eu.kanade.tachiyomi.core.ui.components.EmptyState
 import eu.kanade.tachiyomi.core.ui.components.TachiCardDepth
 import eu.kanade.tachiyomi.core.ui.components.TachiFoldTitle
 import eu.kanade.tachiyomi.core.ui.components.TachiSectionTitle
+import eu.kanade.tachiyomi.core.ui.components.rememberLinkHandler
 import eu.kanade.tachiyomi.core.ui.components.tachiCardRow
 import eu.kanade.tachiyomi.core.ui.components.tachiRowMotion
 import eu.kanade.tachiyomi.feature.extensions.R
@@ -25,18 +27,29 @@ import eu.kanade.tachiyomi.feature.extensions.state.ExtensionInfo
 import eu.kanade.tachiyomi.feature.extensions.state.ExtensionState
 import eu.kanade.tachiyomi.feature.extensions.state.ExtensionsEvent
 import eu.kanade.tachiyomi.feature.extensions.state.ExtensionsUiState
+import eu.kanade.tachiyomi.feature.extensions.state.ReposEvent
+import eu.kanade.tachiyomi.feature.extensions.state.ReposUiState
 import eu.kanade.tachiyomi.feature.extensions.state.isOpen
 
 const val EXTENSIONS_LIST_TAG = "extensions_list"
 const val EXTENSION_GROUP_TAG = "extension_group_"
 
+// What is left of the page under a few repositories.
+private const val EMPTY_HEIGHT = 0.5f
+
 private const val TITLE_TYPE = "title"
 private const val EXTENSION_TYPE = "extension"
 
-/** The groups of the Extensions tab. Each folds, except while a search shows all it finds. */
+/**
+ * The repositories, then the groups of extensions. Each group folds, except while a search, which looks for extensions
+ * alone, shows all it finds.
+ */
+@Suppress("LongParameterList") // Two states with their events and the room of the list.
 @Composable
 internal fun ExtensionsList(
     state: ExtensionsUiState,
+    repos: ReposUiState,
+    onRepoEvent: (ReposEvent) -> Unit,
     actions: ExtensionListActions,
     contentPadding: PaddingValues,
     modifier: Modifier = Modifier,
@@ -45,6 +58,8 @@ internal fun ExtensionsList(
     // Each text typed shows its matches from the first one, and leaving the search goes back to where the page was.
     val matches = remember(state.query) { LazyListState() }
 
+    val links = rememberLinkHandler()
+
     KeepAtTop(list = page, groups = state.groups)
 
     LazyColumn(
@@ -52,9 +67,20 @@ internal fun ExtensionsList(
         contentPadding = contentPadding,
         modifier = modifier.fillMaxSize().testTag(EXTENSIONS_LIST_TAG),
     ) {
+        if (!state.isSearching) repositories(state = repos, onEvent = onRepoEvent, onOpen = links::openUri)
         if (state.groups.pendingCount > 0) pending(state = state, actions = actions)
         if (state.groups.installed.isNotEmpty()) installed(state = state, actions = actions)
         if (state.groups.available.isNotEmpty()) available(state = state, actions = actions)
+
+        // The repositories may still be on their way to answer, which the progress over the list says.
+        if (state.isEmpty && !state.isRefreshing) {
+            item(key = "empty", contentType = "empty") {
+                EmptyState(
+                    title = stringResource(R.string.extensions_empty),
+                    modifier = Modifier.fillParentMaxHeight(EMPTY_HEIGHT),
+                )
+            }
+        }
     }
 }
 

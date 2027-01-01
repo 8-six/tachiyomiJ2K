@@ -9,6 +9,7 @@ import com.github.takahirom.roborazzi.ExperimentalRoborazziApi
 import com.github.takahirom.roborazzi.captureRoboImage
 import com.github.takahirom.roborazzi.captureScreenRoboImage
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
+import eu.kanade.tachiyomi.feature.extensions.state.ExtensionsUiState
 import eu.kanade.tachiyomi.feature.extensions.state.ReposUiState
 import eu.kanade.tachiyomi.feature.extensions.state.TestRepos
 import org.junit.Rule
@@ -91,7 +92,12 @@ class ReposScreenshotTest {
     ) {
         composeRule.setContent {
             TachiTheme(darkTheme = darkTheme, dynamicColor = false) {
-                ReposContent(state = state, onEvent = {}, onBack = {})
+                ExtensionsContent(
+                    state = ExtensionsUiState(isLoading = false),
+                    repos = state,
+                    onEvent = {},
+                    onRepoEvent = {},
+                )
             }
         }
     }

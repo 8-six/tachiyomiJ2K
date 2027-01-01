@@ -47,9 +47,12 @@
     <string name="extensions_untrusted_warning">Esta extensão foi assinada com um certificado em que você ainda não confiou, então ela não foi carregada. Uma extensão maliciosa pode ler os logins salvos no app ou executar qualquer código. Confie nela só se aceitar esse risco.</string>
     <string name="extensions_uninstall_title">Desinstalar %1$s?</string>
     <string name="extensions_uninstall_message">As fontes dela saem da aba Explorar. As séries delas continuam na sua biblioteca.</string>
-    <string name="repos_title">Repositórios de extensões</string>
+    <string name="repos_section">Repositórios</string>
+    <string name="repos_section_add">Adicionar</string>
     <string name="repos_add">Adicionar repositório</string>
     <string name="repos_url">URL</string>
+    <string name="repos_hint_extensions">Índice de extensões do Tachiyomi, como index.min.json</string>
+    <string name="repos_hint_plugins">Índice de plugins do LNReader, como plugins.min.json</string>
     <string name="repos_checking">Verificando…</string>
     <string name="repos_error_blank">A URL não pode ficar em branco</string>
     <string name="repos_error_invalid">URL de repositório inválida. Ela deve começar com https://</string>
@@ -110,8 +113,6 @@
     <string name="extensions_migrate_works">Migrar séries</string>
     <string name="extensions_novels">novels</string>
     <string name="extensions_show_nsfw">Mostrar +18</string>
-    <string name="repos_help">Sobre os repositórios</string>
-    <string name="repos_info">Adicione mais repositórios ao Tachi. Deve ser a URL do arquivo de índice do repositório, com extensões do Tachiyomi para mangás ou plugins do LNReader para novels.</string>
     <string name="repos_options">Opções de %1$s</string>
     <string name="repos_unread">Ainda não lido</string>
 </resources>

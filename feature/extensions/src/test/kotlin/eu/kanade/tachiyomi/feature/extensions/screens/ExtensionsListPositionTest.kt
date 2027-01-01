@@ -14,6 +14,8 @@ import eu.kanade.tachiyomi.feature.extensions.state.ExtensionsViewModel
 import eu.kanade.tachiyomi.feature.extensions.state.FakeExtensionsCatalog
 import eu.kanade.tachiyomi.feature.extensions.state.FakeMissingSources
 import eu.kanade.tachiyomi.feature.extensions.state.FakePreferenceStore
+import eu.kanade.tachiyomi.feature.extensions.state.FakeReposCatalog
+import eu.kanade.tachiyomi.feature.extensions.state.ReposViewModel
 import eu.kanade.tachiyomi.feature.extensions.state.extension
 import org.junit.Rule
 import org.junit.Test
@@ -68,8 +70,8 @@ class ExtensionsListPositionTest {
             TachiTheme(dynamicColor = false) {
                 ExtensionsScreen(
                     viewModel = viewModel,
+                    reposViewModel = ReposViewModel(FakeReposCatalog(emptyList()), catalog),
                     onExtensionClick = {},
-                    onStoresClick = {},
                     onSettingsClick = {},
                     onWebsiteClick = { _, _ -> },
                     onMigrationClick = {},

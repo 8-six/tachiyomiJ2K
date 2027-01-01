@@ -4,7 +4,10 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
 import eu.kanade.tachiyomi.core.preferences.PreferenceDefaults
 import eu.kanade.tachiyomi.core.preferences.Preferences
@@ -13,6 +16,8 @@ import eu.kanade.tachiyomi.feature.extensions.state.ExtensionsViewModel
 import eu.kanade.tachiyomi.feature.extensions.state.FakeExtensionsCatalog
 import eu.kanade.tachiyomi.feature.extensions.state.FakeMissingSources
 import eu.kanade.tachiyomi.feature.extensions.state.FakePreferenceStore
+import eu.kanade.tachiyomi.feature.extensions.state.FakeReposCatalog
+import eu.kanade.tachiyomi.feature.extensions.state.ReposViewModel
 import eu.kanade.tachiyomi.feature.extensions.state.extension
 import kotlinx.coroutines.CompletableDeferred
 import org.junit.Assert.assertEquals
@@ -23,7 +28,7 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 
 @RunWith(RobolectricTestRunner::class)
-class ExtensionsUpdateAllLinkTest {
+class ExtensionsLinksTest {
     @get:Rule
     val composeRule = createComposeRule()
 
@@ -41,23 +46,7 @@ class ExtensionsUpdateAllLinkTest {
         val viewModel =
             ExtensionsViewModel(catalog = catalog, missing = FakeMissingSources(), preferences = preferences)
 
-        composeRule.setContent {
-            TachiTheme(dynamicColor = false) {
-                var isAsked by remember { mutableStateOf(true) }
-
-                ExtensionsScreen(
-                    viewModel = viewModel,
-                    onExtensionClick = {},
-                    onStoresClick = {},
-                    onSettingsClick = {},
-                    onWebsiteClick = { _, _ -> },
-                    onMigrationClick = {},
-                    onMigrate = {},
-                    isUpdateAllRequested = isAsked,
-                    onUpdateAllHandle = { isAsked = false },
-                )
-            }
-        }
+        show(viewModel = viewModel, catalog = catalog, isUpdateAllRequested = true)
 
         composeRule.waitForIdle()
         assertTrue(catalog.installed.isEmpty())
@@ -67,5 +56,58 @@ class ExtensionsUpdateAllLinkTest {
         composeRule.waitForIdle()
 
         assertEquals(listOf(outdated.id), catalog.installed)
+    }
+
+    @Test
+    fun `a repository link opens the dialog with the address filled in, once`() {
+        val catalog = FakeExtensionsCatalog(emptyList())
+        val viewModel =
+            ExtensionsViewModel(
+                catalog = catalog,
+                missing = FakeMissingSources(),
+                preferences =
+                    Preferences(
+                        store = FakePreferenceStore(),
+                        defaults = PreferenceDefaults(isDynamicColorAvailable = false),
+                    ),
+            )
+
+        show(viewModel = viewModel, catalog = catalog, addRepoUrl = "https://example.org/index.min.json")
+
+        composeRule.onNodeWithText("https://example.org/index.min.json").assertIsDisplayed()
+        composeRule.onNodeWithText("Cancel").performClick()
+        composeRule.onNodeWithText("https://example.org/index.min.json").assertDoesNotExist()
+    }
+
+    private fun show(
+        viewModel: ExtensionsViewModel,
+        catalog: FakeExtensionsCatalog,
+        isUpdateAllRequested: Boolean = false,
+        addRepoUrl: String? = null,
+    ) {
+        val reposViewModel = ReposViewModel(FakeReposCatalog(emptyList()), catalog)
+
+        composeRule.setContent {
+            TachiTheme(dynamicColor = false) {
+                var isAsked by remember { mutableStateOf(isUpdateAllRequested) }
+                var url by remember { mutableStateOf(addRepoUrl) }
+
+                ExtensionsScreen(
+                    viewModel = viewModel,
+                    reposViewModel = reposViewModel,
+                    onExtensionClick = {},
+                    onSettingsClick = {},
+                    onWebsiteClick = { _, _ -> },
+                    onMigrationClick = {},
+                    onMigrate = {},
+                    isUpdateAllRequested = isAsked,
+                    onUpdateAllHandle = { isAsked = false },
+                    addRepoUrl = url,
+                    onAddRepoHandle = { url = null },
+                )
+            }
+        }
+
+        composeRule.waitForIdle()
     }
 }

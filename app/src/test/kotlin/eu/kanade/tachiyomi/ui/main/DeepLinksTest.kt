@@ -5,7 +5,6 @@ import eu.kanade.tachiyomi.ui.navigation.DownloadsRoute
 import eu.kanade.tachiyomi.ui.navigation.EntryRoute
 import eu.kanade.tachiyomi.ui.navigation.GlobalSearchRoute
 import eu.kanade.tachiyomi.ui.navigation.HistoryRoute
-import eu.kanade.tachiyomi.ui.navigation.ReposRoute
 import eu.kanade.tachiyomi.ui.navigation.SettingsRoute
 import eu.kanade.tachiyomi.ui.navigation.SourceRoute
 import org.junit.jupiter.api.Assertions.assertEquals
@@ -134,11 +133,9 @@ class DeepLinksTest {
     }
 
     @Test
-    fun `a shared repository link opens the repositories with the address filled in`() {
+    fun `a shared repository link opens the extensions with the address to add`() {
         val link = DeepLinkIntent(action = "android.intent.action.VIEW", repoUrl = "https://example.org/index.min.json")
-        val routes = listOf(ReposRoute(addUrl = "https://example.org/index.min.json"))
-
-        val asked = MainRequest(MainDestination.EXTENSIONS, routes)
+        val asked = MainRequest(MainDestination.EXTENSIONS, repoUrl = "https://example.org/index.min.json")
 
         assertEquals(asked, requestFor(link))
     }

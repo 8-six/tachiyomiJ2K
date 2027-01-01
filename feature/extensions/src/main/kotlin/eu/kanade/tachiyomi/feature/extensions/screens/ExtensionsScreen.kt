@@ -43,6 +43,9 @@ import eu.kanade.tachiyomi.feature.extensions.state.ExtensionInfo
 import eu.kanade.tachiyomi.feature.extensions.state.ExtensionsEvent
 import eu.kanade.tachiyomi.feature.extensions.state.ExtensionsUiState
 import eu.kanade.tachiyomi.feature.extensions.state.ExtensionsViewModel
+import eu.kanade.tachiyomi.feature.extensions.state.ReposEvent
+import eu.kanade.tachiyomi.feature.extensions.state.ReposUiState
+import eu.kanade.tachiyomi.feature.extensions.state.ReposViewModel
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.withContext
 import eu.kanade.tachiyomi.core.ui.R as UiR
@@ -50,16 +53,16 @@ import eu.kanade.tachiyomi.core.ui.R as UiR
 const val EXTENSIONS_UNINSTALL_CONFIRM_TAG = "extensions_uninstall_confirm"
 
 /**
- * The Extensions tab: what waits for the user, what is installed and what each language still offers. It leads to an
- * extension's details, the repositories, the settings of extensions, the website of one still to install and to
- * migration, where [onMigrate] gets the works that lost their source.
+ * The Extensions tab: the repositories, what waits for the user, what is installed and what each language still
+ * offers. It leads to an extension's details, the settings of extensions, the website of one still to install and to
+ * migration, where [onMigrate] gets the works that lost their source. [addRepoUrl] is a link to add a repository.
  */
 @Suppress("LongParameterList") // The view model, the places the list leads to and the update all link.
 @Composable
 fun ExtensionsScreen(
     viewModel: ExtensionsViewModel,
+    reposViewModel: ReposViewModel,
     onExtensionClick: (String) -> Unit,
-    onStoresClick: () -> Unit,
     onSettingsClick: () -> Unit,
     onWebsiteClick: (url: String, title: String) -> Unit,
     onMigrationClick: () -> Unit,
@@ -67,9 +70,12 @@ fun ExtensionsScreen(
     modifier: Modifier = Modifier,
     isUpdateAllRequested: Boolean = false,
     onUpdateAllHandle: () -> Unit = {},
+    addRepoUrl: String? = null,
+    onAddRepoHandle: () -> Unit = {},
     overflowItems: (@Composable (onDismiss: () -> Unit) -> Unit)? = null,
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
+    val repos by reposViewModel.state.collectAsStateWithLifecycle()
 
     // The "update all" link waits for the repositories, which say what has an update, then presses the button once.
     SideEffect(key1 = state.isRead to isUpdateAllRequested) {
@@ -79,12 +85,21 @@ fun ExtensionsScreen(
         }
     }
 
+    // A repository's link fills in the dialog, where the user still has to save it.
+    SideEffect(addRepoUrl) {
+        if (addRepoUrl != null) {
+            onAddRepoHandle()
+            reposViewModel.onEvent(ReposEvent.AddClicked(addRepoUrl))
+        }
+    }
+
     ExtensionsContent(
         state = state,
+        repos = repos,
         onEvent = viewModel::onEvent,
+        onRepoEvent = reposViewModel::onEvent,
         modifier = modifier,
         onExtensionClick = onExtensionClick,
-        onStoresClick = onStoresClick,
         onSettingsClick = onSettingsClick,
         onWebsiteClick = onWebsiteClick,
         onMigrationClick = onMigrationClick,
@@ -98,10 +113,11 @@ fun ExtensionsScreen(
 @Composable
 fun ExtensionsContent(
     state: ExtensionsUiState,
+    repos: ReposUiState,
     onEvent: (ExtensionsEvent) -> Unit,
+    onRepoEvent: (ReposEvent) -> Unit,
     modifier: Modifier = Modifier,
     onExtensionClick: (String) -> Unit = {},
-    onStoresClick: () -> Unit = {},
     onSettingsClick: () -> Unit = {},
     onWebsiteClick: (url: String, title: String) -> Unit = { _, _ -> },
     onMigrationClick: () -> Unit = {},
@@ -112,6 +128,7 @@ fun ExtensionsContent(
     val snackbar = remember { SnackbarHostState() }
 
     ExtensionsMessageEffect(state = state, host = snackbar, onEvent = onEvent)
+    repos.message?.let { message -> ReposMessageEffect(message = message, host = snackbar, onEvent = onRepoEvent) }
 
     TachiScaffold(
         modifier = modifier.nestedScroll(topBarScroll.nestedScrollConnection),
@@ -119,7 +136,6 @@ fun ExtensionsContent(
             ExtensionsTopBar(
                 state = state,
                 onEvent = onEvent,
-                onStoresClick = onStoresClick,
                 onMigrationClick = onMigrationClick,
                 onSettingsClick = onSettingsClick,
                 scrollBehavior = topBarScroll,
@@ -133,6 +149,8 @@ fun ExtensionsContent(
         Box(modifier = Modifier.padding(padding).fillMaxSize()) {
             ExtensionsBody(
                 state = state,
+                repos = repos,
+                onRepoEvent = onRepoEvent,
                 actions =
                     ExtensionListActions(
                         onEvent = onEvent,
@@ -140,15 +158,15 @@ fun ExtensionsContent(
                         onWebsite = onWebsiteClick,
                         onMigrate = onMigrate,
                     ),
-                onStoresClick = onStoresClick,
                 contentPadding = PaddingValues(bottom = LocalBottomBarPadding.current),
             )
 
-            if (state.isRefreshing) TachiLinearProgress(modifier = Modifier.fillMaxWidth())
+            if (state.isRefreshing || repos.isRefreshing) TachiLinearProgress(modifier = Modifier.fillMaxWidth())
         }
     }
 
     ExtensionsDialogs(state = state, onEvent = onEvent)
+    ReposDialogs(state = repos, onEvent = onRepoEvent)
 }
 
 @Composable
@@ -172,26 +190,30 @@ private fun ExtensionsMessageEffect(
     }
 }
 
+@Suppress("LongParameterList") // Two states with their events and the room of the list.
 @Composable
 private fun ExtensionsBody(
     state: ExtensionsUiState,
+    repos: ReposUiState,
+    onRepoEvent: (ReposEvent) -> Unit,
     actions: ExtensionListActions,
-    onStoresClick: () -> Unit,
     contentPadding: PaddingValues,
     modifier: Modifier = Modifier,
 ) {
+    val isAwaited = state.isAwaited && repos.repos.isEmpty()
+
     when {
-        state.isAwaited -> {
+        state.isLoading || isAwaited -> {
             DelayedLoadingState(modifier = modifier.fillMaxSize().padding(contentPadding))
         }
 
-        state.isEmpty -> {
+        state.isEmpty && repos.isNone -> {
             Box(modifier = modifier.fillMaxSize().padding(contentPadding), contentAlignment = Alignment.Center) {
                 EmptyState(
-                    title = stringResource(R.string.extensions_empty),
-                    icon = ImageVector.vectorResource(R.drawable.ic_file_download_24dp),
-                    actionLabel = stringResource(R.string.repos_title),
-                    onAction = onStoresClick,
+                    title = stringResource(R.string.repos_empty),
+                    icon = ImageVector.vectorResource(R.drawable.ic_repository_24dp),
+                    actionLabel = stringResource(R.string.repos_add),
+                    onAction = { onRepoEvent(ReposEvent.AddClicked()) },
                 )
             }
         }
@@ -199,6 +221,8 @@ private fun ExtensionsBody(
         else -> {
             ExtensionsList(
                 state = state,
+                repos = repos,
+                onRepoEvent = onRepoEvent,
                 actions = actions,
                 contentPadding = contentPadding,
                 modifier = modifier,

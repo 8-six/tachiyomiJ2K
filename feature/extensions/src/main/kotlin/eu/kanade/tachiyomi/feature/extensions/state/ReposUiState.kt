@@ -2,7 +2,7 @@ package eu.kanade.tachiyomi.feature.extensions.state
 
 import androidx.compose.runtime.Immutable
 
-/** The repositories screen: both kinds, the open dialogs and whether the indexes are being read. */
+/** The repositories of the Extensions tab: both kinds, the open dialogs and whether the indexes are being read. */
 @Immutable
 data class ReposUiState(
     val isLoading: Boolean = true,
@@ -13,7 +13,6 @@ data class ReposUiState(
     val isRefreshing: Boolean = false,
     val message: ReposMessage? = null,
 ) {
-    /** The repositories of each kind that has any. */
-    val groups: Map<RepoKind, List<RepoInfo>>
-        get() = repos.groupBy { repo -> repo.kind }.toSortedMap()
+    /** True once it is known that there is no repository to get an extension from. */
+    val isNone: Boolean get() = !isLoading && !isFailed && repos.isEmpty()
 }

@@ -5,7 +5,6 @@ import eu.kanade.tachiyomi.ui.navigation.DownloadsRoute
 import eu.kanade.tachiyomi.ui.navigation.EntryRoute
 import eu.kanade.tachiyomi.ui.navigation.GlobalSearchRoute
 import eu.kanade.tachiyomi.ui.navigation.HistoryRoute
-import eu.kanade.tachiyomi.ui.navigation.ReposRoute
 import eu.kanade.tachiyomi.ui.navigation.SettingsRoute
 import eu.kanade.tachiyomi.ui.navigation.SourceRoute
 
@@ -90,9 +89,7 @@ private fun extensionsRequest(intent: DeepLinkIntent): MainRequest =
     MainRequest(MainDestination.EXTENSIONS, isUpdateAllRequested = intent.isUpdateAllExtensions)
 
 private fun repoRequest(url: String?): MainRequest? =
-    url?.let { address ->
-        MainRequest(MainDestination.EXTENSIONS, listOf(ReposRoute(addUrl = address)))
-    }
+    url?.let { address -> MainRequest(MainDestination.EXTENSIONS, repoUrl = address) }
 
 private fun entryRequest(intent: DeepLinkIntent): MainRequest? {
     val sourceId = intent.sourceId

@@ -27,7 +27,6 @@ import eu.kanade.tachiyomi.feature.extensions.components.EXTENSIONS_MIGRATION_TA
 import eu.kanade.tachiyomi.feature.extensions.components.EXTENSIONS_MORE_TAG
 import eu.kanade.tachiyomi.feature.extensions.components.EXTENSIONS_REFRESH_TAG
 import eu.kanade.tachiyomi.feature.extensions.components.EXTENSIONS_SETTINGS_TAG
-import eu.kanade.tachiyomi.feature.extensions.components.EXTENSIONS_STORES_TAG
 import eu.kanade.tachiyomi.feature.extensions.components.EXTENSIONS_UPDATES_TAG
 import eu.kanade.tachiyomi.feature.extensions.components.EXTENSIONS_UPDATE_ALL_TAG
 import eu.kanade.tachiyomi.feature.extensions.components.EXTENSION_GROUP_TAG
@@ -83,7 +82,9 @@ class ExtensionsContentTest {
         var state by mutableStateOf(EXTENSIONS_STATE)
 
         composeRule.setContent {
-            TachiTheme(dynamicColor = false) { ExtensionsContent(state = state, onEvent = { events += it }) }
+            TachiTheme(dynamicColor = false) {
+                ExtensionsContent(state = state, repos = ONE_REPO_STATE, onEvent = { events += it }, onRepoEvent = {})
+            }
         }
 
         composeRule.onNodeWithTag(EXTENSION_GROUP_TAG + "installed").performClick()
@@ -201,10 +202,8 @@ class ExtensionsContentTest {
     }
 
     @Test
-    fun `the header leads to the stores, and its menu to the rest`() {
+    fun `the menu of the header leads to the rest`() {
         show(EXTENSIONS_STATE)
-
-        composeRule.onNodeWithTag(EXTENSIONS_STORES_TAG).performClick()
 
         for (tag in listOf(EXTENSIONS_REFRESH_TAG, EXTENSIONS_MIGRATION_TAG, EXTENSIONS_SETTINGS_TAG)) {
             composeRule.onNodeWithTag(EXTENSIONS_MORE_TAG).performClick()
@@ -212,7 +211,7 @@ class ExtensionsContentTest {
         }
 
         assertEquals(listOf<ExtensionsEvent>(ExtensionsEvent.Refreshed), events)
-        assertEquals(listOf("stores", "migration", "settings"), opened)
+        assertEquals(listOf("migration", "settings"), opened)
     }
 
     @Test
@@ -261,7 +260,9 @@ class ExtensionsContentTest {
         var state by mutableStateOf(EXTENSIONS_STATE.copy(isRefreshing = false))
 
         composeRule.setContent {
-            TachiTheme(dynamicColor = false) { ExtensionsContent(state = state, onEvent = {}) }
+            TachiTheme(dynamicColor = false) {
+                ExtensionsContent(state = state, repos = ONE_REPO_STATE, onEvent = {}, onRepoEvent = {})
+            }
         }
 
         val before = composeRule.onNodeWithTag(EXTENSIONS_LIST_TAG).getUnclippedBoundsInRoot()
@@ -306,9 +307,10 @@ class ExtensionsContentTest {
             TachiTheme(darkTheme = false, dynamicColor = false) {
                 ExtensionsContent(
                     state = state,
+                    repos = ONE_REPO_STATE,
                     onEvent = { events += it },
+                    onRepoEvent = {},
                     onExtensionClick = { id -> opened += id },
-                    onStoresClick = { opened += "stores" },
                     onSettingsClick = { opened += "settings" },
                     onWebsiteClick = { url, _ -> websites += url },
                     onMigrationClick = { opened += "migration" },

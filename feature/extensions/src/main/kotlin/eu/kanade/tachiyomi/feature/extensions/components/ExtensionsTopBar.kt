@@ -13,11 +13,9 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import eu.kanade.tachiyomi.core.ui.components.TachiDropdownMenu
@@ -36,17 +34,15 @@ import eu.kanade.tachiyomi.feature.extensions.state.ExtensionsUiState
 import eu.kanade.tachiyomi.feature.extensions.state.KindFilter
 import eu.kanade.tachiyomi.core.ui.R as UiR
 
-const val EXTENSIONS_STORES_TAG = "extensions_stores"
 const val EXTENSIONS_FILTER_TAG = "extensions_filter"
 
-/** The title of the Extensions tab with the repositories and the ⋮ beside it, over the search with its filter. */
+/** The title of the Extensions tab with its ⋮ beside it, over the search with its filter. */
 @Suppress("LongParameterList") // The state, its events and the places the header leads to.
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun ExtensionsTopBar(
     state: ExtensionsUiState,
     onEvent: (ExtensionsEvent) -> Unit,
-    onStoresClick: () -> Unit,
     onMigrationClick: () -> Unit,
     onSettingsClick: () -> Unit,
     scrollBehavior: TopAppBarScrollBehavior,
@@ -58,12 +54,6 @@ internal fun ExtensionsTopBar(
         scrollBehavior = scrollBehavior,
         modifier = modifier,
         actions = {
-            TachiIconButton(
-                icon = ImageVector.vectorResource(R.drawable.ic_repository_24dp),
-                contentDescription = stringResource(R.string.repos_title),
-                onClick = onStoresClick,
-                modifier = Modifier.testTag(EXTENSIONS_STORES_TAG),
-            )
             ExtensionsOverflowMenu(
                 isRefreshing = state.isRefreshing,
                 onRefresh = { onEvent(ExtensionsEvent.Refreshed) },

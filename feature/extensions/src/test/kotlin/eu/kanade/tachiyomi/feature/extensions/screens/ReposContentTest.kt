@@ -14,9 +14,11 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextReplacement
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
+import eu.kanade.tachiyomi.feature.extensions.components.REPO_ADD_TAG
 import eu.kanade.tachiyomi.feature.extensions.overlays.REPO_DELETE_CONFIRM_TAG
 import eu.kanade.tachiyomi.feature.extensions.overlays.REPO_SAVE_TAG
 import eu.kanade.tachiyomi.feature.extensions.overlays.REPO_URL_FIELD_TAG
+import eu.kanade.tachiyomi.feature.extensions.state.ExtensionsUiState
 import eu.kanade.tachiyomi.feature.extensions.state.RepoInfo
 import eu.kanade.tachiyomi.feature.extensions.state.RepoKind
 import eu.kanade.tachiyomi.feature.extensions.state.ReposEvent
@@ -30,6 +32,8 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
+private val NOTHING = ExtensionsUiState(isLoading = false)
+
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(qualifiers = "w452dp-h985dp-450dpi", fontScale = 0.85f)
@@ -40,23 +44,13 @@ class ReposContentTest {
     private val events = mutableListOf<ReposEvent>()
 
     @Test
-    fun `the help says what a repository is and names the app Tachi`() {
+    fun `each repository has its name and the last read`() {
         show(REPOS_STATE)
 
-        composeRule.onNodeWithContentDescription("About the repositories").performClick()
-        composeRule.onNodeWithText("Add more repositories to Tachi.", substring = true).assertIsDisplayed()
-    }
-
-    @Test
-    fun `repositories are grouped by kind with the name and the last read`() {
-        show(REPOS_STATE)
-
-        composeRule.onNodeWithText("Manga").assertIsDisplayed()
         composeRule.onNodeWithText("Keiyoushi").assertIsDisplayed()
         composeRule.onNodeWithText("1214 extensions").assertIsDisplayed()
         composeRule.onNodeWithText("Did not answer the last time").assertIsDisplayed()
         composeRule.onNodeWithText("Disabled").assertIsDisplayed()
-        composeRule.onNodeWithText("Novel").assertIsDisplayed()
         composeRule.onNodeWithText("212 plugins").assertIsDisplayed()
     }
 
@@ -98,10 +92,11 @@ class ReposContentTest {
 
         composeRule.setContent {
             TachiTheme(dynamicColor = false) {
-                ReposContent(state = state, onEvent = { events += it }, onBack = {})
+                ExtensionsContent(state = NOTHING, repos = state, onEvent = {}, onRepoEvent = { events += it })
             }
         }
 
+        composeRule.onNodeWithText("Index of Tachiyomi extensions", substring = true).assertIsDisplayed()
         composeRule.onNode(hasText("Novel") and hasAnyAncestor(isDialog())).performClick()
         assertEquals(listOf<ReposEvent>(ReposEvent.KindPicked(RepoKind.PLUGIN)), events)
 
@@ -145,6 +140,24 @@ class ReposContentTest {
         assertEquals(listOf(ReposEvent.Retried), events)
     }
 
+    @Test
+    fun `a search looks for extensions alone`() {
+        show(REPOS_STATE, NOTHING.copy(query = "a"))
+
+        composeRule.onNodeWithText("Keiyoushi").assertDoesNotExist()
+        composeRule.onNodeWithText("No extensions found").assertIsDisplayed()
+    }
+
+    @Test
+    fun `with no repository at all the page offers to add one`() {
+        show(ReposUiState(isLoading = false))
+
+        composeRule.onNodeWithText("No repositories yet").assertIsDisplayed()
+        composeRule.onNodeWithText("Add repository").performClick()
+
+        assertEquals(listOf<ReposEvent>(ReposEvent.AddClicked()), events)
+    }
+
     private fun pick(
         repo: RepoInfo,
         entry: String,
@@ -153,10 +166,13 @@ class ReposContentTest {
         composeRule.onNodeWithText(entry).performClick()
     }
 
-    private fun show(state: ReposUiState) {
+    private fun show(
+        state: ReposUiState,
+        extensions: ExtensionsUiState = NOTHING,
+    ) {
         composeRule.setContent {
             TachiTheme(darkTheme = false, dynamicColor = false) {
-                ReposContent(state = state, onEvent = { events += it }, onBack = {})
+                ExtensionsContent(state = extensions, repos = state, onEvent = {}, onRepoEvent = { events += it })
             }
         }
     }

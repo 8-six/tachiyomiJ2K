@@ -29,15 +29,12 @@ class ReposViewModelTest {
         get() = state.value.editor?.error
 
     @Test
-    fun `the repositories load sorted by URL and grouped by kind`() =
+    fun `the repositories load with the extension ones first`() =
         withViewModel { viewModel ->
             val state = viewModel.state.value
 
             assertFalse(state.isLoading)
-            assertEquals(
-                mapOf(RepoKind.EXTENSION to listOf(keiyoushi), RepoKind.PLUGIN to listOf(lnreader)),
-                state.groups,
-            )
+            assertEquals(listOf(keiyoushi, lnreader), state.repos)
         }
 
     @Test
@@ -254,7 +251,7 @@ class ReposViewModelTest {
         }
 
     private fun ReposViewModel.shown(kind: RepoKind = RepoKind.EXTENSION): List<RepoInfo> =
-        state.value.groups[kind].orEmpty()
+        state.value.repos.filter { repo -> repo.kind == kind }
 
     private fun TestScope.save(
         viewModel: ReposViewModel,

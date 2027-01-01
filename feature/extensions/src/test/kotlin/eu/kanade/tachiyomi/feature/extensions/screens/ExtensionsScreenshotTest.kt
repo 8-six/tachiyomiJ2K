@@ -99,7 +99,14 @@ class ExtensionsScreenshotTest {
     ) {
         composeRule.setContent {
             TachiTheme(darkTheme = darkTheme, dynamicColor = false) {
-                Surface { ExtensionsContent(state = state, onEvent = {}) }
+                Surface {
+                    ExtensionsContent(
+                        state = state,
+                        repos = ONE_REPO_STATE,
+                        onEvent = {},
+                        onRepoEvent = {},
+                    )
+                }
             }
         }
     }

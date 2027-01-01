@@ -10,10 +10,9 @@ import eu.kanade.tachiyomi.di.AppGraph
 import eu.kanade.tachiyomi.feature.extensions.ExtensionsGraph
 import eu.kanade.tachiyomi.feature.extensions.screens.ExtensionDetailsScreen
 import eu.kanade.tachiyomi.feature.extensions.screens.ExtensionsScreen
-import eu.kanade.tachiyomi.feature.extensions.screens.ReposScreen
 import eu.kanade.tachiyomi.feature.settings.SettingsSection
 
-/** The Extensions tab, and the repositories and the details that it, the settings and links lead to. */
+/** The Extensions tab and the details it leads to. */
 internal fun EntryProviderScope<NavKey>.extensionEntries(
     graph: AppGraph,
     backStack: NavBackStack<NavKey>,
@@ -22,8 +21,8 @@ internal fun EntryProviderScope<NavKey>.extensionEntries(
     entry<ExtensionsRoute>(metadata = TabPageMetadata) {
         ExtensionsScreen(
             viewModel = viewModel { (graph as ExtensionsGraph).extensionsViewModel },
+            reposViewModel = viewModel { (graph as ExtensionsGraph).reposViewModel },
             onExtensionClick = { id -> backStack.push(ExtensionDetailsRoute(id)) },
-            onStoresClick = { backStack.push(ReposRoute()) },
             onSettingsClick = { backStack.push(SettingsRoute(section = SettingsSection.SOURCES)) },
             onWebsiteClick = { url, title -> backStack.push(WebViewRoute(url = url, title = title)) },
             onMigrationClick = { backStack.push(MigrationSourcesRoute) },
@@ -31,18 +30,11 @@ internal fun EntryProviderScope<NavKey>.extensionEntries(
             modifier = Modifier.fillMaxSize(),
             isUpdateAllRequested = requests.isUpdateAllAsked,
             onUpdateAllHandle = { requests.isUpdateAllAsked = false },
+            addRepoUrl = requests.repoUrl,
+            onAddRepoHandle = { requests.repoUrl = null },
             overflowItems = { onDismiss ->
                 MainOverflowItems(graph = graph, backStack = backStack, onDismiss = onDismiss)
             },
-        )
-    }
-
-    entry<ReposRoute> { route ->
-        ReposScreen(
-            viewModel = viewModel { (graph as ExtensionsGraph).reposViewModel },
-            addUrl = route.addUrl,
-            onBack = { backStack.removeLastOrNull() },
-            modifier = Modifier.fillMaxSize(),
         )
     }
 

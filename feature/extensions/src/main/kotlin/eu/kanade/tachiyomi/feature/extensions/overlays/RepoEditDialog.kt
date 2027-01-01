@@ -22,7 +22,6 @@ import eu.kanade.tachiyomi.core.ui.components.TachiTextButton
 import eu.kanade.tachiyomi.core.ui.components.TachiTextField
 import eu.kanade.tachiyomi.core.ui.components.focusOnOpen
 import eu.kanade.tachiyomi.feature.extensions.R
-import eu.kanade.tachiyomi.feature.extensions.screens.label
 import eu.kanade.tachiyomi.feature.extensions.state.RepoEditor
 import eu.kanade.tachiyomi.feature.extensions.state.RepoError
 import eu.kanade.tachiyomi.feature.extensions.state.RepoKind
@@ -109,7 +108,7 @@ private fun UrlField(
             when {
                 editor.isSaving -> Text(text = stringResource(R.string.repos_checking))
                 error != null -> Text(text = stringResource(error.message()))
-                else -> Unit
+                else -> Text(text = stringResource(editor.kind.hint()))
             }
         },
         trailingIcon =
@@ -127,6 +126,18 @@ private fun UrlField(
         keyboardActions = KeyboardActions(onDone = { onEvent(ReposEvent.EditSaved) }),
     )
 }
+
+private fun RepoKind.label(): Int =
+    when (this) {
+        RepoKind.EXTENSION -> R.string.extensions_kind_manga
+        RepoKind.PLUGIN -> R.string.extensions_kind_novel
+    }
+
+private fun RepoKind.hint(): Int =
+    when (this) {
+        RepoKind.EXTENSION -> R.string.repos_hint_extensions
+        RepoKind.PLUGIN -> R.string.repos_hint_plugins
+    }
 
 private fun RepoError.message(): Int =
     when (this) {

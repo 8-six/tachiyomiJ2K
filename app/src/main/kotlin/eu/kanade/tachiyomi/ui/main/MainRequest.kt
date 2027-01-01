@@ -11,4 +11,6 @@ data class MainRequest(
     val routes: List<NavKey> = emptyList(),
     /** Set when the Extensions tab, once shown, also updates every extension. */
     val isUpdateAllRequested: Boolean = false,
+    /** A repository the Extensions tab, once shown, offers to add. */
+    val repoUrl: String? = null,
 )

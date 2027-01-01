@@ -2,7 +2,7 @@ package eu.kanade.tachiyomi.feature.extensions.state
 
 import androidx.compose.runtime.Immutable
 
-/** A snackbar on the repositories screen. */
+/** A snackbar on the repositories of the Extensions tab. */
 @Immutable
 sealed interface ReposMessage {
     /** J2K's "Repo deleted", with Undo. */

@@ -29,6 +29,8 @@ import eu.kanade.tachiyomi.feature.settings.state.SettingsViewModel
 import eu.kanade.tachiyomi.feature.tracking.TrackingGraph
 import eu.kanade.tachiyomi.feature.tracking.screens.TrackerDetailsScreen
 import eu.kanade.tachiyomi.feature.tracking.screens.TrackersScreen
+import eu.kanade.tachiyomi.ui.main.MainDestination
+import eu.kanade.tachiyomi.ui.main.MainRequest
 
 internal fun EntryProviderScope<NavKey>.settingsEntries(
     graph: AppGraph,
@@ -58,7 +60,7 @@ internal fun EntryProviderScope<NavKey>.settingsEntries(
             highlightKey = route.highlightKey,
             onEditCategories = { isOnCategories = true },
             onDownloadLocation = { backStack.add(DownloadStorageRoute()) },
-            onExtensionRepos = { backStack.add(ReposRoute()) },
+            onExtensionRepos = { backStack.open(MainRequest(MainDestination.EXTENSIONS), currentDestination = null) },
             onFindDuplicates = { backStack.add(DuplicatesRoute) },
             onLibraryDisplay = { isOnCategories = false },
             onMigration = { backStack.add(MigrationSourcesRoute) },

@@ -14,10 +14,11 @@ import eu.kanade.tachiyomi.ui.main.MainRequest
 import eu.kanade.tachiyomi.ui.main.destinationOf
 import kotlinx.coroutines.flow.Flow
 
-/** What a notification asks of the Extensions tab, which answers once, whenever it comes on screen. */
+/** What a notification or a link asks of the Extensions tab, which answers once, whenever it comes on screen. */
 @Stable
 internal class ExtensionRequests {
     var isUpdateAllAsked by mutableStateOf(false)
+    var repoUrl by mutableStateOf<String?>(null)
 
     /** Opens the tab and the screens [request] asks for, and keeps what the tab must do. */
     fun open(
@@ -26,6 +27,7 @@ internal class ExtensionRequests {
         currentDestination: MainDestination?,
     ) {
         isUpdateAllAsked = isUpdateAllAsked || request.isUpdateAllRequested
+        repoUrl = request.repoUrl ?: repoUrl
         backStack.open(request, currentDestination)
     }
 }

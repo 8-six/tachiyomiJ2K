@@ -17,7 +17,7 @@ import java.util.logging.Level
 import java.util.logging.Logger
 
 /**
- * J2K's repository screen (`RepoPresenter`) for extension and LNReader plugin repositories. A URL is checked offline,
+ * J2K's `RepoPresenter` for extension and LNReader plugin repositories. A URL is checked offline,
  * then read over the network, and saved only when it is an index of its kind. Every change reads the repositories
  * again, so the extension list shows it without a manual refresh.
  */
@@ -112,9 +112,10 @@ class ReposViewModel(
         watchJob = viewModelScope.launch { listed.collect(::show) }
     }
 
-    // J2K lists the repositories by URL.
+    // The extension repositories, then the plugin ones, each by URL as in J2K.
     private fun show(list: List<RepoInfo>) {
-        val sorted = list.sortedWith(compareBy(String.CASE_INSENSITIVE_ORDER) { repo -> repo.url })
+        val sorted =
+            list.sortedWith(compareBy<RepoInfo> { repo -> repo.kind }.thenBy(String.CASE_INSENSITIVE_ORDER) { it.url })
 
         _state.update { state -> state.copy(isLoading = false, isFailed = false, repos = sorted) }
     }

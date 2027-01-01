@@ -1,6 +1,7 @@
 package eu.kanade.tachiyomi.core.data
 
 import eu.kanade.tachiyomi.core.database.LibraryQueries
+import eu.kanade.tachiyomi.core.domain.WorkKey
 
 /**
  * J2K's `networkToLocalManga`: a browsed work gets a row that is not in the library, so its details screen can open
@@ -17,20 +18,23 @@ internal class BrowsedWorkWriter(
 
                 if (existing == null) {
                     insert(work)
-                    storeMemo(work)
+                    work.memo?.let { memo -> storeMemo(key = work.key, memo = memo) }
                 } else if (existing.kind == work.kind.name && work.title.isNotBlank()) {
                     queries.updateBrowsedWork(title = work.title, thumbnail_url = work.thumbnailUrl, id = existing.id)
 
-                    if (!existing.favorite) storeMemo(work)
+                    val memo = if (existing.favorite) existing.memo.orMemo(work.memo) else work.memo
+
+                    memo?.let { storeMemo(key = work.key, memo = it) }
                 }
             }
         }
     }
 
-    private fun storeMemo(work: BrowsedWork) {
-        work.memo?.let { memo ->
-            queries.updateWorkMemo(memo = memo, source_id = work.key.sourceId, path = work.key.path)
-        }
+    private fun storeMemo(
+        key: WorkKey,
+        memo: String,
+    ) {
+        queries.updateWorkMemo(memo = memo, source_id = key.sourceId, path = key.path)
     }
 
     private fun insert(work: BrowsedWork) {

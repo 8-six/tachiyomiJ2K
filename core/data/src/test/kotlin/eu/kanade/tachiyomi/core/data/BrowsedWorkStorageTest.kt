@@ -60,6 +60,18 @@ class BrowsedWorkStorageTest {
         }
 
     @Test
+    fun `a library work stored before memos gets one when it is listed again`() =
+        withRepositories { database, editing, library ->
+            val work = browsed(title = "Blue Period", cover = null)
+
+            editing.storeBrowsedWorks(listOf(work))
+            editing.addToLibrary(Work(key = key, title = "Blue Period", kind = MediaKind.MANGA, isFavorite = false))
+            editing.storeBrowsedWorks(listOf(work.copy(memo = """{"slug":"a"}""")))
+
+            assertEquals("""{"slug":"a"}""", library.getWorkMetadata(key)?.memo)
+        }
+
+    @Test
     fun `a browsed work keeps the newest memo of its extension until it joins the library`() =
         withRepositories { database, editing, _ ->
             val work = browsed(title = "Blue Period", cover = null)

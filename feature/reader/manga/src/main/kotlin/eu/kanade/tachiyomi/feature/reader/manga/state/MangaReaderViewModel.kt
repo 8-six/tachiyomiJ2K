@@ -448,6 +448,15 @@ class MangaReaderViewModel(
         isBookmarked: Boolean,
         color: Int,
     ) {
+        // Shown before it is stored, so a second tap right after the first one undoes it. The next chapter takes its
+        // list from the session.
+        session?.let { current ->
+            val marked = current.withBookmark(chapterPath = path, isBookmarked = isBookmarked, color = color)
+
+            session = marked
+            _state.update { state -> state.copy(chapterList = marked.orderedChapters) }
+        }
+
         viewModelScope.launch {
             services.chapters.setChapterBookmark(
                 key = key,
@@ -455,14 +464,6 @@ class MangaReaderViewModel(
                 isBookmarked = isBookmarked,
                 bookmarkColor = color,
             )
-
-            // The session keeps it too: the next chapter takes its list from there.
-            session?.let { current ->
-                val marked = current.withBookmark(chapterPath = path, isBookmarked = isBookmarked, color = color)
-
-                session = marked
-                _state.update { state -> state.copy(chapterList = marked.orderedChapters) }
-            }
         }
     }
 
@@ -602,7 +603,7 @@ class MangaReaderViewModel(
                     }
 
                     is ReadingSessionResult.Failed -> {
-                        onEvent(MangaReaderEvent.LoadFailed(moved.failure.toReaderError()))
+                        failChapter(current = updated, error = moved.failure.toReaderError())
                     }
                 }
             }

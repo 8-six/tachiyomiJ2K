@@ -105,6 +105,7 @@ import eu.kanade.tachiyomi.feature.reader.shared.components.ReaderBarEdge
 import eu.kanade.tachiyomi.feature.reader.shared.components.ReaderBrightnessEffect
 import eu.kanade.tachiyomi.feature.reader.shared.components.readerBarEnter
 import eu.kanade.tachiyomi.feature.reader.shared.components.readerBarExit
+import eu.kanade.tachiyomi.feature.reader.shared.components.readerFadeIn
 import eu.kanade.tachiyomi.feature.reader.shared.R as SharedR
 
 const val MANGA_READER_ROOT_TAG = "manga_reader_root"
@@ -439,42 +440,65 @@ private fun MangaReaderBody(
         }
 
         else -> {
-            val cutoutPadding =
-                if (isCutoutPadded(state)) {
-                    Modifier.windowInsetsPadding(WindowInsets.displayCutout)
-                } else {
-                    Modifier
-                }
+            MangaReaderViewer(
+                state = state,
+                zoomedPage = zoomedPage,
+                stripZoom = stripZoom,
+                pageColorFilter = pageColorFilter,
+                onEvent = onEvent,
+            )
+        }
+    }
+}
 
-            val taps =
-                Modifier.pointerInput(Unit) {
-                    detectTapGestures { offset ->
-                        currentOnEvent(MangaReaderEvent.Tapped(x = offset.x / size.width, y = offset.y / size.height))
-                    }
-                }
+@Composable
+private fun MangaReaderViewer(
+    state: MangaReaderUiState,
+    zoomedPage: ZoomedPage,
+    stripZoom: StripZoomState,
+    pageColorFilter: ColorFilter?,
+    onEvent: (MangaReaderEvent) -> Unit,
+) {
+    val currentOnEvent by rememberUpdatedState(onEvent)
+    val cutoutPadding =
+        if (isCutoutPadded(state)) {
+            Modifier.windowInsetsPadding(WindowInsets.displayCutout)
+        } else {
+            Modifier
+        }
 
-            val viewerModifier = Modifier.fillMaxSize().then(cutoutPadding).then(taps)
-
-            // A new chapter or reading mode starts a fresh viewer at the current position.
-            key(state.chapterTitle, state.pages, state.readingMode) {
-                if (state.readingMode.isPaged) {
-                    MangaPagedViewer(
-                        state = state,
-                        zoomedPage = zoomedPage,
-                        pageColorFilter = pageColorFilter,
-                        onEvent = onEvent,
-                        modifier = viewerModifier,
-                    )
-                } else {
-                    MangaWebtoonViewer(
-                        state = state,
-                        zoom = stripZoom,
-                        pageColorFilter = pageColorFilter,
-                        onEvent = onEvent,
-                        modifier = viewerModifier,
-                    )
-                }
+    val taps =
+        Modifier.pointerInput(Unit) {
+            detectTapGestures { offset ->
+                currentOnEvent(MangaReaderEvent.Tapped(x = offset.x / size.width, y = offset.y / size.height))
             }
+        }
+
+    // A new chapter or reading mode starts a fresh viewer at the current position.
+    key(state.chapterTitle, state.pages, state.readingMode) {
+        val viewerModifier =
+            Modifier
+                .fillMaxSize()
+                .readerFadeIn()
+                .then(cutoutPadding)
+                .then(taps)
+
+        if (state.readingMode.isPaged) {
+            MangaPagedViewer(
+                state = state,
+                zoomedPage = zoomedPage,
+                pageColorFilter = pageColorFilter,
+                onEvent = onEvent,
+                modifier = viewerModifier,
+            )
+        } else {
+            MangaWebtoonViewer(
+                state = state,
+                zoom = stripZoom,
+                pageColorFilter = pageColorFilter,
+                onEvent = onEvent,
+                modifier = viewerModifier,
+            )
         }
     }
 }
@@ -491,7 +515,7 @@ private fun MangaReaderError(
 ) {
     val kept = WindowInsets.systemBarsIgnoringVisibility.union(WindowInsets.displayCutout)
 
-    Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+    Box(modifier = Modifier.fillMaxSize().readerFadeIn(), contentAlignment = Alignment.Center) {
         ReaderErrorContent(
             error = error,
             onRetry = onRetry,

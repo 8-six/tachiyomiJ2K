@@ -51,6 +51,7 @@ import eu.kanade.tachiyomi.feature.reader.manga.state.pageFit
 import eu.kanade.tachiyomi.feature.reader.manga.state.tapAction
 import eu.kanade.tachiyomi.feature.reader.shared.ReaderErrorContent
 import eu.kanade.tachiyomi.feature.reader.shared.components.ChapterTransitionPage
+import eu.kanade.tachiyomi.feature.reader.shared.components.tapsDuringScroll
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filterNotNull
@@ -112,6 +113,7 @@ internal fun MangaPagedViewer(
         Modifier
             .fillMaxSize()
             .then(fold.modifier)
+            .tapsDuringScroll(pagerState) { x, y -> currentOnEvent(MangaReaderEvent.Tapped(x = x, y = y)) }
             .nestedScroll(swipeThrough)
             .testTag(MANGA_READER_PAGER_TAG)
 

@@ -47,7 +47,12 @@ internal fun rememberTransitionSwipe(
     onEvent: (MangaReaderEvent) -> Unit,
 ): NestedScrollConnection =
     rememberSwipeThrough(
-        sideOf = { shownTransition },
+        // A strip too short to scroll shows its transition at rest, so there a drag back is no way forward.
+        sideOf = { drag ->
+            shownTransition?.takeIf { side ->
+                drag.y == 0f || side == if (drag.y < 0f) TransitionSide.NEXT else TransitionSide.PREVIOUS
+            }
+        },
         onOpen = { side ->
             onEvent(
                 when (side) {

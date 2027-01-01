@@ -54,6 +54,7 @@ import eu.kanade.tachiyomi.feature.reader.manga.state.visiblePagesEvent
 import eu.kanade.tachiyomi.feature.reader.shared.ChapterTransition
 import eu.kanade.tachiyomi.feature.reader.shared.ReaderErrorContent
 import eu.kanade.tachiyomi.feature.reader.shared.components.ChapterTransitionPage
+import eu.kanade.tachiyomi.feature.reader.shared.components.tapsDuringScroll
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
@@ -119,6 +120,8 @@ internal fun MangaWebtoonViewer(
             zoom = zoom,
             settings = state.settings,
             onEvent = onEvent,
+            modifier =
+                Modifier.tapsDuringScroll(listState) { x, y -> onEvent(MangaReaderEvent.Tapped(x = x, y = y)) },
         ) {
             LazyColumn(
                 state = listState,

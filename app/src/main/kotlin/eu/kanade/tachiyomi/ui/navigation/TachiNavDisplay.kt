@@ -12,9 +12,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.mutableStateSetOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -373,20 +376,24 @@ private fun EntryProviderScope<NavKey>.readerEntries(
 ) {
     entry<MangaReaderRoute>(metadata = FullScreenMetadata) { route ->
         val key = WorkKey(sourceId = route.sourceId, path = route.path)
+        // Outlives the process, so a reader that the system brings back opens the chapter it was at.
+        var savedChapterPath by rememberSaveable { mutableStateOf(route.chapterPath) }
         val readerViewModel =
             viewModel {
                 (graph as MangaReaderGraph).mangaReaderViewModelFactory.create(
                     key = key,
-                    chapterPath = route.chapterPath,
+                    chapterPath = savedChapterPath,
                 )
             }
 
         val currentChapterPath by
             remember(readerViewModel) {
                 readerViewModel.state.map { state -> state.currentChapterPath }.distinctUntilChanged()
-            }.collectAsStateWithLifecycle(initialValue = route.chapterPath)
+            }.collectAsStateWithLifecycle(initialValue = savedChapterPath)
 
         SideEffect {
+            if (currentChapterPath.isNotBlank()) savedChapterPath = currentChapterPath
+
             readerReturns.readerShown(
                 key = key,
                 transition = route.transition,
@@ -411,20 +418,24 @@ private fun EntryProviderScope<NavKey>.readerEntries(
 
     entry<NovelReaderRoute>(metadata = FullScreenMetadata) { route ->
         val key = WorkKey(sourceId = route.sourceId, path = route.path)
+        // Outlives the process, so a reader that the system brings back opens the chapter it was at.
+        var savedChapterPath by rememberSaveable { mutableStateOf(route.chapterPath) }
         val readerViewModel =
             viewModel {
                 (graph as NovelReaderGraph).novelReaderViewModelFactory.create(
                     key = key,
-                    chapterPath = route.chapterPath,
+                    chapterPath = savedChapterPath,
                 )
             }
 
         val currentChapterPath by
             remember(readerViewModel) {
                 readerViewModel.state.map { state -> state.currentChapterPath }.distinctUntilChanged()
-            }.collectAsStateWithLifecycle(initialValue = route.chapterPath)
+            }.collectAsStateWithLifecycle(initialValue = savedChapterPath)
 
         SideEffect {
+            if (currentChapterPath.isNotBlank()) savedChapterPath = currentChapterPath
+
             readerReturns.readerShown(
                 key = key,
                 transition = route.transition,

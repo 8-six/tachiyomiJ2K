@@ -65,9 +65,9 @@ class PagedViewerTest {
 
         composeRule.mainClock.autoAdvance = false
         reduce(MangaReaderEvent.Tapped(x = 0.9f, y = 0.5f))
-        composeRule.mainClock.advanceTimeBy(50)
+        advance(50)
         reduce(MangaReaderEvent.Tapped(x = 0.9f, y = 0.5f))
-        composeRule.mainClock.advanceTimeBy(50)
+        advance(50)
         reduce(MangaReaderEvent.Tapped(x = 0.9f, y = 0.5f))
         composeRule.mainClock.autoAdvance = true
         composeRule.waitForIdle()
@@ -76,18 +76,32 @@ class PagedViewerTest {
     }
 
     @Test
+    fun `a tap on a page that still turns turns one more`() {
+        show()
+
+        composeRule.mainClock.autoAdvance = false
+        reduce(MangaReaderEvent.Tapped(x = 0.9f, y = 0.5f))
+        advance(60)
+        touch { click(Offset(x = 380f, y = 400f)) }
+        composeRule.mainClock.autoAdvance = true
+        composeRule.waitForIdle()
+
+        assertEquals(4, state.currentPage)
+    }
+
+    @Test
     fun `a turn that a finger takes back does not count for the next tap`() {
         show()
 
         composeRule.mainClock.autoAdvance = false
         reduce(MangaReaderEvent.Tapped(x = 0.9f, y = 0.5f))
-        composeRule.mainClock.advanceTimeBy(50)
+        advance(50)
         touch {
             down(Offset(x = 100f, y = 400f))
             repeat(10) { moveBy(Offset(x = 28f, y = 0f)) }
         }
 
-        composeRule.mainClock.advanceTimeBy(500)
+        advance(500)
         touch { up() }
         composeRule.mainClock.autoAdvance = true
         composeRule.waitForIdle()
@@ -199,6 +213,12 @@ class PagedViewerTest {
 
     private fun touch(gesture: TouchInjectionScope.() -> Unit) {
         composeRule.onNodeWithTag(MANGA_READER_PAGER_TAG).performTouchInput(gesture)
+    }
+
+    // Lets what was just asked reach the viewer, and its animation run for a while.
+    private fun advance(millis: Long) {
+        composeRule.waitForIdle()
+        composeRule.mainClock.advanceTimeBy(millis)
     }
 
     // What the view model does with the events of the viewer.

@@ -46,7 +46,7 @@ internal fun ReadButton(
             label = shown,
             description = label,
             icon = { Icon(Icons.Filled.PlayArrow, contentDescription = null) },
-            modifier = Modifier.horizontalSwipe(move).testTag(ENTRY_READ_BUTTON_TAG),
+            modifier = Modifier.horizontalSwipe(onSwipe = move).testTag(ENTRY_READ_BUTTON_TAG),
         )
     }
 }

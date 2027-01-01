@@ -17,6 +17,7 @@ import eu.kanade.tachiyomi.core.designsystem.theme.scaled
 import eu.kanade.tachiyomi.core.ui.components.DelayedLoadingState
 import eu.kanade.tachiyomi.core.ui.components.ErrorState
 import eu.kanade.tachiyomi.core.ui.components.LocalBottomBarPadding
+import eu.kanade.tachiyomi.core.ui.components.TachiPageSwipeDistance
 import eu.kanade.tachiyomi.core.ui.components.bottomBarPadding
 import eu.kanade.tachiyomi.core.ui.components.horizontalSwipe
 import eu.kanade.tachiyomi.feature.library.R
@@ -60,10 +61,7 @@ internal fun LibraryBody(
 
     // What the navigation bar covers: the grid scrolls behind it, and the states centre above it.
     val barPadding = LocalBottomBarPadding.current
-    val swipe =
-        Modifier.horizontalSwipe(
-            state.categorySwitcher.swipeAction(onEvent = actions.onEvent, onSwipeToNext = actions.onSwipeToNext),
-        )
+    val swipe = Modifier.pageSwipe(state = state, actions = actions)
 
     when {
         state.isLoading && !state.hasEntries -> {
@@ -115,3 +113,13 @@ internal fun LibraryBody(
         }
     }
 }
+
+@Composable
+private fun Modifier.pageSwipe(
+    state: LibraryUiState,
+    actions: LibraryGridActions,
+): Modifier =
+    horizontalSwipe(
+        distance = TachiPageSwipeDistance,
+        onSwipe = state.categorySwitcher.swipeAction(onEvent = actions.onEvent, onSwipeToNext = actions.onSwipeToNext),
+    )

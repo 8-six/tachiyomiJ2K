@@ -5,15 +5,18 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.PagerState
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.SheetValue
 import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalViewConfiguration
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
@@ -23,6 +26,7 @@ import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
 import eu.kanade.tachiyomi.core.ui.components.TachiModalBottomSheet
 import eu.kanade.tachiyomi.core.ui.components.TachiTab
 import eu.kanade.tachiyomi.core.ui.components.TachiTabRow
+import eu.kanade.tachiyomi.core.ui.components.rememberSidewaysSlop
 import eu.kanade.tachiyomi.domain.library.LibraryGrouping
 import eu.kanade.tachiyomi.feature.library.R
 import eu.kanade.tachiyomi.feature.library.categories.CategoriesEditor
@@ -91,64 +95,78 @@ internal fun LibraryPanelContent(
 ) {
     val pages = LibraryPanelPage.entries
     val pager = rememberPagerState(initialPage = initialPage.ordinal) { pages.size }
-    val scope = rememberCoroutineScope()
-    val isReduced = LocalReduceMotion.current
     val changeDisplay = { display: LibraryDisplaySettings ->
         onEvent(LibraryEvent.DisplaySettingsChanged(display))
     }
 
-    Column(modifier = modifier.testTag(LIBRARY_PANEL_TAG).navigationBarsPadding().height(PanelHeight)) {
-        TachiTabRow(selectedTabIndex = pager.targetPage, containerColor = Color.Transparent) {
-            pages.forEach { tab ->
-                TachiTab(
-                    selected = tab.ordinal == pager.targetPage,
-                    onClick = {
-                        scope.launch {
-                            if (isReduced) {
-                                pager.scrollToPage(tab.ordinal)
-                            } else {
-                                pager.animateScrollToPage(tab.ordinal)
-                            }
-                        }
+    val page: @Composable (LibraryPanelPage) -> Unit = { page ->
+        when (page) {
+            LibraryPanelPage.DISPLAY -> {
+                LibraryDisplayPage(
+                    state = state,
+                    gridWidthPx = gridWidthPx,
+                    onEvent = onEvent,
+                    onDisplayChange = changeDisplay,
+                    modifier = Modifier.fillMaxSize(),
+                )
+            }
+
+            LibraryPanelPage.CATEGORIES -> {
+                CategoriesPage(
+                    library = state,
+                    editor = editor,
+                    onLibraryEvent = onEvent,
+                    onLibraryAction = { event ->
+                        // Its notice shows over the library, which the sheet would cover.
+                        onDismiss()
+                        onEvent(event)
                     },
-                    label = stringResource(tab.title),
+                    settings = {
+                        LibraryJumpSettings(
+                            display = state.display,
+                            hasShowAll = state.grouping == LibraryGrouping.CATEGORY,
+                            onDisplayChange = changeDisplay,
+                        )
+                    },
+                    modifier = Modifier.fillMaxSize(),
                 )
             }
         }
+    }
 
-        HorizontalPager(state = pager, modifier = Modifier.weight(1f)) { index ->
-            when (pages[index]) {
-                LibraryPanelPage.DISPLAY -> {
-                    LibraryDisplayPage(
-                        state = state,
-                        gridWidthPx = gridWidthPx,
-                        onEvent = onEvent,
-                        onDisplayChange = changeDisplay,
-                        modifier = Modifier.fillMaxSize(),
-                    )
-                }
+    val usual = LocalViewConfiguration.current
 
-                LibraryPanelPage.CATEGORIES -> {
-                    CategoriesPage(
-                        library = state,
-                        editor = editor,
-                        onLibraryEvent = onEvent,
-                        onLibraryAction = { event ->
-                            // Its notice shows over the library, which the sheet would cover.
-                            onDismiss()
-                            onEvent(event)
-                        },
-                        settings = {
-                            LibraryJumpSettings(
-                                display = state.display,
-                                hasShowAll = state.grouping == LibraryGrouping.CATEGORY,
-                                onDisplayChange = changeDisplay,
-                            )
-                        },
-                        modifier = Modifier.fillMaxSize(),
-                    )
-                }
+    Column(modifier = modifier.testTag(LIBRARY_PANEL_TAG).navigationBarsPadding().height(PanelHeight)) {
+        LibraryPanelTabs(pager)
+
+        CompositionLocalProvider(LocalViewConfiguration provides rememberSidewaysSlop()) {
+            HorizontalPager(state = pager, modifier = Modifier.weight(1f)) { index ->
+                CompositionLocalProvider(LocalViewConfiguration provides usual) { page(pages[index]) }
             }
+        }
+    }
+}
+
+@Composable
+private fun LibraryPanelTabs(pager: PagerState) {
+    val scope = rememberCoroutineScope()
+    val isReduced = LocalReduceMotion.current
+
+    TachiTabRow(selectedTabIndex = pager.targetPage, containerColor = Color.Transparent) {
+        LibraryPanelPage.entries.forEach { tab ->
+            TachiTab(
+                selected = tab.ordinal == pager.targetPage,
+                onClick = {
+                    scope.launch {
+                        if (isReduced) {
+                            pager.scrollToPage(tab.ordinal)
+                        } else {
+                            pager.animateScrollToPage(tab.ordinal)
+                        }
+                    }
+                },
+                label = stringResource(tab.title),
+            )
         }
     }
 }

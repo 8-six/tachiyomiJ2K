@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.offset
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -21,6 +22,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.platform.LocalViewConfiguration
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
@@ -115,48 +117,61 @@ fun TachiSwipeRow(
             )
         }
 
-    Box(
-        modifier =
-            modifier
-                .onSizeChanged { size -> position.width = size.width }
-                .draggable(
-                    state = drag,
-                    orientation = Orientation.Horizontal,
-                    enabled = isEnabled && !position.isGone,
-                    reverseDirection = LocalLayoutDirection.current == LayoutDirection.Rtl,
-                    onDragStarted = { position.stopped = 0f },
-                    onDragStopped = { velocity ->
-                        val (threshold, fling) = with(density) { SwipeThreshold.toPx() to FlingThreshold.toPx() }
-                        val target = position.target(velocity = velocity, threshold = threshold, fling = fling)
-                        val isOneSided = !isStartToEndEnabled || !isEndToStartEnabled
+    val usual = LocalViewConfiguration.current
 
-                        if (isOneSided && position.isStopped(threshold)) currentOther()
-
-                        drag.release(
-                            position = position,
-                            target = target,
-                            velocity = velocity,
-                            isSpringingBack = isSpringingBack,
-                            onSwipe = onSwipe,
-                        )
-                    },
-                ),
-        propagateMinConstraints = true,
-    ) {
-        if (position.isAside) {
-            Box(modifier = Modifier.matchParentSize()) {
-                background(position.direction) {
-                    if (position.width == 0) 0f else abs(position.offset) / position.width
-                }
-            }
-        }
-
-        // The offset follows the reading direction, as the position does.
+    CompositionLocalProvider(LocalViewConfiguration provides rememberSidewaysSlop()) {
         Box(
-            modifier = Modifier.offset { IntOffset(x = position.offset.roundToInt(), y = 0) },
+            modifier =
+                modifier
+                    .onSizeChanged { size -> position.width = size.width }
+                    .draggable(
+                        state = drag,
+                        orientation = Orientation.Horizontal,
+                        enabled = isEnabled && !position.isGone,
+                        reverseDirection = LocalLayoutDirection.current == LayoutDirection.Rtl,
+                        onDragStarted = { position.stopped = 0f },
+                        onDragStopped = { velocity ->
+                            val (threshold, fling) = with(density) { SwipeThreshold.toPx() to FlingThreshold.toPx() }
+                            val target = position.target(velocity = velocity, threshold = threshold, fling = fling)
+                            val pageDistance = with(density) { TachiPageSwipeDistance.toPx() }
+                            val isOneSided = !isStartToEndEnabled || !isEndToStartEnabled
+
+                            if (isOneSided && position.isStopped(pageDistance)) currentOther()
+
+                            drag.release(
+                                position = position,
+                                target = target,
+                                velocity = velocity,
+                                isSpringingBack = isSpringingBack,
+                                onSwipe = onSwipe,
+                            )
+                        },
+                    ),
             propagateMinConstraints = true,
         ) {
-            content()
+            SwipeBackground(position = position, background = background)
+
+            // The offset follows the reading direction, as the position does.
+            Box(
+                modifier = Modifier.offset { IntOffset(x = position.offset.roundToInt(), y = 0) },
+                propagateMinConstraints = true,
+            ) {
+                CompositionLocalProvider(LocalViewConfiguration provides usual) { content() }
+            }
+        }
+    }
+}
+
+@Composable
+private fun BoxScope.SwipeBackground(
+    position: SwipePosition,
+    background: @Composable BoxScope.(direction: TachiSwipeDirection, progress: () -> Float) -> Unit,
+) {
+    if (!position.isAside) return
+
+    Box(modifier = Modifier.matchParentSize()) {
+        background(position.direction) {
+            if (position.width == 0) 0f else abs(position.offset) / position.width
         }
     }
 }

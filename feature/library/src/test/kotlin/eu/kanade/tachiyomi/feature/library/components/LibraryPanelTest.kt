@@ -4,8 +4,10 @@ import androidx.compose.material3.Surface
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsNotDisplayed
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isToggleable
@@ -16,6 +18,7 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.swipe
 import androidx.compose.ui.test.swipeLeft
 import androidx.compose.ui.test.swipeRight
 import com.github.takahirom.roborazzi.captureRoboImage
@@ -94,6 +97,20 @@ class LibraryPanelTest {
 
         composeRule.onNodeWithTag(LIBRARY_PANEL_TAG).performTouchInput { swipeRight() }
         composeRule.onNodeWithText("Columns").assertIsDisplayed()
+    }
+
+    @Test
+    fun `a slanted drag scrolls the page and does not turn it`() {
+        show(LibraryPanelPage.DISPLAY)
+
+        composeRule.onNodeWithTag(LIBRARY_PANEL_TAG).performTouchInput {
+            val start = Offset(x = centerX, y = height * 0.9f)
+
+            swipe(start = start, end = start + Offset(x = -width * 0.45f, y = -width * 0.3f), durationMillis = 400)
+        }
+
+        composeRule.onNodeWithText("Columns").assertExists()
+        composeRule.onNodeWithText("Lendo").assertIsNotDisplayed()
     }
 
     @Test

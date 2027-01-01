@@ -2,11 +2,15 @@ package eu.kanade.tachiyomi.feature.library.categories
 
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.Surface
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertTextContains
@@ -218,6 +222,19 @@ class CategoriesPageTest {
 
         composeRule.onNodeWithText("Shelf 6").assertExists()
         composeRule.onNodeWithText("Show more").assertDoesNotExist()
+    }
+
+    @Test
+    @Config(qualifiers = "w452dp-h400dp-450dpi")
+    fun `categories that load after the page opens show from the first`() {
+        var state by mutableStateOf(CategoriesUiState())
+        val rows = (1..6).map { number -> CategoryRow(id = number.toLong(), name = "Shelf $number") }
+
+        show { CategoriesEditor(state = state, onEvent = {}) }
+        composeRule.waitForIdle()
+        state = loaded.copy(categories = CategoryRows(rows))
+
+        composeRule.onNodeWithText("Shelf 1").assertIsDisplayed()
     }
 
     @Test

@@ -260,7 +260,8 @@ private fun CategoriesList(
 
         if (isCut) moreRow(onClick = { isWhole = true })
 
-        item(key = FOOTER_KEY) { Column { footer() } }
+        // Alone on the page it would be the row the list keeps at the top, and the categories would load out of sight.
+        if (!state.isLoading) item(key = FOOTER_KEY) { Column { footer() } }
     }
 }
 

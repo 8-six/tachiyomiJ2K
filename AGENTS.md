@@ -39,6 +39,9 @@ else, `git config core.hooksPath scripts/hooks` does.
 | Any other commit | `quick` | `text`, then tests and linters of every module that the change hits; `:app` only compiles   |
 | Push to `next`   | `full`  | `quick`, tests and linters of `:app`, Compose stability, release, APK size, extension names |
 
+A commit that changes `app/` itself needs `tools/check.sh :app` before you push your branch, since the hook only
+compiles that module.
+
 A failure is yours to fix, even in a file you did not touch: a new parameter in `:source-api` breaks the tests of the
 reader. Never go around it with `--no-verify`. `tools/check-commit.sh full` runs the last one by hand.
 

@@ -95,7 +95,8 @@ private fun SwitchItem(item: TachiSettingsItem.Switch) {
                     onValueChange = item.onCheckedChange,
                 ),
         supportingContent = item.subtitle?.let { text -> { Text(text = text) } },
-        trailingContent = { TachiSwitch(checked = item.isChecked, enabled = item.isEnabled) },
+        // The row already fades as a whole, so the switch does not fade a second time.
+        trailingContent = { TachiSwitch(checked = item.isChecked) },
     ) {
         Text(text = item.label)
     }

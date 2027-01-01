@@ -83,21 +83,16 @@ private fun Modifier.settingAction(
         }
     }
 
+// The row already fades as a whole while it is disabled, so its control does not fade a second time.
 @Composable
 private fun SettingControl(item: SourceSettingItem) {
     when (item) {
         is SourceSettingItem.Switch -> {
-            TachiSwitch(
-                checked = item.isChecked,
-                enabled = item.isEnabled,
-            )
+            TachiSwitch(checked = item.isChecked)
         }
 
         is SourceSettingItem.Checkbox -> {
-            TachiCheckbox(
-                checked = item.isChecked,
-                enabled = item.isEnabled,
-            )
+            TachiCheckbox(checked = item.isChecked)
         }
 
         is SourceSettingItem.Text,

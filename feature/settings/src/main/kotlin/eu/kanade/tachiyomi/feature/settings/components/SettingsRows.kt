@@ -160,7 +160,8 @@ internal fun SettingsSwitchRow(
                         Spacer(modifier = Modifier.size(LocalTachiSpacing.current.control))
                     }
 
-                    TachiSwitch(checked = checked, enabled = enabled)
+                    // The row already fades as a whole, so the switch does not fade a second time.
+                    TachiSwitch(checked = checked)
                 }
             },
             modifier =

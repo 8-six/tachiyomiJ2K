@@ -8,6 +8,10 @@ sealed interface ViewerPage {
     /** The page whose number the chrome shows and the history saves for this item. */
     val page: Int
 
+    /** The half of a wide page this item shows, or null when it shows whole pages. */
+    val side: PageSide?
+        get() = null
+
     data class Single(
         override val page: Int,
     ) : ViewerPage
@@ -24,6 +28,6 @@ sealed interface ViewerPage {
 
     data class Half(
         override val page: Int,
-        val side: PageSide,
+        override val side: PageSide,
     ) : ViewerPage
 }

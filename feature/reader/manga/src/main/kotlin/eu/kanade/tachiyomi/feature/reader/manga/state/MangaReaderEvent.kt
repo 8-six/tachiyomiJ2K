@@ -54,8 +54,10 @@ sealed interface MangaReaderEvent {
         val page: Int,
     ) : MangaReaderEvent
 
+    /** The viewer settled on the page at [index], on its [side] half when a wide page is split in two. */
     data class PageShown(
         val index: Int,
+        val side: PageSide? = null,
     ) : MangaReaderViewerEvent
 
     data class TransitionShown(

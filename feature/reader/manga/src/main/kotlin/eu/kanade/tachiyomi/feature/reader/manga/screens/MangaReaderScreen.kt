@@ -73,6 +73,7 @@ import eu.kanade.tachiyomi.feature.reader.manga.components.ReaderHdrEffect
 import eu.kanade.tachiyomi.feature.reader.manga.components.ReaderTapZones
 import eu.kanade.tachiyomi.feature.reader.manga.components.VERTICAL_BAR_MIN_SPACE
 import eu.kanade.tachiyomi.feature.reader.manga.components.VerticalPageBar
+import eu.kanade.tachiyomi.feature.reader.manga.components.ZoomedPage
 import eu.kanade.tachiyomi.feature.reader.manga.components.dismissTapZonesOnTouch
 import eu.kanade.tachiyomi.feature.reader.manga.components.isConfirmKey
 import eu.kanade.tachiyomi.feature.reader.manga.components.isPageShaderSupported
@@ -81,6 +82,7 @@ import eu.kanade.tachiyomi.feature.reader.manga.components.readerColorOverlay
 import eu.kanade.tachiyomi.feature.reader.manga.components.readerKeyOf
 import eu.kanade.tachiyomi.feature.reader.manga.components.rememberPageBackdrop
 import eu.kanade.tachiyomi.feature.reader.manga.components.rememberPageRenderEffect
+import eu.kanade.tachiyomi.feature.reader.manga.components.rememberZoomedPage
 import eu.kanade.tachiyomi.feature.reader.manga.components.stopAutomationOnTouch
 import eu.kanade.tachiyomi.feature.reader.manga.components.verticalBarHeight
 import eu.kanade.tachiyomi.feature.reader.manga.overlays.MangaReaderSheets
@@ -165,6 +167,7 @@ fun MangaReaderContent(
     val focusRequester = remember { FocusRequester() }
     val currentState by rememberUpdatedState(state)
     val currentOnEvent by rememberUpdatedState(onEvent)
+    val zoomedPage = rememberZoomedPage()
     val bottomBar = remember { ReaderBarSize() }
 
     // Focus can only move to the reader once it is laid out, a frame after it enters the composition.
@@ -192,7 +195,12 @@ fun MangaReaderContent(
             currentOnEvent(MangaReaderEvent.AutomationStopped)
         }
 
-        result?.action?.let { action -> currentOnEvent(MangaReaderEvent.ActionRequested(action)) }
+        val action = result?.action
+
+        if (action != null && !zoomedPage.panFor(state = currentState, action = action)) {
+            currentOnEvent(MangaReaderEvent.ActionRequested(action))
+        }
+
         result?.isHandled == true
     }
 
@@ -211,6 +219,7 @@ fun MangaReaderContent(
     ) {
         ReaderPages(
             state = state.forPages(),
+            zoomedPage = zoomedPage,
             content = if (state.readingMode.isPaged) backdrop.content else Color.White,
             onEvent = onEvent,
             onOpenInWebView = onOpenInWebView,
@@ -239,6 +248,7 @@ fun MangaReaderContent(
 @Composable
 private fun ReaderPages(
     state: MangaReaderUiState,
+    zoomedPage: ZoomedPage,
     content: Color,
     onEvent: (MangaReaderEvent) -> Unit,
     onOpenInWebView: (() -> Unit)?,
@@ -262,6 +272,7 @@ private fun ReaderPages(
         CompositionLocalProvider(LocalContentColor provides content) {
             MangaReaderBody(
                 state = state,
+                zoomedPage = zoomedPage,
                 pageColorFilter = pageColorFilter,
                 onEvent = onEvent,
                 onOpenInWebView = onOpenInWebView,
@@ -394,6 +405,7 @@ private fun BoxScope.VerticalBarSlot(
 @Composable
 private fun MangaReaderBody(
     state: MangaReaderUiState,
+    zoomedPage: ZoomedPage,
     pageColorFilter: ColorFilter?,
     onEvent: (MangaReaderEvent) -> Unit,
     onOpenInWebView: (() -> Unit)?,
@@ -448,6 +460,7 @@ private fun MangaReaderBody(
                 if (state.readingMode.isPaged) {
                     MangaPagedViewer(
                         state = state,
+                        zoomedPage = zoomedPage,
                         pageColorFilter = pageColorFilter,
                         onEvent = onEvent,
                         modifier = viewerModifier,

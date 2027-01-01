@@ -21,6 +21,8 @@ data class MangaReaderUiState(
     /** The pages that could not be loaded, by index, each shown with its own retry. */
     val pageErrors: Map<Int, ReaderError> = emptyMap(),
     val currentPage: Int = 0,
+    /** The half of [currentPage] on screen, when it is a wide page split in two. */
+    val currentSide: PageSide? = null,
     val shownTransition: TransitionSide? = null,
     val hasPreviousChapter: Boolean = false,
     val hasNextChapter: Boolean = false,
@@ -37,6 +39,8 @@ data class MangaReaderUiState(
     val isMenuVisible: Boolean = false,
     val isSettingsSheetVisible: Boolean = false,
     val move: ReaderMove? = null,
+    /** The pager item the last move is still on its way to; null once the pager stops. */
+    val turningTo: Int? = null,
     val widePages: Set<Int> = emptySet(),
     val isLandscape: Boolean = false,
     val isDoublePageShifted: Boolean = false,
@@ -115,7 +119,7 @@ data class MangaReaderUiState(
             when (shownTransition) {
                 TransitionSide.PREVIOUS -> 0
                 TransitionSide.NEXT -> lastItem
-                null -> itemOfPage(currentPage)
+                null -> itemOfPage(page = currentPage, side = currentSide)
             }
 
     /** J2K's end of the reader: the last chapter's closing transition, where automation stops. */
@@ -147,12 +151,14 @@ fun MangaReaderUiState.reduce(event: MangaReaderEvent): MangaReaderUiState =
                 pageImages = emptyMap(),
                 pageErrors = emptyMap(),
                 currentPage = event.page,
+                currentSide = null,
                 shownTransition = null,
                 hasPreviousChapter = event.hasPreviousChapter,
                 hasNextChapter = event.hasNextChapter,
                 previousTransition = event.previousTransition,
                 nextTransition = event.nextTransition,
                 move = null,
+                turningTo = null,
                 widePages = emptySet(),
             ).withTapZones()
         }
@@ -249,12 +255,14 @@ private fun MangaReaderUiState.loading(): MangaReaderUiState =
         pageImages = emptyMap(),
         pageErrors = emptyMap(),
         currentPage = 0,
+        currentSide = null,
         shownTransition = null,
         hasPreviousChapter = false,
         hasNextChapter = false,
         previousTransition = null,
         nextTransition = null,
         move = null,
+        turningTo = null,
         widePages = emptySet(),
         // The page indices of the sheet and the cover question belong to the chapter that is closing.
         pageActions = pageActions.copy(sheet = null, coverPage = null),
@@ -263,7 +271,7 @@ private fun MangaReaderUiState.loading(): MangaReaderUiState =
 private fun MangaReaderUiState.reduceViewer(event: MangaReaderViewerEvent): MangaReaderUiState =
     when (event) {
         is MangaReaderEvent.PageShown -> {
-            showPage(event.index)
+            showPage(index = event.index, side = event.side)
         }
 
         is MangaReaderEvent.TransitionShown -> {
@@ -273,7 +281,9 @@ private fun MangaReaderUiState.reduceViewer(event: MangaReaderViewerEvent): Mang
             if (pages.isEmpty()) {
                 this
             } else {
-                copy(shownTransition = event.side, isMenuVisible = isMenuVisible || isLastChapterEnd)
+                val shown = copy(shownTransition = event.side).stoppedFrom(this)
+
+                shown.copy(isMenuVisible = shown.isMenuVisible || isLastChapterEnd)
             }
         }
 
@@ -313,22 +323,6 @@ private fun MangaReaderUiState.failed(event: MangaReaderEvent.LoadFailed): Manga
         isAutomationRunning = false,
     )
 
-private fun MangaReaderUiState.showPage(index: Int): MangaReaderUiState {
-    if (pages.isEmpty()) return this
-
-    val page = index.coerceIn(minimumValue = 0, maximumValue = pages.lastIndex)
-    val shown = copy(currentPage = page, shownTransition = null)
-
-    return if (page != currentPage) shown.withPageChangeFlash() else shown
-}
-
-private fun MangaReaderUiState.selectPage(page: Int): MangaReaderUiState =
-    if (pages.isEmpty()) {
-        this
-    } else {
-        withMove(item = itemOfPage(page.coerceIn(minimumValue = 0, maximumValue = pages.lastIndex)), isAnimated = false)
-    }
-
 private fun MangaReaderUiState.reduceChoice(event: MangaReaderViewerEvent): MangaReaderUiState =
     when (event) {
         is MangaReaderEvent.MenuVisibilityChanged -> {
@@ -364,43 +358,6 @@ private fun MangaReaderUiState.reduceChoice(event: MangaReaderViewerEvent): Mang
             this
         }
     }
-
-private fun MangaReaderUiState.applyTarget(target: NavigationTarget): MangaReaderUiState =
-    when (target) {
-        NavigationTarget.ToggleMenu -> {
-            copy(isMenuVisible = !isMenuVisible)
-        }
-
-        is NavigationTarget.Item -> {
-            withMove(item = target.index, isAnimated = settings.isPageTransitionAnimated)
-        }
-
-        is NavigationTarget.Scroll -> {
-            copy(
-                move =
-                    ReaderMove.Scroll(
-                        id = nextMoveId(),
-                        direction = target.direction,
-                        isAnimated = settings.isPageTransitionAnimated,
-                    ),
-            )
-        }
-
-        NavigationTarget.None,
-        NavigationTarget.NextChapter,
-        NavigationTarget.PreviousChapter,
-        NavigationTarget.PreviousChapterEnd,
-        -> {
-            this
-        }
-    }
-
-private fun MangaReaderUiState.withMove(
-    item: Int,
-    isAnimated: Boolean,
-): MangaReaderUiState = copy(move = ReaderMove.ToItem(id = nextMoveId(), item = item, isAnimated = isAnimated))
-
-private fun MangaReaderUiState.nextMoveId(): Long = (move?.id ?: 0L) + 1L
 
 // The LUT and page action overlays reduce on their own; kept apart so reduce stays one screen long.
 private fun MangaReaderUiState.reduceOverlay(event: MangaReaderEvent): MangaReaderUiState =

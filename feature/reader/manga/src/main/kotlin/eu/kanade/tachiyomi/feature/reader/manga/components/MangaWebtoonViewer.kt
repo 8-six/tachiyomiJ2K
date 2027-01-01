@@ -32,7 +32,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.ColorFilter
-import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.compose.ui.input.nestedscroll.NestedScrollSource
 import androidx.compose.ui.input.nestedscroll.nestedScroll
@@ -42,14 +41,15 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.feature.reader.manga.R
+import eu.kanade.tachiyomi.feature.reader.manga.state.ContentBounds
 import eu.kanade.tachiyomi.feature.reader.manga.state.MangaReaderEvent
 import eu.kanade.tachiyomi.feature.reader.manga.state.MangaReaderUiState
 import eu.kanade.tachiyomi.feature.reader.manga.state.ReaderMove
 import eu.kanade.tachiyomi.feature.reader.manga.state.ReadingMode
 import eu.kanade.tachiyomi.feature.reader.manga.state.StripZoomState
 import eu.kanade.tachiyomi.feature.reader.manga.state.ViewerPage
+import eu.kanade.tachiyomi.feature.reader.manga.state.itemKey
 import eu.kanade.tachiyomi.feature.reader.manga.state.itemShownEvent
-import eu.kanade.tachiyomi.feature.reader.manga.state.pageRegion
 import eu.kanade.tachiyomi.feature.reader.manga.state.visiblePagesEvent
 import eu.kanade.tachiyomi.feature.reader.shared.ChapterTransition
 import eu.kanade.tachiyomi.feature.reader.shared.ReaderErrorContent
@@ -91,14 +91,9 @@ internal fun MangaWebtoonViewer(
     val hideOnScroll = rememberMenuHidingScroll(state = state, onEvent = onEvent)
     val zoomScroll = rememberStripZoomScroll(zoom)
     val onLongPress = rememberStripLongPressHandler(state, onEvent)
-    val isCropped = state.isStripBorderCropped
     val drawing =
-        remember(pageColorFilter, isCropped) {
-            PageDrawing(
-                contentScale = ContentScale.FillWidth,
-                isBorderCropped = isCropped,
-                colorFilter = pageColorFilter,
-            )
+        remember(pageColorFilter) {
+            PageDrawing(contentScale = ContentScale.FillWidth, colorFilter = pageColorFilter)
         }
 
     StripPositionEffect(listState = listState, state = state, onEvent = onEvent)
@@ -161,7 +156,7 @@ private fun LazyListScope.stripItems(
     val viewerPages = state.viewerPages
 
     // Keys keep the strip on the same page when a page decoded wide is split into two items above it.
-    items(count = state.lastItem + 1, key = { item -> stripKey(item = item, viewerPages = viewerPages) }) { item ->
+    items(count = state.lastItem + 1, key = viewerPages::itemKey) { item ->
         when (item) {
             0 -> {
                 StripTransition(
@@ -261,16 +256,6 @@ private suspend fun LazyListState.moveTo(
     }
 }
 
-private fun stripKey(
-    item: Int,
-    viewerPages: List<ViewerPage>,
-): String =
-    when (val page = viewerPages.getOrNull(item - 1)) {
-        null -> if (item == 0) "previous" else "next"
-        is ViewerPage.Half -> "${page.page}-${page.side}"
-        is ViewerPage.Single, is ViewerPage.Double -> page.page.toString()
-    }
-
 // A chapter shorter than the screen opens with its end in view, which is not the reader reaching it: the end counts
 // only once the strip has moved.
 private fun LazyListLayoutInfo.stripPosition(isEndCounted: Boolean): StripPosition? {
@@ -306,14 +291,24 @@ private fun LazyItemScope.StripPage(
     onRetry: (page: Int) -> Unit,
 ) {
     val error = state.pageErrors[page.page]
+    val art = rememberPageArt(image = state.pageImages[page.page], isBorderCropped = state.isStripBorderCropped)
 
     if (error == null) {
-        StripPageImage(
-            image = state.pageImages[page.page],
-            knownRatio = ratios[page],
+        // The drawn region, cropped or halved, sets the height, so the strip has no empty bands.
+        val ratio = art?.run { region(page.side).stripRatio() } ?: ratios[page]
+
+        SideEffect { if (art != null && ratio != null) ratios[page] = ratio }
+
+        MangaPage(
+            art = art,
             contentDescription = stringResource(R.string.manga_reader_page, page.page + 1, state.pages.size),
-            drawing = drawing.copy(side = (page as? ViewerPage.Half)?.side),
-            onRatioChange = { ratio -> ratios[page] = ratio },
+            drawing = drawing.copy(side = page.side),
+            modifier =
+                if (ratio == null) {
+                    Modifier.fillParentMaxWidth().fillParentMaxHeight()
+                } else {
+                    Modifier.fillMaxWidth().aspectRatio(ratio)
+                },
         )
     } else {
         ReaderErrorContent(
@@ -324,45 +319,6 @@ private fun LazyItemScope.StripPage(
     }
 }
 
-@Composable
-private fun LazyItemScope.StripPageImage(
-    image: ImageBitmap?,
-    knownRatio: Float?,
-    contentDescription: String,
-    drawing: PageDrawing,
-    onRatioChange: (Float) -> Unit,
-) {
-    if (image == null) {
-        MangaPage(
-            image = null,
-            contentDescription = contentDescription,
-            drawing = drawing,
-            modifier =
-                if (knownRatio == null) {
-                    Modifier.fillParentMaxWidth().fillParentMaxHeight()
-                } else {
-                    Modifier.fillMaxWidth().aspectRatio(knownRatio)
-                },
-        )
-    } else {
-        // The drawn region, cropped or halved, sets the height, so the strip has no empty bands.
-        val bounds by rememberContentBounds(image = image, isEnabled = drawing.isBorderCropped)
-        val region =
-            remember(image, bounds, drawing.side) {
-                pageRegion(width = image.width, height = image.height, bounds = bounds, side = drawing.side)
-            }
-
-        // A sliver far taller than wide would pass the tallest height a layout can hold.
-        val ratio = (region.width.toFloat() / region.height.coerceAtLeast(1)).coerceAtLeast(MIN_STRIP_RATIO)
-
-        SideEffect { onRatioChange(ratio) }
-
-        PageImage(
-            image = image,
-            bounds = bounds,
-            contentDescription = contentDescription,
-            drawing = drawing,
-            modifier = Modifier.fillMaxWidth().aspectRatio(ratio),
-        )
-    }
-}
+// A sliver far taller than wide would pass the tallest height a layout can hold.
+private fun ContentBounds.stripRatio(): Float =
+    (width.toFloat() / height.coerceAtLeast(1)).coerceAtLeast(MIN_STRIP_RATIO)

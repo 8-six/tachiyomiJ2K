@@ -55,6 +55,14 @@ class NovelRichContentTest {
     }
 
     @Test
+    fun `a rule is the object character between its paragraphs`() {
+        val parsed = NovelChapterParser.parse(html = "<p>One</p><hr><p>Two</p>", baseUrl = "https://example.org/c/2")
+
+        assertEquals(listOf(parsed.text.indexOf(NovelImageBlock.OBJECT)), parsed.ruleOffsets())
+        assertEquals(emptyMap<Int, NovelImageBlock>(), parsed.imagesByOffset())
+    }
+
+    @Test
     fun `taps follow links and open images, and plain text toggles the menu`() {
         val text = document.text
 

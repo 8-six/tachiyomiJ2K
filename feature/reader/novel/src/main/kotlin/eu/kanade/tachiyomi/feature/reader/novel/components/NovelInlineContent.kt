@@ -1,12 +1,16 @@
 package eu.kanade.tachiyomi.feature.reader.novel.components
 
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.text.InlineTextContent
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalDensity
@@ -18,15 +22,19 @@ import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.TextMeasurer
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.drawText
+import androidx.compose.ui.unit.em
 import coil3.compose.AsyncImage
+import eu.kanade.tachiyomi.core.novel.document.NovelChapterDocument
 import eu.kanade.tachiyomi.core.novel.text.NovelSpan
 import eu.kanade.tachiyomi.core.novel.text.NovelStyle
 import eu.kanade.tachiyomi.feature.reader.novel.state.NovelChapterText
 import eu.kanade.tachiyomi.feature.reader.novel.state.NovelImageSize
 import eu.kanade.tachiyomi.feature.reader.novel.state.chapterSpans
 import eu.kanade.tachiyomi.feature.reader.novel.state.imagesByOffset
+import eu.kanade.tachiyomi.feature.reader.novel.state.ruleOffsets
 
 const val NOVEL_IMAGE_TAG = "novel_image"
+const val NOVEL_RULE_TAG = "novel_rule"
 
 // An image of unknown size gets the line's width and a common illustration shape.
 private const val DEFAULT_HEIGHT_RATIO = 1.4f
@@ -34,6 +42,7 @@ private const val DEFAULT_HEIGHT_RATIO = 1.4f
 // No image is taller than most of the window, so the paged mode can still show it on one page.
 private const val MAX_HEIGHT_SHARE = 0.85f
 private const val RUBY_SIZE = 0.5f
+private const val RULE_ALPHA = 0.4f
 
 /**
  * One placeholder a line wide for each illustration of [chapter], drawn with Coil from its source at the size of the
@@ -80,6 +89,37 @@ internal fun rememberInlineImages(
                         )
                     }
             }
+    }
+}
+
+/** One line of text for each horizontal rule of [document], with a line drawn across it in the text's color. */
+@Composable
+internal fun rememberInlineRules(
+    document: NovelChapterDocument?,
+    lineWidth: Int,
+    color: Color,
+): Map<String, InlineTextContent> {
+    val density = LocalDensity.current
+
+    return remember(document, lineWidth, color, density) {
+        val placeholder =
+            Placeholder(
+                width = with(density) { lineWidth.toSp() },
+                height = 1.em,
+                placeholderVerticalAlign = PlaceholderVerticalAlign.TextCenter,
+            )
+
+        document?.ruleOffsets().orEmpty().associate { offset ->
+            ruleContentId(offset) to
+                InlineTextContent(placeholder = placeholder) {
+                    Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                        HorizontalDivider(
+                            modifier = Modifier.testTag(NOVEL_RULE_TAG),
+                            color = color.copy(alpha = RULE_ALPHA),
+                        )
+                    }
+                }
+        }
     }
 }
 

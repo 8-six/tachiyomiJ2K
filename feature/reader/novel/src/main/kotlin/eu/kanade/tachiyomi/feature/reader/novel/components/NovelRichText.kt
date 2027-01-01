@@ -15,10 +15,12 @@ import eu.kanade.tachiyomi.core.novel.text.NovelTextBlock
 import eu.kanade.tachiyomi.core.novel.text.NovelTextKind
 import eu.kanade.tachiyomi.feature.reader.novel.state.chapterSpans
 import eu.kanade.tachiyomi.feature.reader.novel.state.imagesByOffset
+import eu.kanade.tachiyomi.feature.reader.novel.state.ruleOffsets
 
 // The tag BasicText reads inline content from; appendInlineContent cannot mark text that is already appended.
 internal const val INLINE_CONTENT_TAG = "androidx.compose.foundation.text.inlineContent"
 private const val IMAGE_ID_PREFIX = "novel-image:"
+private const val RULE_ID_PREFIX = "novel-rule:"
 private const val SCRIPT_SIZE = 0.75f
 private const val SMALL_SIZE = 0.85f
 private const val BIG_SIZE = 1.2f
@@ -27,10 +29,12 @@ private val RELATIVE_SIZES = 0.5f..2.5f
 
 internal fun imageContentId(offset: Int): String = "$IMAGE_ID_PREFIX$offset"
 
+internal fun ruleContentId(offset: Int): String = "$RULE_ID_PREFIX$offset"
+
 /**
  * Draws the document's inline styles, headings, quotes and links over [document]'s text (table headers come bold from
- * the parser), and marks each image character and each table's characters for their inline content. Nothing is
- * inserted, so offsets stay the same.
+ * the parser), and marks each image or rule character and each table's characters for their inline content. Nothing
+ * is inserted, so offsets stay the same.
  */
 internal fun AnnotatedString.Builder.addDocumentStyles(
     document: NovelChapterDocument,
@@ -68,14 +72,12 @@ internal fun AnnotatedString.Builder.addDocumentStyles(
         )
     }
 
-    document.imagesByOffset().keys.forEach { offset ->
+    val images = document.imagesByOffset().keys.map { offset -> offset to imageContentId(offset) }
+    val rules = document.ruleOffsets().map { offset -> offset to ruleContentId(offset) }
+
+    (images + rules).forEach { (offset, id) ->
         if (offset < length) {
-            addStringAnnotation(
-                tag = INLINE_CONTENT_TAG,
-                annotation = imageContentId(offset),
-                start = offset,
-                end = offset + 1,
-            )
+            addStringAnnotation(tag = INLINE_CONTENT_TAG, annotation = id, start = offset, end = offset + 1)
         }
     }
 }

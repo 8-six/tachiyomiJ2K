@@ -36,6 +36,7 @@ import eu.kanade.tachiyomi.core.novel.document.ResourceKey
 import eu.kanade.tachiyomi.core.novel.text.NovelChapterParser
 import eu.kanade.tachiyomi.feature.reader.novel.components.NOVEL_IMAGE_TAG
 import eu.kanade.tachiyomi.feature.reader.novel.components.NOVEL_READER_PAGER_TAG
+import eu.kanade.tachiyomi.feature.reader.novel.components.NOVEL_RULE_TAG
 import eu.kanade.tachiyomi.feature.reader.novel.components.NOVEL_TABLE_TAG
 import eu.kanade.tachiyomi.feature.reader.novel.state.NovelChapterText
 import eu.kanade.tachiyomi.feature.reader.novel.state.NovelReaderEvent
@@ -80,6 +81,8 @@ class NovelPagedRichBlocksTest {
     private val imageChapter = chapter(html = imageHtml)
 
     private val tableChapter = chapter(html = tableHtml)
+
+    private val ruleChapter = chapter(html = "<p>The road ends at the gate.</p><hr><p>Morning came late.</p>")
 
     private val splitTableHtml =
         "<p>Rows below.</p><table>" +
@@ -296,6 +299,22 @@ class NovelPagedRichBlocksTest {
         assertTrue(state.offset in 1..offset)
         assertTrue(afterTexts.any { text -> snippet in text })
         assertTrue(afterLength < beforeLength)
+    }
+
+    @Test
+    fun aSceneBreakIsALineInBothModes() {
+        var state by mutableStateOf(loaded(ruleChapter))
+
+        composeRule.setContent {
+            TachiTheme(darkTheme = false, dynamicColor = false) {
+                NovelReaderContent(state = state, onEvent = {}, onBack = {})
+            }
+        }
+        composeRule.onNodeWithTag(NOVEL_RULE_TAG).assertExists()
+        composeRule.onRoot().captureRoboImage()
+
+        state = paged(state)
+        composeRule.onNodeWithTag(NOVEL_RULE_TAG).assertExists()
     }
 
     @Test

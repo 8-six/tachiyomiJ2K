@@ -83,6 +83,7 @@ internal fun NovelChapterBody(
     BoxWithConstraints(modifier = Modifier.fillMaxWidth().padding(horizontal = margin)) {
         val lineWidth = placeholderWidth(maxWidth = constraints.maxWidth, style = style, density = LocalDensity.current)
         val images = rememberInlineImages(chapter = chapter, lineWidth = lineWidth)
+        val rules = rememberInlineRules(document = document, lineWidth = lineWidth, color = style.color)
         val tables =
             rememberInlineTables(
                 document = document,
@@ -102,7 +103,7 @@ internal fun NovelChapterBody(
                     .then(selecting)
                     .then(tapping),
             style = style,
-            inlineContent = images + tables,
+            inlineContent = images + rules + tables,
             onTextLayout = { result -> layouts[chapter.path] = result },
         )
     }

@@ -102,7 +102,9 @@ private fun rememberPagedBlocks(
     val decorated = rememberDecoratedText(chapter = chapter, state = state)
     val shownText = remember(decorated, document) { decorated.withPlainTables(document) }
     val gestures = rememberTableGestures(chapter = chapter, state = state, onEvent = onEvent)
-    val images = rememberInlineImages(chapter = chapter, lineWidth = lineWidth, maxHeight = pageHeight)
+    val images =
+        rememberInlineImages(chapter = chapter, lineWidth = lineWidth, maxHeight = pageHeight) +
+            rememberInlineRules(document = document, lineWidth = lineWidth, color = style.color)
     val drawnTables = rememberDrawnTables(document = document, text = decorated, style = style, lineWidth = lineWidth)
     val tables =
         rememberInlineTableContents(

@@ -37,6 +37,10 @@ fun NovelChapterDocument.imagesByOffset(): Map<Int, NovelImageBlock> =
         .filter { image -> text.getOrNull(image.start) == NovelImageBlock.OBJECT }
         .associateBy { image -> image.start }
 
+/** The offsets of the horizontal rules, each standing for one object character of the chapter text. */
+internal fun NovelChapterDocument.ruleOffsets(): List<Int> =
+    blocks.filterIsInstance<NovelRuleBlock>().map { rule -> rule.start }.filter { offset -> offset in text.indices }
+
 /** The image under a tap at [offset]; a tap on the right half of a placeholder reports the offset after it. */
 fun NovelChapterDocument.imageAt(offset: Int): NovelImageBlock? {
     val images = imagesByOffset()

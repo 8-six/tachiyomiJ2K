@@ -21,6 +21,7 @@ import eu.kanade.tachiyomi.core.ui.components.TachiAlertDialog
 import eu.kanade.tachiyomi.core.ui.components.TachiSettingRow
 import eu.kanade.tachiyomi.core.ui.components.TachiTextButton
 import eu.kanade.tachiyomi.core.ui.components.TachiTextField
+import eu.kanade.tachiyomi.core.ui.components.focusOnOpen
 import eu.kanade.tachiyomi.feature.settings.R
 import eu.kanade.tachiyomi.feature.settings.components.RestoreButton
 import eu.kanade.tachiyomi.feature.settings.components.SettingsHighlight
@@ -101,7 +102,7 @@ private fun WebhookUrlDialog(
                         keyboardType = KeyboardType.Uri,
                         imeAction = ImeAction.Done,
                     ),
-                modifier = Modifier.fillMaxWidth().testTag(SETTINGS_WEBHOOK_URL_FIELD_TAG),
+                modifier = Modifier.fillMaxWidth().focusOnOpen().testTag(SETTINGS_WEBHOOK_URL_FIELD_TAG),
             )
         },
         confirmButton = {

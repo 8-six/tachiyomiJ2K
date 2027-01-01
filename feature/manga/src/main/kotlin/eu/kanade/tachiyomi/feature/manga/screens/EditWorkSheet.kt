@@ -1,6 +1,8 @@
 package eu.kanade.tachiyomi.feature.manga.screens
 
 import androidx.compose.foundation.ScrollState
+import androidx.compose.foundation.gestures.BringIntoViewSpec
+import androidx.compose.foundation.gestures.LocalBringIntoViewSpec
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.imePadding
@@ -16,6 +18,7 @@ import androidx.compose.material3.SheetValue
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -24,9 +27,11 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
 import eu.kanade.tachiyomi.core.designsystem.theme.scaled
@@ -197,36 +202,59 @@ private fun EditFields(
 ) {
     val lookup = state.lookup
 
-    Column(
-        modifier =
-            Modifier
-                .verticalScroll(scroll)
-                .imePadding()
-                .navigationBarsPadding()
-                .padding(top = scaled(4.dp)),
-        verticalArrangement = Arrangement.spacedBy(scaled(12.dp)),
-    ) {
-        CoverCarousel(state = state, sort = sheet.sort, onEvent = onEvent)
-        state.coverProblem?.let { problem -> CoverProblemText(problem) }
+    CompositionLocalProvider(LocalBringIntoViewSpec provides rememberFieldRoom(scaled(12.dp))) {
         Column(
-            modifier = Modifier.padding(horizontal = TachiTokens.CardMargin),
-            verticalArrangement = Arrangement.spacedBy(scaled(8.dp)),
+            modifier =
+                Modifier
+                    .verticalScroll(scroll)
+                    .imePadding()
+                    .navigationBarsPadding()
+                    .padding(top = scaled(4.dp)),
+            verticalArrangement = Arrangement.spacedBy(scaled(12.dp)),
         ) {
-            EditWorkCoverActions(
-                state = state,
-                onPickCover = onPickCover,
-                onPage = { page -> sheet.page = page },
-                onEvent = onEvent,
-            )
-            EditWorkServiceActions(
-                lookup = lookup,
-                form = form,
-                onCompare = { sheet.page = EditSheetPage.COMPARE },
-            )
-        }
+            CoverCarousel(state = state, sort = sheet.sort, onEvent = onEvent)
+            state.coverProblem?.let { problem -> CoverProblemText(problem) }
+            Column(
+                modifier = Modifier.padding(horizontal = TachiTokens.CardMargin),
+                verticalArrangement = Arrangement.spacedBy(scaled(8.dp)),
+            ) {
+                EditWorkCoverActions(
+                    state = state,
+                    onPickCover = onPickCover,
+                    onPage = { page -> sheet.page = page },
+                    onEvent = onEvent,
+                )
+                EditWorkServiceActions(
+                    lookup = lookup,
+                    form = form,
+                    onCompare = { sheet.page = EditSheetPage.COMPARE },
+                )
+            }
 
-        LookupProblem(lookup = lookup, onRetry = { onEvent(EntryEditEvent.LookupRetried) })
-        TextFields(state = state, form = form)
+            LookupProblem(lookup = lookup, onRetry = { onEvent(EntryEditEvent.LookupRetried) })
+            TextFields(state = state, form = form)
+        }
+    }
+}
+
+// Scrolls to a field with [room] around it: on its own, only the line being typed gets clear of the keyboard.
+@Composable
+private fun rememberFieldRoom(room: Dp): BringIntoViewSpec {
+    val around = with(LocalDensity.current) { room.toPx() }
+
+    return remember(around) {
+        object : BringIntoViewSpec {
+            override fun calculateScrollDistance(
+                offset: Float,
+                size: Float,
+                containerSize: Float,
+            ): Float =
+                super.calculateScrollDistance(
+                    offset = offset - around,
+                    size = size + 2 * around,
+                    containerSize = containerSize,
+                )
+        }
     }
 }
 

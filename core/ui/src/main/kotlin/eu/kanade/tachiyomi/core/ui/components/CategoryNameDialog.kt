@@ -6,11 +6,7 @@ import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.SideEffect
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.focus.FocusRequester
-import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
@@ -30,7 +26,6 @@ fun CategoryNameDialog(
     name: String? = null,
 ) {
     val field = rememberTextFieldState(name.orEmpty())
-    val focus = remember { FocusRequester() }
     val typed = field.text.trim().toString()
     val isTaken = taken.any { other -> other.equals(typed, ignoreCase = true) }
     val isSavable = typed.isNotEmpty() && !isTaken && typed != name
@@ -44,7 +39,7 @@ fun CategoryNameDialog(
         text = {
             TachiTextField(
                 state = field,
-                modifier = Modifier.fillMaxWidth().focusRequester(focus),
+                modifier = Modifier.fillMaxWidth().focusOnOpen(),
                 label = { Text(text = stringResource(R.string.ui_category_name)) },
                 supportingText =
                     if (isTaken) {
@@ -55,11 +50,13 @@ fun CategoryNameDialog(
                 isError = isTaken,
                 lineLimits = TextFieldLineLimits.SingleLine,
                 keyboardOptions =
-                    KeyboardOptions(capitalization = KeyboardCapitalization.Sentences, imeAction = ImeAction.Done),
+                    KeyboardOptions(
+                        capitalization = KeyboardCapitalization.Sentences,
+                        autoCorrectEnabled = false,
+                        imeAction = ImeAction.Done,
+                    ),
                 onKeyboardAction = { if (isSavable) onConfirm(typed) },
             )
-
-            SideEffect(focus) { focus.requestFocus() }
         },
         confirmButton = {
             TachiTextButton(onClick = { onConfirm(typed) }, enabled = isSavable) {

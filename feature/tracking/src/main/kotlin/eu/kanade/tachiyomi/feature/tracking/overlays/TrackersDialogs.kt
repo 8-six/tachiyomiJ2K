@@ -23,6 +23,7 @@ import eu.kanade.tachiyomi.core.ui.components.TachiAlertDialog
 import eu.kanade.tachiyomi.core.ui.components.TachiPasswordField
 import eu.kanade.tachiyomi.core.ui.components.TachiTextButton
 import eu.kanade.tachiyomi.core.ui.components.TachiTextField
+import eu.kanade.tachiyomi.core.ui.components.focusOnOpen
 import eu.kanade.tachiyomi.feature.tracking.R
 import eu.kanade.tachiyomi.feature.tracking.state.TrackersDialog
 import eu.kanade.tachiyomi.feature.tracking.state.TrackersEvent
@@ -113,7 +114,7 @@ internal fun CredentialsDialog(
                             keyboardType = if (isEmail) KeyboardType.Email else KeyboardType.Text,
                             imeAction = ImeAction.Next,
                         ),
-                    modifier = Modifier.fillMaxWidth().testTag(TRACKERS_USERNAME_TAG),
+                    modifier = Modifier.fillMaxWidth().focusOnOpen().testTag(TRACKERS_USERNAME_TAG),
                 )
                 TachiPasswordField(
                     state = password,

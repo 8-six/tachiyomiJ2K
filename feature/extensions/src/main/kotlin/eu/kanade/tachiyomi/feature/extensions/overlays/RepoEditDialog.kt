@@ -8,11 +8,7 @@ import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.SideEffect
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.focus.FocusRequester
-import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
@@ -24,6 +20,7 @@ import eu.kanade.tachiyomi.core.ui.components.TachiChoiceButtons
 import eu.kanade.tachiyomi.core.ui.components.TachiLoadingIndicator
 import eu.kanade.tachiyomi.core.ui.components.TachiTextButton
 import eu.kanade.tachiyomi.core.ui.components.TachiTextField
+import eu.kanade.tachiyomi.core.ui.components.focusOnOpen
 import eu.kanade.tachiyomi.feature.extensions.R
 import eu.kanade.tachiyomi.feature.extensions.screens.label
 import eu.kanade.tachiyomi.feature.extensions.state.RepoEditor
@@ -45,7 +42,6 @@ internal fun RepoEditDialog(
     onEvent: (ReposEvent) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val focus = remember { FocusRequester() }
     val isNew = editor.original == null
 
     TachiAlertDialog(
@@ -56,10 +52,8 @@ internal fun RepoEditDialog(
             Column(verticalArrangement = Arrangement.spacedBy(scaled(12.dp))) {
                 if (isNew) KindField(editor = editor, onEvent = onEvent)
 
-                UrlField(editor = editor, onEvent = onEvent, modifier = Modifier.focusRequester(focus))
+                UrlField(editor = editor, onEvent = onEvent, modifier = Modifier.focusOnOpen())
             }
-
-            SideEffect(focus) { focus.requestFocus() }
         },
         confirmButton = {
             TachiTextButton(

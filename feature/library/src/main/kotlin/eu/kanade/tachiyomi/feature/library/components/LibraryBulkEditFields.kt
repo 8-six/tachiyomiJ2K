@@ -145,7 +145,11 @@ internal fun LibraryAddTagChip(
             placeholder = { Text(stringResource(R.string.library_edit_add_tag)) },
             singleLine = true,
             keyboardOptions =
-                KeyboardOptions(capitalization = KeyboardCapitalization.Words, imeAction = ImeAction.Done),
+                KeyboardOptions(
+                    capitalization = KeyboardCapitalization.Words,
+                    autoCorrectEnabled = false,
+                    imeAction = ImeAction.Done,
+                ),
             keyboardActions =
                 KeyboardActions(
                     onDone = {

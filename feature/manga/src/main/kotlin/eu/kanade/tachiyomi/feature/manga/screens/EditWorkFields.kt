@@ -83,6 +83,7 @@ internal fun EditTextRow(
             label = name,
             maxLines = maxLines,
             placeholder = stringResource(R.string.entry_edit_empty),
+            isProse = label == R.string.entry_edit_description,
         )
     }
 }
@@ -214,6 +215,7 @@ internal fun LabeledTextField(
     modifier: Modifier = Modifier,
     maxLines: Int = 1,
     placeholder: String? = null,
+    isProse: Boolean = false,
     onDone: KeyboardActionHandler? = null,
 ) {
     val interactions = remember { MutableInteractionSource() }
@@ -228,6 +230,8 @@ internal fun LabeledTextField(
         keyboardOptions =
             KeyboardOptions(
                 capitalization = KeyboardCapitalization.Sentences,
+                // The keyboard must not change a name or a tag into a word it knows.
+                autoCorrectEnabled = isProse,
                 imeAction = if (onDone == null) ImeAction.Default else ImeAction.Done,
             ),
         onKeyboardAction = onDone,

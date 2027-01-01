@@ -23,6 +23,7 @@ import eu.kanade.tachiyomi.core.ui.components.TachiAlertDialog
 import eu.kanade.tachiyomi.core.ui.components.TachiSettingRow
 import eu.kanade.tachiyomi.core.ui.components.TachiTextButton
 import eu.kanade.tachiyomi.core.ui.components.TachiTextField
+import eu.kanade.tachiyomi.core.ui.components.focusOnOpen
 import eu.kanade.tachiyomi.feature.settings.R
 import eu.kanade.tachiyomi.feature.settings.components.RestoreButton
 import eu.kanade.tachiyomi.feature.settings.components.SettingsActionRow
@@ -149,7 +150,7 @@ private fun UserAgentDialog(
                         keyboardType = KeyboardType.Uri,
                         imeAction = ImeAction.Done,
                     ),
-                modifier = Modifier.fillMaxWidth().testTag(SETTINGS_USER_AGENT_FIELD_TAG),
+                modifier = Modifier.fillMaxWidth().focusOnOpen().testTag(SETTINGS_USER_AGENT_FIELD_TAG),
             )
         },
         confirmButton = {

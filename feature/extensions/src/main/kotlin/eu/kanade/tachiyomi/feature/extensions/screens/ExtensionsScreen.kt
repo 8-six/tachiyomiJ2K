@@ -41,16 +41,19 @@ import eu.kanade.tachiyomi.core.ui.components.bottomBarPadding
 import eu.kanade.tachiyomi.core.ui.components.rememberTachiDrawerState
 import eu.kanade.tachiyomi.feature.extensions.R
 import eu.kanade.tachiyomi.feature.extensions.components.ExtensionListActions
+import eu.kanade.tachiyomi.feature.extensions.components.ExtensionSheet
 import eu.kanade.tachiyomi.feature.extensions.components.ExtensionsList
 import eu.kanade.tachiyomi.feature.extensions.components.ExtensionsTopBar
 import eu.kanade.tachiyomi.feature.extensions.components.InstallDrawer
 import eu.kanade.tachiyomi.feature.extensions.state.ExtensionInfo
+import eu.kanade.tachiyomi.feature.extensions.state.ExtensionSourceInfo
 import eu.kanade.tachiyomi.feature.extensions.state.ExtensionsEvent
 import eu.kanade.tachiyomi.feature.extensions.state.ExtensionsUiState
 import eu.kanade.tachiyomi.feature.extensions.state.ExtensionsViewModel
 import eu.kanade.tachiyomi.feature.extensions.state.ReposEvent
 import eu.kanade.tachiyomi.feature.extensions.state.ReposUiState
 import eu.kanade.tachiyomi.feature.extensions.state.ReposViewModel
+import eu.kanade.tachiyomi.feature.extensions.state.nameOf
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.withContext
 import eu.kanade.tachiyomi.core.ui.R as UiR
@@ -59,8 +62,8 @@ const val EXTENSIONS_UNINSTALL_CONFIRM_TAG = "extensions_uninstall_confirm"
 
 /**
  * The Extensions tab: the repositories, what waits for the user and what is installed, with what each language still
- * offers in a drawer over them. It leads to an extension's details, the settings of extensions, the website of one
- * still to install and to migration, where [onMigrate] gets the works that lost their source. [addRepoUrl] is a link to
+ * offers in a drawer over them. It leads to the page and the settings of a source, the settings of extensions, the
+ * website of one and to migration, where [onMigrate] gets the works that lost their source. [addRepoUrl] is a link to
  * add a repository.
  */
 @Suppress("LongParameterList") // The view model, the places the list leads to and the update all link.
@@ -68,9 +71,10 @@ const val EXTENSIONS_UNINSTALL_CONFIRM_TAG = "extensions_uninstall_confirm"
 fun ExtensionsScreen(
     viewModel: ExtensionsViewModel,
     reposViewModel: ReposViewModel,
-    onExtensionClick: (String) -> Unit,
+    onSourceClick: (ExtensionSourceInfo) -> Unit,
+    onSourceSettingsClick: (ExtensionSourceInfo) -> Unit,
     onSettingsClick: () -> Unit,
-    onWebsiteClick: (url: String, title: String) -> Unit,
+    onWebsiteClick: (url: String, title: String, sourceId: Long?) -> Unit,
     onMigrationClick: () -> Unit,
     onMigrate: (List<WorkKey>) -> Unit,
     modifier: Modifier = Modifier,
@@ -105,7 +109,8 @@ fun ExtensionsScreen(
         onEvent = viewModel::onEvent,
         onRepoEvent = reposViewModel::onEvent,
         modifier = modifier,
-        onExtensionClick = onExtensionClick,
+        onSourceClick = onSourceClick,
+        onSourceSettingsClick = onSourceSettingsClick,
         onSettingsClick = onSettingsClick,
         onWebsiteClick = onWebsiteClick,
         onMigrationClick = onMigrationClick,
@@ -123,9 +128,10 @@ fun ExtensionsContent(
     onEvent: (ExtensionsEvent) -> Unit,
     onRepoEvent: (ReposEvent) -> Unit,
     modifier: Modifier = Modifier,
-    onExtensionClick: (String) -> Unit = {},
+    onSourceClick: (ExtensionSourceInfo) -> Unit = {},
+    onSourceSettingsClick: (ExtensionSourceInfo) -> Unit = {},
     onSettingsClick: () -> Unit = {},
-    onWebsiteClick: (url: String, title: String) -> Unit = { _, _ -> },
+    onWebsiteClick: (url: String, title: String, sourceId: Long?) -> Unit = { _, _, _ -> },
     onMigrationClick: () -> Unit = {},
     onMigrate: (List<WorkKey>) -> Unit = {},
     overflowItems: (@Composable (onDismiss: () -> Unit) -> Unit)? = null,
@@ -137,7 +143,8 @@ fun ExtensionsContent(
     val actions =
         ExtensionListActions(
             onEvent = onEvent,
-            onOpen = onExtensionClick,
+            onSource = onSourceClick,
+            onSourceSettings = onSourceSettingsClick,
             onWebsite = onWebsiteClick,
             onMigrate = onMigrate,
         )
@@ -182,6 +189,15 @@ fun ExtensionsContent(
 
             if (state.isRefreshing || repos.isRefreshing) TachiLinearProgress(modifier = Modifier.fillMaxWidth())
         }
+    }
+
+    state.opened?.let { extension ->
+        ExtensionSheet(
+            extension = extension,
+            state = state,
+            repoName = repos.nameOf(extension.repoUrl),
+            actions = actions,
+        )
     }
 
     ExtensionsDialogs(state = state, onEvent = onEvent)

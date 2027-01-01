@@ -25,7 +25,6 @@
     <string name="extensions_obsolete">Obsoleta</string>
     <string name="extensions_untrusted">Não confiável</string>
     <string name="extensions_nsfw">+18</string>
-    <string name="extensions_plugin">Plugin LNReader</string>
     <string name="extensions_empty">Nenhuma extensão encontrada</string>
     <plurals name="extensions_repositories_failed">
         <item quantity="one">%d repositório não pôde ser lido</item>
@@ -35,18 +34,13 @@
     <string name="extensions_install_failed">Não foi possível instalar %1$s</string>
     <string name="extensions_trust_failed">Não foi possível confiar em %1$s</string>
     <string name="extensions_uninstall_failed">Não foi possível desinstalar %1$s</string>
-    <string name="extensions_version">Versão: %1$s</string>
-    <string name="extensions_language">Idioma: %1$s</string>
+    <string name="extensions_version">Versão %1$s</string>
     <string name="extensions_uninstall">Desinstalar</string>
-    <string name="extensions_app_info">Informações do app</string>
-    <string name="extensions_sources">Fontes</string>
     <string name="extensions_incognito">Modo anônimo</string>
-    <string name="extensions_incognito_summary">Pausar o histórico de leitura desta extensão</string>
-    <string name="extensions_source_settings">Configurações de %1$s</string>
+    <string name="extensions_source_settings">Configurações</string>
     <string name="extensions_obsolete_warning">Nenhum repositório oferece mais esta extensão. Ela pode parar de funcionar e causar problemas no app, então é recomendado desinstalá-la.</string>
-    <string name="extensions_untrusted_warning">Esta extensão foi assinada com um certificado em que você ainda não confiou, então ela não foi carregada. Uma extensão maliciosa pode ler os logins salvos no app ou executar qualquer código. Confie nela só se aceitar esse risco.</string>
     <string name="extensions_uninstall_title">Desinstalar %1$s?</string>
-    <string name="extensions_uninstall_message">As fontes dela saem da aba Explorar. As séries delas continuam na sua biblioteca.</string>
+    <string name="extensions_uninstall_message">As séries dela continuam na biblioteca, mas ficam sem fonte para ler.</string>
     <string name="repos_section">Repositórios</string>
     <string name="repos_section_add">Adicionar</string>
     <string name="repos_add">Adicionar repositório</string>
@@ -81,16 +75,6 @@
     </plurals>
     <string name="repos_check_failed">Não respondeu da última vez</string>
     <string name="extensions_settings">Configurações de extensões</string>
-    <string name="extensions_open_repo">Abrir site do repositório</string>
-    <string name="extensions_enable_all">Ativar todas</string>
-    <string name="extensions_disable_all">Desativar todas</string>
-    <string name="extensions_clear_cookies">Excluir cookies</string>
-    <plurals name="extensions_cookies_cleared">
-        <item quantity="one">%d cookie limpo</item>
-        <item quantity="many">%d cookies limpos</item>
-        <item quantity="other">%d cookies limpos</item>
-    </plurals>
-    <string name="extensions_cookies_clear_failed">Não foi possível limpar os cookies</string>
     <string name="extensions_trust_warning">Extensões maliciosas podem ler credenciais de login salvas ou executar código arbitrário.\n\nAo confiar nesta extensão, você aceita esses riscos.</string>
     <string name="extensions_update_all_notice">Algumas extensões podem solicitar sua confirmação para serem instaladas.</string>
     <string name="extensions_trust_title">Confiar nesta extensão?</string>
@@ -120,4 +104,14 @@
     <string name="extensions_show_nsfw">Mostrar +18</string>
     <string name="repos_options">Opções de %1$s</string>
     <string name="repos_unread">Ainda não lido</string>
+    <string name="extensions_version_from">Versão %1$s, do repositório %2$s</string>
+    <string name="extensions_open">Abrir</string>
+    <string name="extensions_pin">Fixar no topo</string>
+    <string name="extensions_open_website">Abrir o site</string>
+    <string name="extensions_source_language">%1$s, %2$s</string>
+    <plurals name="extensions_works">
+        <item quantity="one">%d série na biblioteca</item>
+        <item quantity="many">%d séries na biblioteca</item>
+        <item quantity="other">%d séries na biblioteca</item>
+    </plurals>
 </resources>

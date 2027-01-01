@@ -1,8 +1,5 @@
 package eu.kanade.tachiyomi.feature.browse.screens
 
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
@@ -120,18 +117,26 @@ class SourceSettingsContentTest {
     }
 
     @Test
-    fun `no settings and unreadable settings say so`() {
-        var state by mutableStateOf(SourceSettingsUiState(isLoading = false))
+    fun `a source without settings still clears its cookies`() {
+        val events = mutableListOf<SourceSettingsEvent>()
 
-        composeRule.setContent {
-            TachiTheme(dynamicColor = false) {
-                SourceSettingsContent(state = state, title = "MangaDex", onEvent = {}, onBack = {})
-            }
-        }
+        show(SourceSettingsUiState(isLoading = false), onEvent = { events += it })
+        composeRule.onNodeWithText("Clear cookies").performClick()
 
-        composeRule.onNodeWithText("This source has no settings").assertIsDisplayed()
+        assertEquals(listOf<SourceSettingsEvent>(SourceSettingsEvent.ClearCookiesClicked), events)
+    }
 
-        state = state.copy(isUnavailable = true)
+    @Test
+    fun `the cookies cleared are counted`() {
+        show(LOADED.copy(notice = SourceSettingsNotice.CookiesCleared(2)))
+
+        composeRule.onNodeWithText("2 cookies cleared").assertIsDisplayed()
+    }
+
+    @Test
+    fun `unreadable settings say so`() {
+        show(SourceSettingsUiState(isLoading = false, isUnavailable = true))
+
         composeRule.onNodeWithText("The settings of this source could not be loaded").assertIsDisplayed()
     }
 
@@ -139,7 +144,7 @@ class SourceSettingsContentTest {
     fun `a failed write shows a snackbar and clears the notice`() {
         val events = mutableListOf<SourceSettingsEvent>()
 
-        show(LOADED.copy(notice = SourceSettingsNotice.SAVE_FAILED), onEvent = { events += it })
+        show(LOADED.copy(notice = SourceSettingsNotice.SaveFailed), onEvent = { events += it })
 
         composeRule.onNodeWithText("The setting could not be saved").assertIsDisplayed()
         assertEquals(listOf<SourceSettingsEvent>(SourceSettingsEvent.NoticeShown), events)

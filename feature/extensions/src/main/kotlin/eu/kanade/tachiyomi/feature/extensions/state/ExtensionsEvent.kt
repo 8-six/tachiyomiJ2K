@@ -40,7 +40,32 @@ sealed interface ExtensionsEvent {
         val extension: ExtensionInfo,
     ) : ExtensionsEvent
 
-    /** A long press on an extension on the device asks to uninstall it. */
+    /** Opens the details of an extension on the device. */
+    data class DetailsOpened(
+        val extension: ExtensionInfo,
+    ) : ExtensionsEvent
+
+    data object DetailsClosed : ExtensionsEvent
+
+    /** A change of what the user chose for an installed extension. */
+    sealed interface Choice : ExtensionsEvent
+
+    data class SourcesShown(
+        val sources: List<ExtensionSourceInfo>,
+        val isShown: Boolean,
+    ) : Choice
+
+    data class PinToggled(
+        val extension: ExtensionInfo,
+        val isPinned: Boolean,
+    ) : Choice
+
+    data class IncognitoToggled(
+        val extension: ExtensionInfo,
+        val isIncognito: Boolean,
+    ) : Choice
+
+    /** Uninstalls an extension, and asks first when works of the library may lose their source. */
     data class UninstallClicked(
         val extension: ExtensionInfo,
     ) : ExtensionsEvent

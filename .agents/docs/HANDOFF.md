@@ -21,8 +21,9 @@ Os seis lotes do redesenho, um de cada vez:
 3. Capa automática: a mais nova entre as nítidas (`CoverQuality`, `CoverChooser`). Feito.
 4. Extensões só para gerenciar: repositórios, pendentes e instaladas na tela, o catálogo numa gaveta e os detalhes de
    cada uma em outra. Estrutura aprovada, em partes: nome Repositório, ícone e idiomas como títulos (feito),
-   repositórios na própria tela (feito), gaveta de instalar (feita, com `TachiDrawer`), gaveta de detalhes. Falta o dono
-   escolher o desenho da linha. Depois vem a página de obras da fonte, com o layout da Library.
+   repositórios na própria tela (feito), gaveta de instalar (feita, com `TachiDrawer`), gaveta de detalhes (feita,
+   `ExtensionSheet`; a linha abre a fonte). Falta o dono escolher o desenho da linha. Depois vem a página de obras da
+   fonte, com o layout da Library.
 5. Configurações de tracking: só os serviços numa página; na outra, os serviços numa lista que se arrasta, como em
    Categorias (`LazyReorder`), e um só botão que restaura os padrões. Feito.
 6. Menus do app inteiro com a mesma ordem e sem itens repetidos; a regra está na skill `compose`, em `design.md`. Feito.

@@ -22,7 +22,13 @@ class ExtensionsViewModelTest {
 
     private val mangaDex = extension("MangaDex", ExtensionState.HAS_UPDATE, lang = "all")
     private val komga = extension("Komga", ExtensionState.HAS_UPDATE, lang = "all")
-    private val bato = extension("Bato.to", ExtensionState.INSTALLED, lang = "all")
+    private val bato =
+        extension(
+            name = "Bato.to",
+            state = ExtensionState.INSTALLED,
+            lang = "all",
+            sources = listOf(source(id = 11L, name = "Bato.to"), source(id = 12L, name = "Bato.to", lang = "es")),
+        )
     private val rogue = extension("Rogue", ExtensionState.UNTRUSTED)
     private val webtoons = extension("Webtoons")
     private val catalog = FakeExtensionsCatalog(listOf(mangaDex, komga, bato, rogue, webtoons))
@@ -258,8 +264,9 @@ class ExtensionsViewModelTest {
         }
 
     @Test
-    fun `a long press asks to uninstall and confirming removes the extension`() =
+    fun `an extension with works asks to uninstall and confirming removes it`() =
         withViewModel { viewModel ->
+            keepWorks()
             viewModel.onEvent(ExtensionsEvent.UninstallClicked(bato))
             assertEquals(bato, viewModel.state.value.confirmingUninstall)
 
@@ -271,8 +278,76 @@ class ExtensionsViewModelTest {
         }
 
     @Test
+    fun `an extension without works goes at once, and one that did not load asks`() =
+        withViewModel { viewModel ->
+            viewModel.onEvent(ExtensionsEvent.UninstallClicked(bato))
+            advanceUntilIdle()
+
+            assertEquals(listOf(bato.id), catalog.uninstalled)
+            assertNull(viewModel.state.value.confirmingUninstall)
+
+            viewModel.onEvent(ExtensionsEvent.UninstallClicked(rogue))
+            assertEquals(rogue, viewModel.state.value.confirmingUninstall)
+        }
+
+    @Test
+    fun `the details stay open while the extension is on the device`() =
+        withViewModel { viewModel ->
+            viewModel.onEvent(ExtensionsEvent.DetailsOpened(mangaDex))
+            catalog.list.value =
+                catalog.list.value.map { extension ->
+                    if (extension == mangaDex) mangaDex.copy(state = ExtensionState.INSTALLED) else extension
+                }
+
+            advanceUntilIdle()
+            assertEquals(mangaDex.copy(state = ExtensionState.INSTALLED), viewModel.state.value.opened)
+
+            catalog.list.value = listOf(bato)
+            advanceUntilIdle()
+            assertNull(viewModel.state.value.opened)
+
+            // Installed again later, it does not open by itself.
+            catalog.list.value = listOf(bato, mangaDex)
+            advanceUntilIdle()
+            assertNull(viewModel.state.value.opened)
+        }
+
+    @Test
+    fun `hiding a source, pinning and incognito are saved where the rest of the app reads them`() =
+        withViewModel { viewModel ->
+            viewModel.onEvent(ExtensionsEvent.SourcesShown(sources = bato.sources.takeLast(1), isShown = false))
+            viewModel.onEvent(ExtensionsEvent.PinToggled(extension = bato, isPinned = true))
+            viewModel.onEvent(ExtensionsEvent.IncognitoToggled(extension = bato, isIncognito = true))
+            advanceUntilIdle()
+
+            assertEquals(setOf("12"), preferences.hiddenSources().get())
+            assertEquals(setOf("11"), preferences.pinnedCatalogues().get())
+            assertEquals(setOf(bato.id), preferences.incognitoExtensions().get())
+
+            val state = viewModel.state.value
+
+            assertTrue(state.choices.isPinned(bato) && state.choices.isIncognito(bato))
+            assertEquals(bato, state.groups.installed.first())
+        }
+
+    @Test
+    fun `unpinning removes every source of the extension, and all of them show again together`() =
+        withViewModel { viewModel ->
+            preferences.pinnedCatalogues().set(setOf("11", "12", "99"))
+            preferences.hiddenSources().set(setOf("11", "12", "99"))
+
+            viewModel.onEvent(ExtensionsEvent.PinToggled(extension = bato, isPinned = false))
+            viewModel.onEvent(ExtensionsEvent.SourcesShown(sources = bato.sources, isShown = true))
+            advanceUntilIdle()
+
+            assertEquals(setOf("99"), preferences.pinnedCatalogues().get())
+            assertEquals(setOf("99"), preferences.hiddenSources().get())
+        }
+
+    @Test
     fun `dismissing the uninstall dialog keeps the extension`() =
         withViewModel { viewModel ->
+            keepWorks()
             viewModel.onEvent(ExtensionsEvent.UninstallClicked(bato))
             viewModel.onEvent(ExtensionsEvent.UninstallDismissed)
             advanceUntilIdle()
@@ -284,6 +359,7 @@ class ExtensionsViewModelTest {
     @Test
     fun `a failed uninstall shows a message`() =
         withViewModel { viewModel ->
+            keepWorks()
             catalog.isUninstallFailing = true
             viewModel.onEvent(ExtensionsEvent.UninstallClicked(bato))
             viewModel.onEvent(ExtensionsEvent.UninstallConfirmed)
@@ -303,6 +379,11 @@ class ExtensionsViewModelTest {
             assertFalse(viewModel.state.value.isRefreshing)
             assertEquals(ExtensionsMessage.RepositoriesFailed(2), viewModel.state.value.message)
         }
+
+    private fun TestScope.keepWorks() {
+        missing.works.value = mapOf(11L to 2)
+        advanceUntilIdle()
+    }
 
     private fun ExtensionsViewModel.listed(): List<ExtensionInfo> =
         state.value.groups.run { untrusted + installed + available.flatMap { language -> language.items } }

@@ -37,6 +37,7 @@ class ExtensionsViewModel(
     private val search = MutableStateFlow(Search())
     private val installs = mutableMapOf<String, Job>()
     private val batch = InstallBatch()
+    private val choices = ExtensionChoicesStore(preferences)
 
     // Read once, so that an install that turns a language on does not move its group from under the finger.
     private val firstLanguages = preferences.enabledLanguages().get()
@@ -110,8 +111,27 @@ class ExtensionsViewModel(
                 trust(event.extension)
             }
 
+            is ExtensionsEvent.DetailsOpened -> {
+                _state.update { state -> state.copy(openId = event.extension.id) }
+            }
+
+            ExtensionsEvent.DetailsClosed -> {
+                _state.update { state -> state.copy(openId = null) }
+            }
+
+            is ExtensionsEvent.Choice -> {
+                choices.set(event)
+            }
+
             is ExtensionsEvent.UninstallClicked -> {
-                _state.update { state -> state.copy(confirmingUninstall = event.extension) }
+                // The sources of one that did not load are not known, so neither are its works.
+                val isAsking = event.extension.sources.isEmpty() || _state.value.worksFrom(event.extension) > 0
+
+                if (isAsking) {
+                    _state.update { state -> state.copy(confirmingUninstall = event.extension) }
+                } else {
+                    uninstall(event.extension)
+                }
             }
 
             ExtensionsEvent.UninstallDismissed -> {
@@ -119,7 +139,10 @@ class ExtensionsViewModel(
             }
 
             ExtensionsEvent.UninstallConfirmed -> {
-                uninstall()
+                val extension = _state.value.confirmingUninstall
+
+                _state.update { state -> state.copy(confirmingUninstall = null) }
+                extension?.let(::uninstall)
             }
 
             is ExtensionsEvent.GroupToggled -> {
@@ -149,18 +172,26 @@ class ExtensionsViewModel(
             }
         }
 
+        viewModelScope.launch {
+            missing.works
+                .catch { error -> logger.log(Level.WARNING, "The works of the library could not be counted", error) }
+                .collect { works -> _state.update { state -> state.copy(works = works) } }
+        }
+
         val filters =
             combine(
                 flow = search,
                 flow2 = preferences.showNsfwSources().changes(),
                 flow3 = preferences.installedExtensionsOrder().changes(),
-            ) { current, isShowingNsfw, order ->
+                flow4 = choices.changes,
+            ) { current, isShowingNsfw, order, choices ->
                 ExtensionListFilter(
                     query = current.query,
                     kind = current.kind,
                     isShowingNsfw = isShowingNsfw,
                     order = InstalledOrder.fromStored(order),
                     firstLanguages = firstLanguages,
+                    choices = choices,
                 )
             }
 
@@ -178,6 +209,9 @@ class ExtensionsViewModel(
                     state.copy(
                         isLoading = false,
                         groups = groups,
+                        // One that is gone does not open again by itself once it is back.
+                        openId = state.openId?.takeIf { id -> groups.onDevice(id) != null },
+                        choices = filter.choices,
                         isShowingNsfw = filter.isShowingNsfw,
                         order = filter.order,
                         locale = filter.locale,
@@ -263,11 +297,7 @@ class ExtensionsViewModel(
         }
     }
 
-    private fun uninstall() {
-        val extension = _state.value.confirmingUninstall ?: return
-
-        _state.update { state -> state.copy(confirmingUninstall = null) }
-
+    private fun uninstall(extension: ExtensionInfo) {
         viewModelScope.launch {
             try {
                 catalog.uninstall(extension.id)

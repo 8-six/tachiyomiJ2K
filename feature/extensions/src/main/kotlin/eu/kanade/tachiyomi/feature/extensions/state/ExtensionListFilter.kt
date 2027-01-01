@@ -10,6 +10,7 @@ data class ExtensionListFilter(
     val order: InstalledOrder = InstalledOrder.NAME,
     /** The languages listed before the rest. */
     val firstLanguages: Set<String> = emptySet(),
+    val choices: ExtensionChoices = ExtensionChoices(),
     val locale: Locale = Locale.getDefault(),
 )
 

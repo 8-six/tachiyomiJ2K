@@ -75,10 +75,22 @@ class SourceSettingsViewModelTest {
             advanceUntilIdle()
 
             assertEquals(SETTINGS, viewModel.state.value.items)
-            assertEquals(SourceSettingsNotice.SAVE_FAILED, viewModel.state.value.notice)
+            assertEquals(SourceSettingsNotice.SaveFailed, viewModel.state.value.notice)
 
             viewModel.onEvent(SourceSettingsEvent.NoticeShown)
             assertNull(viewModel.state.value.notice)
+        }
+
+    @Test
+    fun `clearing the cookies says how many there were`() =
+        withViewModel(FakeSourceSettingsRepository(SETTINGS)) { repository, viewModel ->
+            repository.cookies = 3
+
+            viewModel.onEvent(SourceSettingsEvent.ClearCookiesClicked)
+            advanceUntilIdle()
+
+            assertEquals(SourceSettingsNotice.CookiesCleared(3), viewModel.state.value.notice)
+            assertEquals(SETTINGS, viewModel.state.value.items)
         }
 
     private fun withViewModel(

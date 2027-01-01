@@ -22,4 +22,8 @@ data class ExtensionInfo(
     val websiteUrl: String? = null,
     /** Set for an installed extension that failed to load. */
     val loadError: ExtensionLoadError? = null,
+    /** What an installed one offers, each source once. One that did not load has none. */
+    val sources: List<ExtensionSourceInfo> = emptyList(),
+    /** The index that offers an installed one. */
+    val repoUrl: String? = null,
 )

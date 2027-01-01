@@ -12,7 +12,11 @@ import eu.kanade.tachiyomi.extension.novel.NovelPluginEntry
 import eu.kanade.tachiyomi.feature.extensions.state.ExtensionInfo
 import eu.kanade.tachiyomi.feature.extensions.state.ExtensionKind
 import eu.kanade.tachiyomi.feature.extensions.state.ExtensionLoadError
+import eu.kanade.tachiyomi.feature.extensions.state.ExtensionSourceInfo
 import eu.kanade.tachiyomi.feature.extensions.state.ExtensionState
+import eu.kanade.tachiyomi.source.ConfigurableSource
+import eu.kanade.tachiyomi.source.Source
+import eu.kanade.tachiyomi.source.online.HttpSource
 
 /**
  * Turns the manager's lists into the rows of the extension list, as J2K's `ExtensionBottomPresenter` does. The lists
@@ -54,6 +58,9 @@ internal object ExtensionCatalogMapper {
                     isNsfw = extension.isNsfw,
                     installedAt = time.installedAt,
                     updatedAt = time.updatedAt,
+                    // Two sources of one id are one source to the app, and one switch in the details.
+                    sources = extension.sources.distinctBy { source -> source.id }.map { source -> source.toInfo() },
+                    repoUrl = status?.repoUrl,
                 )
             }
 
@@ -84,6 +91,24 @@ internal object ExtensionCatalogMapper {
 
         return loaded + blocked + broken + installable
     }
+
+    private fun Source.toInfo(): ExtensionSourceInfo =
+        ExtensionSourceInfo(
+            id = id,
+            name = name,
+            lang = language,
+            isConfigurable = this is ConfigurableSource,
+            baseUrl = (this as? HttpSource)?.baseUrl,
+        )
+
+    private fun InstalledNovelPlugin.toSource(): ExtensionSourceInfo =
+        ExtensionSourceInfo(
+            id = entry.sourceId,
+            name = meta.name.ifBlank { id },
+            lang = entry.language,
+            isConfigurable = meta.pluginSettings != null,
+            baseUrl = meta.site.ifBlank { null },
+        )
 
     private fun UntrustedExtension.toInfo(offer: AvailableExtension?): ExtensionInfo =
         ExtensionInfo(
@@ -167,7 +192,9 @@ internal object ExtensionCatalogMapper {
                 val hasUpdate =
                     offer != null && NovelPluginEntry.compareVersions(a = offer.version, b = plugin.entry.version) > 0
 
-                plugin.entry.toInfo(if (hasUpdate) ExtensionState.HAS_UPDATE else ExtensionState.INSTALLED)
+                plugin.entry
+                    .toInfo(if (hasUpdate) ExtensionState.HAS_UPDATE else ExtensionState.INSTALLED)
+                    .copy(sources = listOf(plugin.toSource()), repoUrl = plugin.entry.repoUrl)
             }
 
         val installable =

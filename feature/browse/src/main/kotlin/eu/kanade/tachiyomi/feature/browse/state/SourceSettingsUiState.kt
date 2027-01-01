@@ -30,6 +30,10 @@ fun SourceSettingsUiState.reduce(event: SourceSettingsEvent): SourceSettingsUiSt
         SourceSettingsEvent.NoticeShown -> {
             copy(notice = null)
         }
+
+        SourceSettingsEvent.ClearCookiesClicked -> {
+            this
+        }
     }
 
 /**
@@ -49,6 +53,6 @@ fun SourceSettingsUiState.loaded(settings: List<SourceSettingItem>?): SourceSett
         }
 
         else -> {
-            copy(notice = SourceSettingsNotice.SAVE_FAILED)
+            copy(notice = SourceSettingsNotice.SaveFailed)
         }
     }

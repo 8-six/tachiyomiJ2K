@@ -7,6 +7,7 @@ import eu.kanade.tachiyomi.feature.extensions.state.ExtensionState
 import eu.kanade.tachiyomi.feature.extensions.state.ExtensionsUiState
 import eu.kanade.tachiyomi.feature.extensions.state.extension
 import eu.kanade.tachiyomi.feature.extensions.state.missing
+import eu.kanade.tachiyomi.feature.extensions.state.source
 import java.util.Locale
 
 internal val WEBTOONS = extension("Webtoons").copy(websiteUrl = "https://www.webtoons.com")
@@ -15,7 +16,15 @@ internal val KOMGA = extension("Komga", ExtensionState.HAS_UPDATE, lang = "all")
 internal val ROGUE = extension("Rogue Scans", ExtensionState.UNTRUSTED)
 internal val MARE = missing("Maré Scans", works = 4)
 private val GONE = extension("Old Reader", ExtensionState.OBSOLETE, lang = "pt")
-internal val BATO = extension(name = "Bato.to", state = ExtensionState.INSTALLED, lang = "all", isNsfw = true)
+internal val BATO_SOURCE = source(id = 11L, name = "Bato.to", isConfigurable = true, baseUrl = "https://bato.to")
+internal val BATO =
+    extension(
+        name = "Bato.to",
+        state = ExtensionState.INSTALLED,
+        lang = "all",
+        isNsfw = true,
+        sources = listOf(BATO_SOURCE),
+    )
 private val ROYAL_ROAD = extension("Royal Road", kind = ExtensionKind.NOVEL)
 private val ADULT = extension("Zine", isNsfw = true)
 private val ENGLISH = ExtensionLanguage(lang = "en", items = listOf(ROYAL_ROAD, WEBTOONS, ADULT))

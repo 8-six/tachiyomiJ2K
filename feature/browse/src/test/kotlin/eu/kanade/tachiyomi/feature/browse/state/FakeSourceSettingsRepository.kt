@@ -9,6 +9,7 @@ class FakeSourceSettingsRepository(
 ) : SourceSettingsRepository {
     val changes = mutableListOf<SourceSettingChange>()
     var isFailing = false
+    var cookies = 0
 
     override suspend fun load(sourceId: Long): List<SourceSettingItem>? = settings.takeUnless { isFailing }
 
@@ -23,6 +24,8 @@ class FakeSourceSettingsRepository(
 
         return settings
     }
+
+    override suspend fun clearCookies(sourceId: Long): Int = cookies.also { cookies = 0 }
 
     private fun SourceSettingItem.changedBy(change: SourceSettingChange): SourceSettingItem =
         when {

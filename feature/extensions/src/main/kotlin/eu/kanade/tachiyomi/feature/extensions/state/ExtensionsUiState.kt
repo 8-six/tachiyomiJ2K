@@ -22,6 +22,11 @@ data class ExtensionsUiState(
     val installing: InstallProgress? = null,
     val isInstallingPrivately: Boolean = false,
     val isRefreshing: Boolean = false,
+    val choices: ExtensionChoices = ExtensionChoices(),
+    /** How many works of the library come from each source. */
+    val works: Map<Long, Int> = emptyMap(),
+    /** The extension whose details are open. */
+    val openId: String? = null,
     val confirmingUninstall: ExtensionInfo? = null,
     val message: ExtensionsMessage? = null,
     /** J2K's one-time notice that some updates may still ask to be installed. */
@@ -44,10 +49,17 @@ data class ExtensionsUiState(
     /** A search shows all it finds, so no language folds while there is one. */
     val isSearching: Boolean get() = query.isNotBlank()
 
+    /** Null again once it is not on the device any more. */
+    val opened: ExtensionInfo? get() = openId?.let(groups::onDevice)
+
     /** True when there is something to install or to update, which is what the drawer is for. */
     val hasDrawer: Boolean
         get() = installing != null || groups.updates.isNotEmpty() || groups.available.isNotEmpty()
 }
+
+/** How many works of the library come from [extension]. */
+internal fun ExtensionsUiState.worksFrom(extension: ExtensionInfo): Int =
+    extension.sources.sumOf { source -> works[source.id] ?: 0 }
 
 /** The user's own language starts open. */
 internal fun ExtensionsUiState.isOpen(language: ExtensionLanguage): Boolean {

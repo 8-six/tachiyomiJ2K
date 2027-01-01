@@ -36,6 +36,12 @@ class PluginSourceSettings(
         }
     }
 
+    /** The site of the plugin that serves [sourceId]. */
+    fun site(sourceId: Long): String? =
+        plugins.installed.value
+            .firstOrNull { installed -> installed.entry.sourceId == sourceId }
+            ?.run { meta.site }
+
     // The plugin's id and the settings it declares.
     private fun declared(sourceId: Long): Pair<String, JsonObject>? {
         val plugin =

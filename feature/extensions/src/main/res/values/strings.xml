@@ -25,7 +25,6 @@
     <string name="extensions_obsolete">Obsolete</string>
     <string name="extensions_untrusted">Untrusted</string>
     <string name="extensions_nsfw">18+</string>
-    <string name="extensions_plugin">LNReader plugin</string>
     <string name="extensions_empty">No extensions found</string>
     <plurals name="extensions_repositories_failed">
         <item quantity="one">%d repository could not be read</item>
@@ -34,18 +33,13 @@
     <string name="extensions_install_failed">Could not install %1$s</string>
     <string name="extensions_trust_failed">Could not trust %1$s</string>
     <string name="extensions_uninstall_failed">Could not uninstall %1$s</string>
-    <string name="extensions_version">Version: %1$s</string>
-    <string name="extensions_language">Language: %1$s</string>
+    <string name="extensions_version">Version %1$s</string>
     <string name="extensions_uninstall">Uninstall</string>
-    <string name="extensions_app_info">App info</string>
-    <string name="extensions_sources">Sources</string>
     <string name="extensions_incognito">Incognito mode</string>
-    <string name="extensions_incognito_summary">Pause reading history for extension</string>
-    <string name="extensions_source_settings">Settings of %1$s</string>
+    <string name="extensions_source_settings">Settings</string>
     <string name="extensions_obsolete_warning">No repository offers this extension any more. It may stop working and cause problems in the app, so uninstalling it is recommended.</string>
-    <string name="extensions_untrusted_warning">This extension is signed with a certificate you have not trusted, so it is not loaded. A malicious extension could read the logins saved in the app or run any code. Trust it only if you accept that risk.</string>
     <string name="extensions_uninstall_title">Uninstall %1$s?</string>
-    <string name="extensions_uninstall_message">Its sources leave Browse. Entries from them stay in your library.</string>
+    <string name="extensions_uninstall_message">Its entries stay in the library, without a source to read from.</string>
     <string name="repos_section">Repositories</string>
     <string name="repos_section_add">Add</string>
     <string name="repos_add">Add repository</string>
@@ -78,15 +72,6 @@
     </plurals>
     <string name="repos_check_failed">Did not answer the last time</string>
     <string name="extensions_settings">Extension settings</string>
-    <string name="extensions_open_repo">Open repository website</string>
-    <string name="extensions_enable_all">Enable all</string>
-    <string name="extensions_disable_all">Disable all</string>
-    <string name="extensions_clear_cookies">Clear cookies</string>
-    <plurals name="extensions_cookies_cleared">
-        <item quantity="one">%d cookie cleared</item>
-        <item quantity="other">%d cookies cleared</item>
-    </plurals>
-    <string name="extensions_cookies_clear_failed">Could not clear the cookies</string>
     <string name="extensions_trust_warning">Malicious extensions can read any stored login credentials or execute arbitrary code.\n\nBy trusting this extension, you accept these risks.</string>
     <string name="extensions_update_all_notice">Some extensions may still prompt to be installed first.</string>
     <string name="extensions_trust_title">Trust this extension?</string>
@@ -114,4 +99,13 @@
     <string name="extensions_show_nsfw">Show 18+</string>
     <string name="repos_options">Options of %1$s</string>
     <string name="repos_unread">Not read yet</string>
+    <string name="extensions_version_from">Version %1$s, from the %2$s repository</string>
+    <string name="extensions_open">Open</string>
+    <string name="extensions_pin">Pin to top</string>
+    <string name="extensions_open_website">Open website</string>
+    <string name="extensions_source_language">%1$s, %2$s</string>
+    <plurals name="extensions_works">
+        <item quantity="one">%d entry in the library</item>
+        <item quantity="other">%d entries in the library</item>
+    </plurals>
 </resources>

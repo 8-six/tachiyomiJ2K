@@ -58,9 +58,13 @@
     <string name="local_folders_volume_root">Whole storage</string>
     <string name="local_folders_access_lost">Access lost. Add the folder again to read it.</string>
     <string name="local_folders_add_failed">The folder could not be kept. Pick it again.</string>
-    <string name="source_settings_empty">This source has no settings</string>
     <string name="source_settings_unavailable">The settings of this source could not be loaded</string>
     <string name="source_settings_save_failed">The setting could not be saved</string>
+    <string name="source_settings_clear_cookies">Clear cookies</string>
+    <plurals name="source_settings_cookies_cleared">
+        <item quantity="one">%d cookie cleared</item>
+        <item quantity="other">%d cookies cleared</item>
+    </plurals>
     <string name="source_popular">Popular</string>
     <!-- %1$s: name of the source. -->
     <string name="source_search_hint">Search %1$s</string>

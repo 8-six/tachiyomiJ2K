@@ -8,8 +8,8 @@ private const val ALL_LANGUAGES = "all"
 private const val OTHER_LANGUAGE = "other"
 
 /**
- * The Extensions tab: what waits for the user ([untrusted] and [missing]), what is [installed], with its [updates]
- * first, and what each language still offers.
+ * The Extensions tab: what waits for the user ([untrusted] and [missing]), what is [installed], with the pinned ones
+ * and then its [updates] first, and what each language still offers.
  */
 @Immutable
 data class ExtensionGroups(
@@ -51,7 +51,7 @@ data class ExtensionGroups(
                     missing
                         .filter(filter::accepts)
                         .sortedBy { source -> source.name.lowercase(Locale.ROOT) },
-                installed = installed.sortedWith(installedOrder(filter.order)),
+                installed = installed.sortedWith(installedOrder(filter)),
                 available =
                     byState[ExtensionState.AVAILABLE]
                         .orEmpty()
@@ -61,18 +61,19 @@ data class ExtensionGroups(
             )
         }
 
-        private fun installedOrder(order: InstalledOrder): Comparator<ExtensionInfo> {
+        private fun installedOrder(filter: ExtensionListFilter): Comparator<ExtensionInfo> {
+            val byPin = compareByDescending<ExtensionInfo> { extension -> filter.choices.isPinned(extension) }
             val byNeed = compareBy<ExtensionInfo> { extension -> OnDevice.indexOf(extension.state) }
 
             val byOrder: Comparator<ExtensionInfo> =
-                when (order) {
+                when (filter.order) {
                     InstalledOrder.NAME -> ByName
                     InstalledOrder.RECENTLY_UPDATED -> compareByDescending { extension -> extension.updatedAt }
                     InstalledOrder.RECENTLY_INSTALLED -> compareByDescending { extension -> extension.installedAt }
                     InstalledOrder.LANGUAGE -> compareBy { extension -> extension.lang }
                 }
 
-            return byNeed.then(byOrder).then(ByName)
+            return byPin.then(byNeed).then(byOrder).then(ByName)
         }
 
         // The app's language leads, then the languages whose sources are on, and "Other" closes the list.
@@ -95,3 +96,7 @@ internal fun isLanguageOf(
     lang: String,
     locale: Locale,
 ): Boolean = lang.substringBefore('-') == locale.language
+
+/** The extension on the device with [id], as the list shows it. */
+internal fun ExtensionGroups.onDevice(id: String): ExtensionInfo? =
+    (untrusted + installed).firstOrNull { extension -> extension.id == id }

@@ -95,9 +95,10 @@ class ExtensionsLinksTest {
                 ExtensionsScreen(
                     viewModel = viewModel,
                     reposViewModel = reposViewModel,
-                    onExtensionClick = {},
+                    onSourceClick = {},
+                    onSourceSettingsClick = {},
                     onSettingsClick = {},
-                    onWebsiteClick = { _, _ -> },
+                    onWebsiteClick = { _, _, _ -> },
                     onMigrationClick = {},
                     onMigrate = {},
                     isUpdateAllRequested = isAsked,

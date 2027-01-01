@@ -33,13 +33,30 @@ class SourceSettingsViewModel(
     fun onEvent(event: SourceSettingsEvent) {
         _state.update { state -> state.reduce(event) }
 
-        if (event is SourceSettingsEvent.Changed) {
-            viewModelScope.launch {
-                writes.withLock {
-                    val settings = repository.apply(sourceId = sourceId, change = event.change)
+        when (event) {
+            is SourceSettingsEvent.Changed -> {
+                viewModelScope.launch {
+                    writes.withLock {
+                        val settings = repository.apply(sourceId = sourceId, change = event.change)
 
-                    _state.update { state -> state.loaded(settings) }
+                        _state.update { state -> state.loaded(settings) }
+                    }
                 }
+            }
+
+            SourceSettingsEvent.ClearCookiesClicked -> {
+                viewModelScope.launch {
+                    val notice = SourceSettingsNotice.CookiesCleared(repository.clearCookies(sourceId))
+
+                    _state.update { state -> state.copy(notice = notice) }
+                }
+            }
+
+            is SourceSettingsEvent.DialogOpened,
+            SourceSettingsEvent.DialogDismissed,
+            SourceSettingsEvent.NoticeShown,
+            -> {
+                // The state alone changes.
             }
         }
     }

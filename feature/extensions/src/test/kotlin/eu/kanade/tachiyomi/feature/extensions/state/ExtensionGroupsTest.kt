@@ -57,6 +57,19 @@ class ExtensionGroupsTest {
     }
 
     @Test
+    fun `the pinned ones come before everything else installed`() {
+        val pinned = bato.copy(sources = listOf(source(id = 5L, name = "Bato.to")))
+        val groups =
+            ExtensionGroups.build(
+                extensions = listOf(mangaDex, asura, pinned),
+                missing = emptyList(),
+                filter = filter.copy(choices = ExtensionChoices(pinnedSources = setOf("5"))),
+            )
+
+        assertEquals(listOf(pinned, mangaDex, asura), groups.installed)
+    }
+
+    @Test
     fun `the query, the kind and the NSFW setting filter every group`() {
         val queried = build(filter.copy(query = " DEX "))
         val novels = build(filter.copy(kind = KindFilter.NOVEL))

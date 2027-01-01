@@ -21,10 +21,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.designsystem.theme.scaled
-import eu.kanade.tachiyomi.core.ui.components.TachiAlertDialog
 import eu.kanade.tachiyomi.core.ui.components.TachiIconButton
 import eu.kanade.tachiyomi.core.ui.components.TachiLoadingIndicator
-import eu.kanade.tachiyomi.core.ui.components.TachiTextButton
 import eu.kanade.tachiyomi.feature.extensions.R
 import eu.kanade.tachiyomi.feature.extensions.state.ExtensionInfo
 import eu.kanade.tachiyomi.feature.extensions.state.ExtensionState
@@ -32,7 +30,6 @@ import eu.kanade.tachiyomi.feature.extensions.state.InstallStep
 import eu.kanade.tachiyomi.core.ui.R as UiR
 
 const val EXTENSION_ACTION_TAG = "extension_action"
-const val EXTENSION_TRUST_CONFIRM_TAG = "extension_trust_confirm"
 
 private val RingSize = 36.dp
 
@@ -108,7 +105,6 @@ private fun FailedButtons(
     }
 }
 
-// J2K asks before trusting: a trusted extension runs its own code with the app's access. It offers to uninstall it too.
 @Composable
 private fun TrustButton(
     onTrust: () -> Unit,
@@ -120,37 +116,7 @@ private fun TrustButton(
     RowButton(label = stringResource(R.string.extensions_trust), onClick = { isAsking = true }, modifier = modifier)
 
     if (isAsking) {
-        TachiAlertDialog(
-            onDismissRequest = { isAsking = false },
-            title = { Text(text = stringResource(R.string.extensions_trust_title)) },
-            text = { Text(text = stringResource(R.string.extensions_trust_warning)) },
-            confirmButton = {
-                TachiTextButton(
-                    onClick = {
-                        isAsking = false
-                        onTrust()
-                    },
-                    modifier = Modifier.testTag(EXTENSION_TRUST_CONFIRM_TAG),
-                ) {
-                    Text(text = stringResource(R.string.extensions_trust))
-                }
-            },
-            dismissButton = {
-                TachiTextButton(
-                    onClick = {
-                        isAsking = false
-                        onUninstall?.invoke()
-                    },
-                ) {
-                    Text(
-                        text =
-                            stringResource(
-                                if (onUninstall == null) android.R.string.cancel else R.string.extensions_uninstall,
-                            ),
-                    )
-                }
-            },
-        )
+        TrustDialog(onTrust = onTrust, onDismiss = { isAsking = false }, onUninstall = onUninstall)
     }
 }
 
@@ -182,7 +148,7 @@ private fun StepProgress(
     }
 }
 
-private fun InstallStep.label(): Int =
+internal fun InstallStep.label(): Int =
     when (this) {
         InstallStep.DOWNLOADING -> R.string.extensions_downloading
         InstallStep.INSTALLING, InstallStep.INSTALLED -> R.string.extensions_installing

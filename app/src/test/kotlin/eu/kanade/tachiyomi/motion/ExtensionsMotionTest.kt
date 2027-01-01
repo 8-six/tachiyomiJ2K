@@ -1,5 +1,6 @@
 package eu.kanade.tachiyomi.motion
 
+import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
@@ -8,9 +9,9 @@ import eu.kanade.tachiyomi.feature.extensions.components.EXTENSIONS_CATALOGUE_TA
 import eu.kanade.tachiyomi.feature.extensions.components.EXTENSIONS_FILTER_TAG
 import eu.kanade.tachiyomi.feature.extensions.components.EXTENSIONS_LIST_TAG
 import eu.kanade.tachiyomi.feature.extensions.components.EXTENSIONS_MORE_TAG
+import eu.kanade.tachiyomi.feature.extensions.components.EXTENSION_SHEET_TAG
 import eu.kanade.tachiyomi.feature.extensions.components.EXTENSION_TRUST_CONFIRM_TAG
 import eu.kanade.tachiyomi.feature.extensions.components.REPO_ADD_TAG
-import eu.kanade.tachiyomi.feature.extensions.screens.EXTENSION_DETAILS_LIST_TAG
 import eu.kanade.tachiyomi.ui.main.MainDestination
 import eu.kanade.tachiyomi.ui.main.components.bottomNavItemTag
 import org.junit.Test
@@ -42,8 +43,8 @@ internal class ExtensionsMotionTest : MotionTest() {
             back()
 
             step("Detalhes da extensão")
-            tap(hasText("Porto Scans"), inside = EXTENSIONS_LIST_TAG)
-            tap(hasText("Modo anônimo"), inside = EXTENSION_DETAILS_LIST_TAG)
+            tap(hasContentDescription("Opções de Porto Scans"), inside = EXTENSIONS_LIST_TAG)
+            tap(hasText("Modo anônimo"), inside = EXTENSION_SHEET_TAG)
             back()
 
             step("Filtrar e ordenar")

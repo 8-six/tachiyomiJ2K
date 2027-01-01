@@ -15,5 +15,8 @@ sealed interface SourceSettingsEvent {
         val change: SourceSettingChange,
     ) : SourceSettingsEvent
 
+    /** Forgets the cookies of the source's site, which also signs the user out of it. */
+    data object ClearCookiesClicked : SourceSettingsEvent
+
     data object NoticeShown : SourceSettingsEvent
 }

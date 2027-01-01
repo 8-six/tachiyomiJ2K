@@ -1,11 +1,14 @@
 package eu.kanade.tachiyomi.feature.browse.screens
 
+import android.content.res.Resources
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -15,12 +18,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
 import eu.kanade.tachiyomi.core.ui.components.DelayedLoadingState
 import eu.kanade.tachiyomi.core.ui.components.EmptyState
 import eu.kanade.tachiyomi.core.ui.components.TachiScaffold
+import eu.kanade.tachiyomi.core.ui.components.TachiSettingRow
 import eu.kanade.tachiyomi.core.ui.components.TachiSnackbarHost
 import eu.kanade.tachiyomi.core.ui.components.onlyBottom
 import eu.kanade.tachiyomi.core.ui.components.tachiCardRow
@@ -40,6 +45,10 @@ import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.withContext
 
 const val SOURCE_SETTINGS_SCREEN_TAG = "source_settings_screen"
+const val SOURCE_SETTINGS_COOKIES_TAG = "source_settings_cookies"
+
+// The keys of the settings come from the source, so this one has a space none would use.
+private const val COOKIES_KEY = "tachi cookies"
 
 /** The tag of a setting's row. */
 fun sourceSettingTag(key: String): String = "source_setting_$key"
@@ -76,10 +85,12 @@ fun SourceSettingsContent(
     val latestOnEvent by rememberUpdatedState(onEvent)
 
     LaunchedEffect(state.notice) {
-        if (state.notice == SourceSettingsNotice.SAVE_FAILED) {
+        val notice = state.notice
+
+        if (notice != null) {
             latestOnEvent(SourceSettingsEvent.NoticeShown)
             withContext(NonCancellable) {
-                snackbar.showSnackbar(resources.getString(R.string.source_settings_save_failed))
+                snackbar.showSnackbar(notice.text(resources))
             }
         }
     }
@@ -101,13 +112,6 @@ fun SourceSettingsContent(
                 )
             }
 
-            state.items.isEmpty() -> {
-                EmptyState(
-                    title = stringResource(R.string.source_settings_empty),
-                    modifier = Modifier.padding(padding).fillMaxSize(),
-                )
-            }
-
             else -> {
                 LazyColumn(
                     modifier = Modifier.padding(padding.withoutBottom()).fillMaxSize(),
@@ -119,8 +123,16 @@ fun SourceSettingsContent(
                             onEvent = onEvent,
                             modifier =
                                 tachiRowMotion()
-                                    .tachiCardRow(isFirst = index == 0, isLast = index == state.items.lastIndex)
+                                    .tachiCardRow(isFirst = index == 0, isLast = false)
                                     .testTag(sourceSettingTag(item.key)),
+                        )
+                    }
+
+                    // The cookies are the app's, so this one closes the settings of any source.
+                    item(key = COOKIES_KEY) {
+                        ClearCookiesRow(
+                            onClick = { onEvent(SourceSettingsEvent.ClearCookiesClicked) },
+                            modifier = tachiRowMotion().tachiCardRow(isFirst = state.items.isEmpty(), isLast = true),
                         )
                     }
                 }
@@ -130,6 +142,30 @@ fun SourceSettingsContent(
 
     state.dialogItem?.let { item -> SourceSettingDialog(item = item, onEvent = onEvent) }
 }
+
+@Composable
+private fun ClearCookiesRow(
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    TachiSettingRow(
+        modifier = modifier.clickable(role = Role.Button, onClick = onClick).testTag(SOURCE_SETTINGS_COOKIES_TAG),
+        isOnCard = true,
+    ) {
+        Text(text = stringResource(R.string.source_settings_clear_cookies))
+    }
+}
+
+private fun SourceSettingsNotice.text(resources: Resources): String =
+    when (this) {
+        SourceSettingsNotice.SaveFailed -> {
+            resources.getString(R.string.source_settings_save_failed)
+        }
+
+        is SourceSettingsNotice.CookiesCleared -> {
+            resources.getQuantityString(R.plurals.source_settings_cookies_cleared, count, count)
+        }
+    }
 
 @Preview
 @Composable

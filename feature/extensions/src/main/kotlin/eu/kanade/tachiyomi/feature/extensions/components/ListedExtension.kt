@@ -6,8 +6,12 @@ import eu.kanade.tachiyomi.feature.extensions.state.ExtensionInfo
 import eu.kanade.tachiyomi.feature.extensions.state.ExtensionState
 import eu.kanade.tachiyomi.feature.extensions.state.ExtensionsEvent
 import eu.kanade.tachiyomi.feature.extensions.state.ExtensionsUiState
+import eu.kanade.tachiyomi.feature.extensions.state.sourceToOpen
 
-/** The row of an extension in any of the lists. A press installs one of the catalogue and opens one on the device. */
+/**
+ * The row of an extension in any of the lists. A press installs one of the catalogue and opens the source of one on the
+ * device, or its details when it has no source to open.
+ */
 @Composable
 internal fun ListedExtension(
     extension: ExtensionInfo,
@@ -16,9 +20,11 @@ internal fun ListedExtension(
     modifier: Modifier = Modifier,
 ) {
     val isAvailable = extension.state == ExtensionState.AVAILABLE
+    val source = state.choices.sourceToOpen(extension = extension, locale = state.locale)
 
     val install = { actions.onEvent(ExtensionsEvent.Install(extension)) }
-    val open = { actions.onOpen(extension.id) }
+    val details = { actions.onEvent(ExtensionsEvent.DetailsOpened(extension)) }
+    val open = { if (source == null) details() else actions.onSource(source) }
 
     ExtensionRow(
         extension = extension,
@@ -30,7 +36,8 @@ internal fun ListedExtension(
         isInstallingPrivately = state.isInstallingPrivately,
         isShowingLanguage = !isAvailable,
         onClick = if (isAvailable) install else open,
+        onDetails = details.takeUnless { isAvailable },
         onUninstall = { actions.onEvent(ExtensionsEvent.UninstallClicked(extension)) }.takeUnless { isAvailable },
-        onWebsiteClick = extension.websiteUrl?.let { url -> { actions.onWebsite(url, extension.name) } },
+        onWebsiteClick = extension.websiteUrl?.let { url -> { actions.onWebsite(url, extension.name, null) } },
     )
 }

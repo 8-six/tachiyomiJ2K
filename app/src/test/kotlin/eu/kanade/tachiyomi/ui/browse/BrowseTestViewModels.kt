@@ -90,6 +90,8 @@ internal fun testSourceSettingsViewModelFactory(): SourceSettingsViewModelFactor
                 sourceId: Long,
                 change: SourceSettingChange,
             ): List<SourceSettingItem> = listOf(TEST_SOURCE_SETTING)
+
+            override suspend fun clearCookies(sourceId: Long): Int = 0
         },
     )
 

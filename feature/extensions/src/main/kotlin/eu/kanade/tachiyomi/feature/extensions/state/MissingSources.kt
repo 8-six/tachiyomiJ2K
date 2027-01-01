@@ -6,4 +6,7 @@ import kotlinx.coroutines.flow.Flow
 interface MissingSources {
     /** Again on every change of the library or of what is installed, and not before the extensions are loaded. */
     val sources: Flow<List<MissingSource>>
+
+    /** How many works of the library come from each source, by its id. */
+    val works: Flow<Map<Long, Int>>
 }

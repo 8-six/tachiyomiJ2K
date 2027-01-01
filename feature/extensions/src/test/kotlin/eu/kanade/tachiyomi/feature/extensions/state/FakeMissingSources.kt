@@ -6,4 +6,5 @@ internal class FakeMissingSources(
     initial: List<MissingSource> = emptyList(),
 ) : MissingSources {
     override val sources = MutableStateFlow(initial)
+    override val works = MutableStateFlow(emptyMap<Long, Int>())
 }

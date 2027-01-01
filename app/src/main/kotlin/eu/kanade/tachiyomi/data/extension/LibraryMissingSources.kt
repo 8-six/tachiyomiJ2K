@@ -18,14 +18,15 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.emitAll
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.mapLatest
 
-/** The library's works against the extensions and plugins that loaded. */
+/** The library's works, against the extensions and plugins that loaded and by source. */
 @Inject
 @ContributesBinding(AppScope::class)
 class LibraryMissingSources(
     library: LibraryRepository,
-    works: MigrationStore,
+    store: MigrationStore,
     manager: ExtensionManager,
     plugins: NovelPluginManager,
     startup: ExtensionStartup,
@@ -58,11 +59,18 @@ class LibraryMissingSources(
             emitAll(
                 changes.mapLatest { (available, blocked) ->
                     MissingSourceMapper.sources(
-                        works = works.libraryWorks(),
+                        works = store.libraryWorks(),
                         available = available,
                         blockedPackages = blocked,
                     )
                 },
             )
         }.distinctUntilChanged().flowOn(ioDispatcher)
+
+    override val works: Flow<Map<Long, Int>> =
+        library
+            .getLibraryKeysStream()
+            .map { keys -> keys.groupingBy { key -> key.sourceId }.eachCount() }
+            .distinctUntilChanged()
+            .flowOn(ioDispatcher)
 }

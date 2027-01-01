@@ -1,11 +1,8 @@
 package eu.kanade.tachiyomi.feature.extensions.components
 
 import androidx.compose.foundation.combinedClickable
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Settings
-import androidx.compose.material3.Icon
+import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ReadOnlyComposable
@@ -15,8 +12,6 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.vectorResource
-import androidx.compose.ui.unit.dp
-import eu.kanade.tachiyomi.core.designsystem.theme.scaled
 import eu.kanade.tachiyomi.core.ui.components.TachiCompactRow
 import eu.kanade.tachiyomi.core.ui.components.TachiIconButton
 import eu.kanade.tachiyomi.core.ui.components.TachiSourceIcon
@@ -33,12 +28,12 @@ import eu.kanade.tachiyomi.core.ui.R as UiR
 
 const val EXTENSION_ROW_TAG = "extension_row_"
 
-private val GearSize = 20.dp
+/** The tag of the three dots of the extension whose id follows. */
+const val EXTENSION_DETAILS_TAG = "extension_details_"
 
 /**
- * One extension: its name, then its version, or what is wrong with it. [onClick] opens the details of one on the
- * device, and [onUninstall] asks to remove it, on a long press too. [isShowingLanguage] is for a row outside the group
- * of its language.
+ * One extension: its name, then its version, or what is wrong with it. [onDetails] opens the details of one on the
+ * device, from its three dots or a long press. [isShowingLanguage] is for a row outside the group of its language.
  */
 @Suppress("LongParameterList") // One row: its state and what can be done with it.
 @Composable
@@ -52,6 +47,7 @@ internal fun ExtensionRow(
     isInstallingPrivately: Boolean = false,
     isShowingLanguage: Boolean = true,
     onClick: (() -> Unit)? = null,
+    onDetails: (() -> Unit)? = null,
     onUninstall: (() -> Unit)? = null,
     onWebsiteClick: (() -> Unit)? = null,
 ) {
@@ -62,8 +58,8 @@ internal fun ExtensionRow(
         } else {
             Modifier.combinedClickable(
                 onClick = onClick,
-                onLongClick = onUninstall,
-                onLongClickLabel = stringResource(R.string.extensions_uninstall),
+                onLongClick = onDetails,
+                onLongClickLabel = stringResource(R.string.repos_options, extension.name),
             )
         }
 
@@ -93,21 +89,20 @@ internal fun ExtensionRow(
             isInstallingPrivately = isInstallingPrivately,
         )
 
-        // Only says that the row leads to the settings; the row itself is what is pressed.
-        if (step == null && extension.isAtRest) {
-            Icon(
-                imageVector = Icons.Default.Settings,
-                contentDescription = null,
+        if (onDetails != null && step == null && extension.isLoaded) {
+            TachiIconButton(
+                icon = Icons.Default.MoreVert,
+                contentDescription = stringResource(R.string.repos_options, extension.name),
+                onClick = onDetails,
+                modifier = Modifier.testTag(EXTENSION_DETAILS_TAG + extension.id),
                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(horizontal = scaled(14.dp)).size(GearSize),
             )
         }
     }
 }
 
-// On the device with nothing to ask for.
-private val ExtensionInfo.isAtRest: Boolean
-    get() = loadError == null && (state == ExtensionState.INSTALLED || state == ExtensionState.OBSOLETE)
+// The others have a button to solve what is wrong with them, and the details are behind the row.
+private val ExtensionInfo.isLoaded: Boolean get() = loadError == null && state != ExtensionState.UNTRUSTED
 
 @Composable
 private fun details(

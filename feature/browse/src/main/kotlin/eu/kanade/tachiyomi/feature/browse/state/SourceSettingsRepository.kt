@@ -5,7 +5,7 @@ import eu.kanade.tachiyomi.domain.browse.SourceSettingItem
 
 /** Reads and stores the settings of an extension source or an LNReader plugin. Implementations never throw. */
 interface SourceSettingsRepository {
-    /** The settings of [sourceId], or null when the source is gone or its settings could not be read. */
+    /** The settings of [sourceId], none when it has none, or null when it is gone or they could not be read. */
     suspend fun load(sourceId: Long): List<SourceSettingItem>?
 
     /**
@@ -16,4 +16,7 @@ interface SourceSettingsRepository {
         sourceId: Long,
         change: SourceSettingChange,
     ): List<SourceSettingItem>?
+
+    /** Forgets the cookies of the site of [sourceId] and returns how many there were. */
+    suspend fun clearCookies(sourceId: Long): Int
 }

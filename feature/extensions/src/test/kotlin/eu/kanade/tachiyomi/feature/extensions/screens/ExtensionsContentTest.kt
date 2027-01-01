@@ -202,14 +202,14 @@ class ExtensionsContentTest {
     }
 
     @Test
-    fun `an installed row opens its details and one of the catalogue is installed`() {
+    fun `an installed row opens its source and one of the catalogue is installed`() {
         show(EXTENSIONS_STATE)
 
         composeRule.onNodeWithText("Bato.to").performClick()
         openDrawer()
         composeRule.onNodeWithText("Webtoons").performClick()
 
-        assertEquals(listOf(BATO.id), opened)
+        assertEquals(listOf("Bato.to"), opened)
         assertEquals(listOf(ExtensionsEvent.Install(WEBTOONS)), events)
     }
 
@@ -297,12 +297,23 @@ class ExtensionsContentTest {
     }
 
     @Test
-    fun `a long press on an installed row asks to uninstall it`() {
+    fun `the three dots and a long press open the details`() {
         show(EXTENSIONS_STATE)
 
+        composeRule.onNodeWithContentDescription("Options of Bato.to").performClick()
         composeRule.onNodeWithText("Bato.to").performTouchInput { longClick() }
 
-        assertEquals(listOf(ExtensionsEvent.UninstallClicked(BATO)), events)
+        assertEquals(List(2) { ExtensionsEvent.DetailsOpened(BATO) }, events)
+    }
+
+    @Test
+    fun `a row without a source to open shows its details`() {
+        show(EXTENSIONS_STATE)
+
+        composeRule.onNodeWithText("Rogue Scans").performClick()
+
+        assertEquals(listOf(ExtensionsEvent.DetailsOpened(ROGUE)), events)
+        assertTrue(opened.isEmpty())
     }
 
     @Test
@@ -339,9 +350,9 @@ class ExtensionsContentTest {
                     repos = ONE_REPO_STATE,
                     onEvent = { events += it },
                     onRepoEvent = {},
-                    onExtensionClick = { id -> opened += id },
+                    onSourceClick = { source -> opened += source.name },
                     onSettingsClick = { opened += "settings" },
-                    onWebsiteClick = { url, _ -> websites += url },
+                    onWebsiteClick = { url, _, _ -> websites += url },
                     onMigrationClick = { opened += "migration" },
                     onMigrate = { works -> migrated = works },
                 )

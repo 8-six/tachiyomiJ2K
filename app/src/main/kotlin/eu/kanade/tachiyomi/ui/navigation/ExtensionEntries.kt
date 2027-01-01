@@ -8,11 +8,10 @@ import androidx.navigation3.runtime.NavBackStack
 import androidx.navigation3.runtime.NavKey
 import eu.kanade.tachiyomi.di.AppGraph
 import eu.kanade.tachiyomi.feature.extensions.ExtensionsGraph
-import eu.kanade.tachiyomi.feature.extensions.screens.ExtensionDetailsScreen
 import eu.kanade.tachiyomi.feature.extensions.screens.ExtensionsScreen
 import eu.kanade.tachiyomi.feature.settings.SettingsSection
 
-/** The Extensions tab and the details it leads to. */
+/** The Extensions tab and the pages it leads to. */
 internal fun EntryProviderScope<NavKey>.extensionEntries(
     graph: AppGraph,
     backStack: NavBackStack<NavKey>,
@@ -22,9 +21,14 @@ internal fun EntryProviderScope<NavKey>.extensionEntries(
         ExtensionsScreen(
             viewModel = viewModel { (graph as ExtensionsGraph).extensionsViewModel },
             reposViewModel = viewModel { (graph as ExtensionsGraph).reposViewModel },
-            onExtensionClick = { id -> backStack.push(ExtensionDetailsRoute(id)) },
+            onSourceClick = { source -> backStack.push(SourceRoute(sourceId = source.id, name = source.name)) },
+            onSourceSettingsClick = { source ->
+                backStack.push(SourceSettingsRoute(sourceId = source.id, name = source.name))
+            },
             onSettingsClick = { backStack.push(SettingsRoute(section = SettingsSection.SOURCES)) },
-            onWebsiteClick = { url, title -> backStack.push(WebViewRoute(url = url, title = title)) },
+            onWebsiteClick = { url, title, sourceId ->
+                backStack.push(WebViewRoute(url = url, sourceId = sourceId, title = title))
+            },
             onMigrationClick = { backStack.push(MigrationSourcesRoute) },
             onMigrate = { keys -> migrationRouteFor(keys)?.let(backStack::push) },
             modifier = Modifier.fillMaxSize(),
@@ -35,15 +39,6 @@ internal fun EntryProviderScope<NavKey>.extensionEntries(
             overflowItems = { onDismiss ->
                 MainOverflowItems(graph = graph, backStack = backStack, onDismiss = onDismiss)
             },
-        )
-    }
-
-    entry<ExtensionDetailsRoute> { route ->
-        ExtensionDetailsScreen(
-            viewModel = viewModel { (graph as ExtensionsGraph).extensionDetailsViewModelFactory.create(route.id) },
-            onBack = { backStack.removeLastOrNull() },
-            onSourceSettingsClick = { sourceId, name -> backStack.push(SourceSettingsRoute(sourceId, name)) },
-            modifier = Modifier.fillMaxSize(),
         )
     }
 }

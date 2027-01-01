@@ -11,6 +11,7 @@ internal fun extension(
     isNsfw: Boolean = false,
     installedAt: Long = 0L,
     updatedAt: Long = 0L,
+    sources: List<ExtensionSourceInfo> = emptyList(),
 ): ExtensionInfo =
     ExtensionInfo(
         id = "eu.kanade.tachiyomi.extension.$lang.${name.lowercase().filter(Char::isLetterOrDigit)}",
@@ -22,6 +23,7 @@ internal fun extension(
         isNsfw = isNsfw,
         installedAt = installedAt,
         updatedAt = updatedAt,
+        sources = sources,
     )
 
 internal fun missing(
@@ -34,26 +36,10 @@ internal fun missing(
         works = List(works) { index -> WorkKey(sourceId = name.hashCode().toLong(), path = "/work/$index") },
     )
 
-internal fun details(
-    info: ExtensionInfo,
-    isShared: Boolean = true,
-    sources: List<ExtensionSourceInfo> = listOf(source(id = 1L, name = info.name)),
-    repoUrl: String? = null,
-): ExtensionDetails =
-    ExtensionDetails(
-        info = info,
-        packageName = info.id,
-        isShared = isShared,
-        sources = sources,
-        repoUrl = repoUrl,
-    )
-
-@Suppress("LongParameterList") // The fields a source test varies all sit in one row.
 internal fun source(
     id: Long,
     name: String,
     lang: String = "en",
-    isEnabled: Boolean = true,
     isConfigurable: Boolean = false,
     baseUrl: String? = null,
 ): ExtensionSourceInfo =
@@ -61,7 +47,6 @@ internal fun source(
         id = id,
         name = name,
         lang = lang,
-        isEnabled = isEnabled,
         isConfigurable = isConfigurable,
         baseUrl = baseUrl,
     )

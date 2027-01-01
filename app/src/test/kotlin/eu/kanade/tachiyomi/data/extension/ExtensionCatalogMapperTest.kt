@@ -1,5 +1,6 @@
 package eu.kanade.tachiyomi.data.extension
 
+import androidx.preference.PreferenceScreen
 import eu.kanade.tachiyomi.extension.ExtensionStatus
 import eu.kanade.tachiyomi.extension.FailedExtension
 import eu.kanade.tachiyomi.extension.LoadFailure
@@ -10,8 +11,17 @@ import eu.kanade.tachiyomi.extension.update.availableExtension
 import eu.kanade.tachiyomi.extension.update.installedExtension
 import eu.kanade.tachiyomi.feature.extensions.state.ExtensionKind
 import eu.kanade.tachiyomi.feature.extensions.state.ExtensionLoadError
+import eu.kanade.tachiyomi.feature.extensions.state.ExtensionSourceInfo
 import eu.kanade.tachiyomi.feature.extensions.state.ExtensionState
 import eu.kanade.tachiyomi.novel.plugins.NovelPluginMeta
+import eu.kanade.tachiyomi.source.ConfigurableSource
+import eu.kanade.tachiyomi.source.Source
+import eu.kanade.tachiyomi.source.model.FilterList
+import eu.kanade.tachiyomi.source.model.MangasPage
+import eu.kanade.tachiyomi.source.model.Page
+import eu.kanade.tachiyomi.source.model.SChapter
+import eu.kanade.tachiyomi.source.model.SManga
+import eu.kanade.tachiyomi.source.online.HttpSource
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
@@ -165,5 +175,98 @@ class ExtensionCatalogMapperTest {
         )
         assertEquals("1.0.2", rows[0].versionName)
         assertEquals(ExtensionKind.NOVEL, rows[1].kind)
+        assertEquals(
+            listOf(
+                source(id = installed.sourceId, name = "Royal Road", lang = "en", baseUrl = "https://royal.example/"),
+            ),
+            rows[0].sources,
+        )
+    }
+
+    @Test
+    fun `an installed extension lists each source once, and the index that offers it`() {
+        val loaded =
+            installedExtension("a").copy(
+                sources =
+                    listOf(
+                        FakeHttpSource(id = 1L, baseUrl = "https://fake.example/"),
+                        FakeConfigurableSource(id = 2L),
+                        FakeConfigurableSource(id = 2L),
+                    ),
+            )
+        val status = ExtensionStatus(hasUpdate = false, isObsolete = false, repoUrl = "https://r.example")
+        val rows =
+            ExtensionCatalogMapper.extensions(
+                installed = listOf(loaded),
+                untrusted = emptyList(),
+                available = emptyList(),
+                statuses = mapOf("a" to status),
+                times = { PackageTimes() },
+            )
+
+        assertEquals(
+            listOf(
+                source(id = 1L, name = "Fake 1", lang = "en", baseUrl = "https://fake.example/"),
+                source(id = 2L, name = "Fake 2", lang = "pt", isConfigurable = true),
+            ),
+            rows.single().sources,
+        )
+        assertEquals("https://r.example", rows.single().repoUrl)
+    }
+
+    private fun source(
+        id: Long,
+        name: String,
+        lang: String,
+        isConfigurable: Boolean = false,
+        baseUrl: String? = null,
+    ) = ExtensionSourceInfo(id = id, name = name, lang = lang, isConfigurable = isConfigurable, baseUrl = baseUrl)
+
+    private class FakeConfigurableSource(
+        override val id: Long,
+    ) : ConfigurableSource,
+        Source by FakeSource(id = id, language = "pt") {
+        override fun setupPreferenceScreen(screen: PreferenceScreen) = Unit
+
+        override fun getSourcePreferences() = throw UnsupportedOperationException("unused")
+    }
+
+    private class FakeHttpSource(
+        override val id: Long,
+        override val baseUrl: String,
+    ) : HttpSource() {
+        override val name: String = "Fake $id"
+
+        @Suppress("OVERRIDE_DEPRECATION") // Source.lang stays abstract in the extension ABI.
+        override val lang: String = "en"
+
+        override val language: String = "en"
+        override val supportsLatest: Boolean = true
+    }
+
+    private open class FakeSource(
+        override val id: Long,
+        override val language: String,
+    ) : Source {
+        override val name: String = "Fake $id"
+        override val supportsLatest: Boolean = true
+
+        override fun getFilterList(): FilterList = FilterList()
+
+        override suspend fun getPopularManga(page: Int): MangasPage = MangasPage(emptyList(), false)
+
+        override suspend fun getLatestUpdates(page: Int): MangasPage = MangasPage(emptyList(), false)
+
+        override suspend fun getSearchManga(
+            page: Int,
+            query: String,
+            filters: FilterList,
+        ): MangasPage = MangasPage(emptyList(), false)
+
+        override suspend fun getMangaDetails(manga: SManga): SManga = manga
+
+        override suspend fun getChapterList(manga: SManga): List<SChapter> = emptyList()
+
+        override suspend fun getPageList(chapter: SChapter): List<Page> = emptyList()
     }
 }

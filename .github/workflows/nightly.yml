@@ -3,12 +3,6 @@
 name: Tachi Nightly
 
 on:
-  push:
-    branches: [next]
-    paths-ignore:
-      - "**.md"
-      - "docs/**"
-
   workflow_dispatch:
 
 concurrency:
@@ -56,7 +50,7 @@ jobs:
           ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS || secrets.ALIAS }}
           ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD || secrets.KEY_PASSWORD }}
 
-      # The checks run in ci.yml on the same push.
+      # The hooks of scripts/hooks check next in full before the push.
       - name: Build app
         run: ./gradlew :app:assembleNightly
         env:

@@ -7,12 +7,12 @@
 Branch `next`, sem ancestral comum com a `master`. A reconstrução do J2K está inteira nela. As versões antigas deste
 arquivo e dos planos saíram em `d318ce3bc`; `git show d318ce3bc^:HANDOFF.md` mostra a última, com cada decisão do dono.
 
-| Frente                                        | Estado                                                            |
-| --------------------------------------------- | ----------------------------------------------------------------- |
-| Ambiente na nuvem (`tools/cloud/setup.sh`)    | feito                                                             |
-| Verificação no commit e no push para a `next` | feito, na branch `chore/local-checks`                             |
-| Trocar o CI pela verificação local            | pronto em `ci/manual-only`, espera o sim do dono                  |
-| Correções de interface, dados e leitor        | em curso, uma branch para cada ajudante; só entram com o sim dele |
+| Frente                                           | Estado                                                            |
+| ------------------------------------------------ | ----------------------------------------------------------------- |
+| Ambiente na nuvem (`tools/cloud/setup.sh`)       | feito                                                             |
+| Verificação no commit e no push para a `next`    | feito, na branch `chore/local-checks`                             |
+| CI trocado pela verificação local, nightly à mão | feito; `ci.yml` saiu                                              |
+| Correções de interface, dados e leitor           | em curso, uma branch para cada ajudante; só entram com o sim dele |
 
 ## Falta provar num celular
 

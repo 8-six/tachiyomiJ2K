@@ -48,7 +48,7 @@ shows in every feature: run it without a module to record them all.
 
 An image does not show an animation. `tools/motion/record.sh Recents` plays `RecentsMotionTest` on the whole app and
 makes `build/motion/recentes.gif`. Without a name it records every page, in about six minutes. A page that changes its
-buttons or its order needs its script in `app/src/test/.../motion` changed too: CI does not run them.
+buttons or its order needs its script in `app/src/test/.../motion` changed too: the checks skip it.
 
 ## Architecture
 
@@ -90,5 +90,5 @@ Every new string goes in `values` and `values-pt-rBR` together.
 ## Commits
 
 Work on a branch of your own. It enters `next` only after the owner says yes. Conventional commit with only a subject,
-unsigned, without trailers; `scripts/hooks/commit-msg` refuses any other. A push to `next` that touches more than
-Markdown publishes the `tachi-nightly` prerelease.
+unsigned, without trailers; `scripts/hooks/commit-msg` refuses any other. Nothing runs on GitHub by itself: the `Tachi
+Nightly` workflow publishes `tachi-nightly` when somebody starts it.

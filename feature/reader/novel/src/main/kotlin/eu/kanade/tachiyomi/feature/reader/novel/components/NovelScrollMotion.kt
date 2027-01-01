@@ -46,7 +46,13 @@ internal fun NovelScrollMotion(
         if (state.isAutoScrolling) {
             listState
                 .autoScroll(state = { currentState }, isPositioned = { currentIsPositioned() }, density = density)
-                ?.let { event -> currentOnEvent(event) }
+                ?.let { event ->
+                    if (event == NovelReaderEvent.NextChapterRequested) {
+                        currentOnEvent.openNextChapter()
+                    } else {
+                        currentOnEvent(event)
+                    }
+                }
         }
     }
 
@@ -116,7 +122,7 @@ private suspend fun LazyListState.turn(
 
     when {
         isChapterMode && isForward && !canScrollForward && state.hasNextChapter -> {
-            onEvent(NovelReaderEvent.NextChapterRequested)
+            onEvent.openNextChapter()
         }
 
         isChapterMode && !isForward && !canScrollBackward && state.hasPreviousChapter -> {

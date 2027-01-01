@@ -133,7 +133,12 @@ private fun NovelReaderUiState.reduceSearch(event: NovelSearchEvent): NovelReade
 private fun NovelReaderUiState.reduceContents(event: NovelContentsEvent): NovelReaderUiState =
     when (event) {
         is NovelReaderToolEvent.ContentsLoaded -> {
-            withTools { copy(contents = event.contents) }
+            val headings = tools.contents.associate { entry -> entry.chapterPath to entry.heading }
+
+            // The headings come from the loaded text, which the chapters themselves do not know.
+            withTools {
+                copy(contents = event.contents.map { entry -> entry.copy(heading = headings[entry.chapterPath]) })
+            }
         }
 
         is NovelReaderToolEvent.SheetChanged -> {

@@ -48,6 +48,7 @@ import eu.kanade.tachiyomi.feature.reader.novel.state.NovelReadingMode
 import eu.kanade.tachiyomi.feature.reader.shared.ChapterTransition
 import eu.kanade.tachiyomi.feature.reader.shared.TransitionSide
 import eu.kanade.tachiyomi.feature.reader.shared.components.ChapterTransitionPage
+import eu.kanade.tachiyomi.feature.reader.shared.components.readerFadeIn
 import eu.kanade.tachiyomi.feature.reader.shared.components.rememberSwipeThrough
 import eu.kanade.tachiyomi.feature.reader.shared.readerErrorMessage
 import kotlinx.coroutines.flow.filterNotNull
@@ -134,7 +135,10 @@ internal fun NovelScrollViewer(
         listState = listState,
         layouts = layouts,
         onEvent = { currentOnEvent(it) },
-        modifier = modifier,
+        // A finger on the text would call off the scroll to the line it opens at.
+        isScrollEnabled = isPositioned,
+        // The chapter's start would flash by before the line to open at is known.
+        modifier = modifier.readerFadeIn(isReady = isPositioned),
         contentPadding = insets.plusVertical(state.settings.verticalMargin.dp),
     )
 }
@@ -147,6 +151,7 @@ private fun ChapterList(
     listState: LazyListState,
     layouts: SnapshotStateMap<String, TextLayoutResult>,
     onEvent: (NovelReaderEvent) -> Unit,
+    isScrollEnabled: Boolean,
     modifier: Modifier = Modifier,
     contentPadding: PaddingValues = PaddingValues(),
 ) {
@@ -168,6 +173,7 @@ private fun ChapterList(
                 .testTag(NOVEL_READER_LIST_TAG)
                 .pointerInput(Unit) { detectTapGestures { currentOnEvent(NovelReaderEvent.MenuToggled) } },
         contentPadding = contentPadding,
+        userScrollEnabled = isScrollEnabled,
     ) {
         chapterItems(
             state = state,

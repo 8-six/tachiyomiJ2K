@@ -33,6 +33,7 @@ sealed interface NovelReaderEvent {
         /** The names to show over the message, when they are known. */
         val title: String? = null,
         val chapterTitle: String? = null,
+        val chapterPath: String? = null,
         /** The chapters around the one that failed, which the reader can still leave for. */
         val hasPreviousChapter: Boolean = false,
         val hasNextChapter: Boolean = false,

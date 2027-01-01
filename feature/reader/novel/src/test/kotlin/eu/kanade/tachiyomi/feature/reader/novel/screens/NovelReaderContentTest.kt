@@ -1,7 +1,9 @@
 package eu.kanade.tachiyomi.feature.reader.novel.screens
 
 import androidx.compose.runtime.MutableState
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
@@ -38,6 +40,7 @@ import eu.kanade.tachiyomi.feature.reader.novel.state.NovelReaderUiState
 import eu.kanade.tachiyomi.feature.reader.novel.state.NovelReadingMode
 import eu.kanade.tachiyomi.feature.reader.novel.state.NovelSearchState
 import eu.kanade.tachiyomi.feature.reader.novel.state.NovelTextToolsState
+import eu.kanade.tachiyomi.feature.reader.novel.state.reduce
 import eu.kanade.tachiyomi.feature.reader.shared.ChapterTransition
 import eu.kanade.tachiyomi.feature.reader.shared.READER_ERROR_RETRY_TAG
 import eu.kanade.tachiyomi.feature.reader.shared.READER_ERROR_WEBVIEW_TAG
@@ -75,6 +78,8 @@ class NovelReaderContentTest {
             hasPreviousChapter = false,
             hasNextChapter = true,
         )
+
+    private var live by mutableStateOf(loaded)
 
     private val oneChapter = NovelReaderSettings(seriesReadingMode = NovelReadingMode.CHAPTER)
 
@@ -181,9 +186,8 @@ class NovelReaderContentTest {
 
     @Test
     fun thePagedModeTurnsPagesWithTaps() {
-        val events = mutableListOf<NovelReaderEvent>()
+        val events = showLive(reading.copy(offset = 0L, jump = null, isMenuVisible = false).paged())
 
-        show(reading.copy(offset = 0L, jump = null, isMenuVisible = false).paged(), onEvent = { events += it })
         composeRule.onNodeWithTag(NOVEL_READER_PAGER_TAG).performTouchInput { click(centerRight) }
         composeRule.waitForIdle()
 
@@ -192,6 +196,46 @@ class NovelReaderContentTest {
         assertEquals(0L, shown.first())
         assertTrue(shown.last() > 0L)
         assertTrue(NovelReaderEvent.MenuToggled !in events)
+    }
+
+    @Test
+    fun tapsFasterThanTheTurnEachTurnAPage() {
+        val events = showLive(reading.copy(offset = 0L, jump = null, isMenuVisible = false).paged())
+
+        composeRule.mainClock.autoAdvance = false
+        repeat(3) {
+            composeRule.onNodeWithTag(NOVEL_READER_PAGER_TAG).performTouchInput { click(centerRight) }
+            composeRule.mainClock.advanceTimeBy(60)
+        }
+
+        composeRule.mainClock.autoAdvance = true
+        composeRule.waitForIdle()
+
+        assertEquals(3, events.filterIsInstance<NovelReaderEvent.PageShown>().last().index)
+    }
+
+    @Test
+    fun thePagedModeOpensAtItsPlace() {
+        val events = mutableListOf<NovelReaderEvent>()
+
+        composeRule.mainClock.autoAdvance = false
+        show(reading.copy(isMenuVisible = false).paged(), onEvent = { events += it })
+        composeRule.mainClock.advanceTimeByFrame()
+
+        composeRule.onNodeWithText("Paragraph 1.", substring = true).assertDoesNotExist()
+    }
+
+    @Test
+    fun aKeyPastTheEndOfAChapterThatFitsCountsItAsRead() {
+        val events = showLive(loaded.copy(settings = oneChapter))
+
+        composeRule.runOnIdle { live = live.reduce(NovelReaderEvent.PageTurnRequested(isForward = true)) }
+        composeRule.waitForIdle()
+
+        assertEquals(
+            listOf(NovelReaderEvent.EndReached, NovelReaderEvent.NextChapterRequested),
+            events.filter { it == NovelReaderEvent.EndReached || it == NovelReaderEvent.NextChapterRequested },
+        )
     }
 
     @Test
@@ -556,6 +600,29 @@ class NovelReaderContentTest {
                 NovelReaderContent(state = state, onEvent = onEvent, onBack = {})
             }
         }
+    }
+
+    // The reader with its own events applied, as the view model does; returns them as they come.
+    private fun showLive(state: NovelReaderUiState): List<NovelReaderEvent> {
+        val events = mutableListOf<NovelReaderEvent>()
+
+        live = state
+        composeRule.setContent {
+            TachiTheme(dynamicColor = false) {
+                NovelReaderContent(
+                    state = live,
+                    onEvent = { event ->
+                        events += event
+                        live = live.reduce(event)
+                    },
+                    onBack = {},
+                )
+            }
+        }
+
+        composeRule.waitForIdle()
+
+        return events
     }
 
     private fun showText(

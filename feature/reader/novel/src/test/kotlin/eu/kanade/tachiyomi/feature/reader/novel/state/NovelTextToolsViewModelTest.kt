@@ -122,6 +122,37 @@ class NovelTextToolsViewModelTest {
         }
 
     @Test
+    fun `a second tap on a bookmark right after the first one undoes it`() =
+        runTest(main.testDispatcher) {
+            withReader { viewModel, _ ->
+                viewModel.onEvent(NovelReaderEvent.BookmarkToggled(path = "/c2"))
+                viewModel.onEvent(NovelReaderEvent.BookmarkToggled(path = "/c2"))
+                advanceUntilIdle()
+
+                assertTrue(
+                    viewModel.state.value.tools.contents
+                        .none { it.isBookmarked },
+                )
+            }
+        }
+
+    @Test
+    fun `a chapter read to its end is marked read in the contents`() =
+        runTest(main.testDispatcher) {
+            withReader { viewModel, _ ->
+                viewModel.onEvent(NovelReaderEvent.EndReached)
+                viewModel.onEvent(NovelReaderEvent.NextChapterRequested)
+                advanceUntilIdle()
+
+                assertEquals(
+                    listOf(true, false, false),
+                    viewModel.state.value.tools.contents
+                        .map { it.isRead },
+                )
+            }
+        }
+
+    @Test
     fun `a highlight in another chapter opens that chapter at the highlight`() =
         runTest(main.testDispatcher) {
             withReader { viewModel, store ->

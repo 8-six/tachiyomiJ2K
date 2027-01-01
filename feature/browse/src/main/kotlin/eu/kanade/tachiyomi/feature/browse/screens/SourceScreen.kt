@@ -42,7 +42,7 @@ import eu.kanade.tachiyomi.domain.catalog.CatalogLoad
 import eu.kanade.tachiyomi.domain.catalog.CatalogRequest
 import eu.kanade.tachiyomi.domain.catalog.CatalogState
 import eu.kanade.tachiyomi.feature.browse.R
-import eu.kanade.tachiyomi.feature.browse.components.SourceCategoryDialog
+import eu.kanade.tachiyomi.feature.browse.components.SourceCategorySheet
 import eu.kanade.tachiyomi.feature.browse.components.SourceFilterSheet
 import eu.kanade.tachiyomi.feature.browse.components.SourceHistoryActions
 import eu.kanade.tachiyomi.feature.browse.components.SourceHistoryList
@@ -260,7 +260,7 @@ private fun SourceOverlays(
     }
 
     state.categoryPick?.let { pick ->
-        SourceCategoryDialog(
+        SourceCategorySheet(
             pick = pick,
             onPick = { names -> onEvent(SourceEvent.CategoriesPicked(names)) },
             onDismiss = { onEvent(SourceEvent.CategoryPickDismissed) },

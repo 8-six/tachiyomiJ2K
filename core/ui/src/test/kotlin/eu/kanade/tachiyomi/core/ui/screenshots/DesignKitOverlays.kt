@@ -11,11 +11,14 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.state.ToggleableState
 import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.designsystem.theme.NovelPaper
 import eu.kanade.tachiyomi.core.designsystem.theme.NovelPapers
+import eu.kanade.tachiyomi.core.ui.components.CategoryPick
 import eu.kanade.tachiyomi.core.ui.components.NovelColorDialog
 import eu.kanade.tachiyomi.core.ui.components.TachiAlertDialog
+import eu.kanade.tachiyomi.core.ui.components.TachiCategorySheet
 import eu.kanade.tachiyomi.core.ui.components.TachiChoiceDialog
 import eu.kanade.tachiyomi.core.ui.components.TachiChoiceSheet
 import eu.kanade.tachiyomi.core.ui.components.TachiDatePickerDialog
@@ -78,6 +81,17 @@ internal val kitOverlays: List<KitOverlay> =
                 options = listOf("Never", "Every 12 hours", "Daily"),
                 selected = 2,
                 onSelect = {},
+                onDismiss = {},
+            )
+        },
+        KitOverlay(name = "TachiCategorySheet", screenHeight = SHORT_SCREEN) {
+            TachiCategorySheet(
+                picks =
+                    listOf(
+                        CategoryPick(name = "Reading", state = ToggleableState.On, count = 62),
+                        CategoryPick(name = "Later", state = ToggleableState.Indeterminate, count = 14),
+                    ),
+                onConfirm = {},
                 onDismiss = {},
             )
         },

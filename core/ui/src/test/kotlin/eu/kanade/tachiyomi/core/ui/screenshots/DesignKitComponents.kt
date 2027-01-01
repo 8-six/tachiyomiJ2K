@@ -54,7 +54,6 @@ import eu.kanade.tachiyomi.core.ui.components.ErrorState
 import eu.kanade.tachiyomi.core.ui.components.IncognitoMark
 import eu.kanade.tachiyomi.core.ui.components.IncognitoScope
 import eu.kanade.tachiyomi.core.ui.components.LoadingState
-import eu.kanade.tachiyomi.core.ui.components.NewCategoryButton
 import eu.kanade.tachiyomi.core.ui.components.NovelLowContrastText
 import eu.kanade.tachiyomi.core.ui.components.SearchLeadingIcon
 import eu.kanade.tachiyomi.core.ui.components.TachiAssistChip
@@ -238,8 +237,6 @@ internal fun ButtonSection() {
                 )
             }
         }
-
-        Specimen("NewCategoryButton") { NewCategoryButton(taken = emptyList(), onCreate = {}) }
     }
 }
 

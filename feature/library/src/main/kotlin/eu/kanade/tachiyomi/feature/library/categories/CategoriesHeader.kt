@@ -22,7 +22,7 @@ internal fun CategoriesHeader(onCreate: () -> Unit) {
     TachiSheetHeader(
         title = stringResource(R.string.library_your_categories),
         edge = TachiTokens.ListHorizontalMargin,
-        actions = { TachiTextButton(onClick = onCreate) { Text(text = stringResource(R.string.library_new)) } },
+        actions = { TachiTextButton(onClick = onCreate) { Text(text = stringResource(UiR.string.ui_new)) } },
     )
 }
 

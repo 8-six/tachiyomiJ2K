@@ -31,7 +31,7 @@ internal fun WorkOverlays(
     }
 
     state.categoryPick?.let { pick ->
-        SourceCategoryDialog(
+        SourceCategorySheet(
             pick = pick,
             onPick = { names -> onEvent(WorkEvent.CategoriesPicked(names)) },
             onDismiss = { onEvent(WorkEvent.CategoryPickDismissed) },

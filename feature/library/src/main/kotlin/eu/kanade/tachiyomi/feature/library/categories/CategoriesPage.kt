@@ -40,6 +40,7 @@ import eu.kanade.tachiyomi.feature.library.state.categorySectionId
 import eu.kanade.tachiyomi.feature.library.state.layoutFor
 import eu.kanade.tachiyomi.feature.library.state.strandedBy
 import eu.kanade.tachiyomi.feature.library.state.withLayout
+import eu.kanade.tachiyomi.core.ui.R as UiR
 
 private const val SHORT_LIST = 5
 private const val EMPTY_KEY = "empty"
@@ -236,7 +237,7 @@ private fun CategoriesList(
         contentPadding = PaddingValues(bottom = LocalTachiSpacing.current.medium),
     ) {
         if (order.rows.isEmpty() && !state.isLoading) {
-            item(key = EMPTY_KEY) { LibraryNoResult(title = stringResource(R.string.library_no_categories)) }
+            item(key = EMPTY_KEY) { LibraryNoResult(title = stringResource(UiR.string.ui_no_categories)) }
         }
 
         itemsIndexed(shown, key = { _, row -> row.id }) { index, row ->

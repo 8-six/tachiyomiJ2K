@@ -97,8 +97,6 @@
     <string name="source_history_filters_only">Somente filtros</string>
     <string name="source_save_name">Nome</string>
     <string name="source_save_all_sources">Mostrar em todas as fontes</string>
-    <string name="source_categories_title">Adicionar às categorias</string>
-    <string name="source_categories_add">Adicionar</string>
     <string name="source_add_to_library">Adicionar à biblioteca</string>
     <string name="source_remove_from_library">Remover da biblioteca</string>
     <string name="global_search_merged">Mesclada</string>

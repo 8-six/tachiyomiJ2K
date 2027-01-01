@@ -77,10 +77,14 @@ class SourceLibrary(
         }
     }
 
+    /** Adds [item] to the categories called [names]; one that the user has just named is made first. */
     suspend fun addTo(
         item: CatalogItem,
         names: Set<String>,
     ) {
+        val existing = categories.getLibraryCategories(item.kind).mapTo(mutableSetOf()) { category -> category.name }
+
+        (names - existing).forEach { name -> editing.createCategory(name = name, kind = item.kind) }
         remember(item)
         editing.addToLibrary(
             work = Work(key = item.key, title = item.title, kind = item.kind, isFavorite = false),

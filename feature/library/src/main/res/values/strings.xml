@@ -120,8 +120,6 @@
     <string name="library_search_recent">Recent</string>
     <string name="library_search_history_clear">Clear</string>
     <string name="library_move_to_categories">Move to categories</string>
-    <string name="library_move">Move</string>
-    <string name="library_no_categories">No categories</string>
     <string name="library_kind_manga">Manga</string>
     <string name="library_categories_updated">Categories updated</string>
     <string name="library_migrate">Migrate</string>
@@ -242,7 +240,6 @@
     <string name="library_jump_button">Button</string>
     <string name="library_jump_chips">Chips</string>
     <string name="library_jump_none">Nothing</string>
-    <string name="library_new">New</string>
     <string name="library_no_chapters_to_download">No chapters to download</string>
     <string name="library_no_results">No works</string>
     <string name="library_novel">Novel</string>

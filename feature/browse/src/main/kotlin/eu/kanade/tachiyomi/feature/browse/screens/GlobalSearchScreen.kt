@@ -47,8 +47,8 @@ import eu.kanade.tachiyomi.feature.browse.components.GlobalSearchPick
 import eu.kanade.tachiyomi.feature.browse.components.GlobalSearchRowActions
 import eu.kanade.tachiyomi.feature.browse.components.GlobalSearchSourceRow
 import eu.kanade.tachiyomi.feature.browse.components.GlobalSearchTopBar
-import eu.kanade.tachiyomi.feature.browse.components.SourceCategoryDialog
 import eu.kanade.tachiyomi.feature.browse.components.SourceCategoryDialogs
+import eu.kanade.tachiyomi.feature.browse.components.SourceCategorySheet
 import eu.kanade.tachiyomi.feature.browse.components.SourceHistoryActions
 import eu.kanade.tachiyomi.feature.browse.components.SourceHistoryList
 import eu.kanade.tachiyomi.feature.browse.components.SourceNoticeEffect
@@ -325,7 +325,7 @@ private fun GlobalSearchOverlays(
     )
 
     state.categoryPick?.let { pick ->
-        SourceCategoryDialog(
+        SourceCategorySheet(
             pick = pick,
             onPick = { names -> onEvent(GlobalSearchEvent.CategoriesPicked(names)) },
             onDismiss = { onEvent(GlobalSearchEvent.CategoryPickDismissed) },

@@ -228,7 +228,8 @@ class LibrarySelectionModeTest {
         composeRule.onNode(isDialog()).captureRoboImage()
         composeRule.onNode(hasText("Reading") and isToggleable()).performClick()
         composeRule.onNode(hasText("Planned") and isToggleable()).performClick()
-        composeRule.onNodeWithText("Move").performClick()
+        composeRule.onNodeWithText("Save").performClick()
+        composeRule.waitForIdle()
 
         assertEquals(
             listOf(

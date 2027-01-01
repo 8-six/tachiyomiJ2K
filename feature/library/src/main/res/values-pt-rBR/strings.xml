@@ -125,8 +125,6 @@
     <string name="library_search_recent">Recentes</string>
     <string name="library_search_history_clear">Apagar</string>
     <string name="library_move_to_categories">Mover para categorias</string>
-    <string name="library_move">Mover</string>
-    <string name="library_no_categories">Nenhuma categoria</string>
     <string name="library_kind_manga">Mangás</string>
     <string name="library_categories_updated">Categorias atualizadas</string>
     <string name="library_migrate">Migrar</string>
@@ -253,7 +251,6 @@
     <string name="library_jump_button">Botão</string>
     <string name="library_jump_chips">Chips</string>
     <string name="library_jump_none">Nada</string>
-    <string name="library_new">Nova</string>
     <string name="library_no_chapters_to_download">Nenhum capítulo para baixar</string>
     <string name="library_no_results">Nenhuma obra</string>
     <string name="library_novel">Novel</string>

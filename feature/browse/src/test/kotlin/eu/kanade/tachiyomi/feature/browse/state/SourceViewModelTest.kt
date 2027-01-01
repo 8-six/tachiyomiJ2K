@@ -496,7 +496,7 @@ class SourceViewModelTest {
                     ?.names,
             )
 
-            viewModel.onEvent(SourceEvent.CategoriesPicked(setOf("Reading")))
+            viewModel.onEvent(SourceEvent.CategoriesPicked(setOf("Reading", "Later")))
             advanceUntilIdle()
 
             assertNull(viewModel.state.value.categoryPick)

@@ -4,6 +4,7 @@ import androidx.compose.ui.state.ToggleableState
 import eu.kanade.tachiyomi.core.domain.MediaKind
 import eu.kanade.tachiyomi.core.domain.Work
 import eu.kanade.tachiyomi.core.domain.WorkKey
+import eu.kanade.tachiyomi.core.ui.components.CategoryPick
 import eu.kanade.tachiyomi.domain.library.LibraryCategory
 import eu.kanade.tachiyomi.domain.library.LibraryDetails
 import eu.kanade.tachiyomi.domain.library.LibraryEntry
@@ -78,9 +79,9 @@ class LibraryCategoryPickTest {
 
         assertEquals(
             listOf(
-                LibraryCategoryPick(name = "Reading", state = ToggleableState.On, count = 2),
-                LibraryCategoryPick(name = "Later", state = ToggleableState.Indeterminate, count = 1),
-                LibraryCategoryPick(name = "Done", state = ToggleableState.Off),
+                CategoryPick(name = "Reading", state = ToggleableState.On, count = 2),
+                CategoryPick(name = "Later", state = ToggleableState.Indeterminate, count = 1),
+                CategoryPick(name = "Done", state = ToggleableState.Off),
             ),
             picks,
         )
@@ -92,21 +93,6 @@ class LibraryCategoryPickTest {
 
         assertEquals(listOf("Reading", "Later", "Done"), picks.map { pick -> pick.name })
         assertEquals(ToggleableState.Indeterminate, picks.first().state)
-    }
-
-    @Test
-    fun `a partly checked row cycles through checked and unchecked back to partly`() {
-        val initial = ToggleableState.Indeterminate
-        val cycle =
-            generateSequence(initial) { current -> nextPickState(current = current, initial = initial) }
-                .take(4)
-                .toList()
-
-        assertEquals(
-            listOf(initial, ToggleableState.On, ToggleableState.Off, ToggleableState.Indeterminate),
-            cycle,
-        )
-        assertEquals(ToggleableState.On, nextPickState(current = ToggleableState.Off, initial = ToggleableState.Off))
     }
 
     @Test

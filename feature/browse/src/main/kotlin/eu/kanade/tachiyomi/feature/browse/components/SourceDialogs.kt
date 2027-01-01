@@ -2,8 +2,6 @@ package eu.kanade.tachiyomi.feature.browse.components
 
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -19,14 +17,12 @@ import eu.kanade.tachiyomi.core.ui.components.TachiTextButton
 import eu.kanade.tachiyomi.core.ui.components.TachiTextField
 import eu.kanade.tachiyomi.domain.catalog.CatalogItem
 import eu.kanade.tachiyomi.feature.browse.R
-import eu.kanade.tachiyomi.feature.browse.state.SourceCategoryPick
 import eu.kanade.tachiyomi.feature.browse.state.SourceEvent
 import eu.kanade.tachiyomi.core.ui.R as UiR
 
 const val SOURCE_REMOVE_CONFIRM_TAG = "source_remove_confirm"
 const val SOURCE_SAVE_NAME_TAG = "source_save_name"
 const val SOURCE_SAVE_CONFIRM_TAG = "source_save_confirm"
-const val SOURCE_CATEGORIES_CONFIRM_TAG = "source_categories_confirm"
 
 /** J2K's "Remove from library" popup on a long press of a library work. */
 @Composable
@@ -73,11 +69,12 @@ internal fun SourceSaveSearchDialog(onEvent: (SourceEvent) -> Unit) {
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth().testTag(SOURCE_SAVE_NAME_TAG),
                 )
-                CheckRow(
-                    label = stringResource(R.string.source_save_all_sources),
+                TachiCheckRow(
                     isChecked = isOnAllSources,
-                    onChange = { checked -> isOnAllSources = checked },
-                )
+                    onCheckedChange = { checked -> isOnAllSources = checked },
+                ) {
+                    Text(text = stringResource(R.string.source_save_all_sources))
+                }
             }
         },
         confirmButton = {
@@ -95,54 +92,4 @@ internal fun SourceSaveSearchDialog(onEvent: (SourceEvent) -> Unit) {
             }
         },
     )
-}
-
-/** The categories a new library work goes to, when the default category is "always ask". */
-@Composable
-internal fun SourceCategoryDialog(
-    pick: SourceCategoryPick,
-    onPick: (Set<String>) -> Unit,
-    onDismiss: () -> Unit,
-) {
-    var picked by rememberSaveable { mutableStateOf(emptyList<String>()) }
-
-    TachiAlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text(text = stringResource(R.string.source_categories_title)) },
-        text = {
-            Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
-                pick.names.forEach { name ->
-                    CheckRow(
-                        label = name,
-                        isChecked = name in picked,
-                        onChange = { checked -> picked = if (checked) picked + name else picked - name },
-                    )
-                }
-            }
-        },
-        confirmButton = {
-            TachiTextButton(
-                onClick = { onPick(picked.toSet()) },
-                modifier = Modifier.testTag(SOURCE_CATEGORIES_CONFIRM_TAG),
-            ) {
-                Text(text = stringResource(R.string.source_categories_add))
-            }
-        },
-        dismissButton = {
-            TachiTextButton(onClick = onDismiss) {
-                Text(text = stringResource(UiR.string.ui_cancel))
-            }
-        },
-    )
-}
-
-@Composable
-private fun CheckRow(
-    label: String,
-    isChecked: Boolean,
-    onChange: (Boolean) -> Unit,
-) {
-    TachiCheckRow(isChecked = isChecked, onCheckedChange = onChange) {
-        Text(text = label)
-    }
 }

@@ -2,12 +2,10 @@ package eu.kanade.tachiyomi.feature.extensions.screens
 
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.v2.createComposeRule
-import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
 import eu.kanade.tachiyomi.core.preferences.PreferenceDefaults
 import eu.kanade.tachiyomi.core.preferences.Preferences
-import eu.kanade.tachiyomi.feature.extensions.components.EXTENSION_GROUP_TAG
-import eu.kanade.tachiyomi.feature.extensions.state.ExtensionGroups
 import eu.kanade.tachiyomi.feature.extensions.state.ExtensionState
 import eu.kanade.tachiyomi.feature.extensions.state.ExtensionsEvent
 import eu.kanade.tachiyomi.feature.extensions.state.ExtensionsViewModel
@@ -27,10 +25,10 @@ class ExtensionsListPositionTest {
     @get:Rule
     val composeRule = createComposeRule()
 
-    private val available =
-        (1..40).map { number -> extension("Source $number", ExtensionState.AVAILABLE, lang = "en") }
-    private val outdated = extension("Komga", ExtensionState.HAS_UPDATE, lang = "all")
-    private val catalog = FakeExtensionsCatalog(available)
+    private val installed =
+        (1..40).map { number -> extension("Source $number", ExtensionState.INSTALLED, lang = "en") }
+    private val rogue = extension("Rogue Scans", ExtensionState.UNTRUSTED, lang = "all")
+    private val catalog = FakeExtensionsCatalog(installed)
     private val viewModel =
         ExtensionsViewModel(
             catalog = catalog,
@@ -43,18 +41,18 @@ class ExtensionsListPositionTest {
         )
 
     @Test
-    fun `an update found while the list is at its top is in sight`() {
+    fun `one to trust found while the list is at its top is in sight`() {
         showScreen()
 
-        catalog.list.value = available + outdated
+        catalog.list.value = installed + rogue
         composeRule.waitForIdle()
 
-        composeRule.onNodeWithTag(EXTENSION_GROUP_TAG + ExtensionGroups.PENDING).assertIsDisplayed()
+        composeRule.onNodeWithText("Pending").assertIsDisplayed()
     }
 
     @Test
     fun `leaving a search shows the pending group again`() {
-        catalog.list.value = available + outdated
+        catalog.list.value = installed + rogue
         showScreen()
 
         viewModel.onEvent(ExtensionsEvent.QueryChanged("Source"))
@@ -62,15 +60,17 @@ class ExtensionsListPositionTest {
         viewModel.onEvent(ExtensionsEvent.QueryChanged(""))
         composeRule.waitForIdle()
 
-        composeRule.onNodeWithTag(EXTENSION_GROUP_TAG + ExtensionGroups.PENDING).assertIsDisplayed()
+        composeRule.onNodeWithText("Pending").assertIsDisplayed()
     }
 
     private fun showScreen() {
+        val reposViewModel = ReposViewModel(FakeReposCatalog(emptyList()), catalog)
+
         composeRule.setContent {
             TachiTheme(dynamicColor = false) {
                 ExtensionsScreen(
                     viewModel = viewModel,
-                    reposViewModel = ReposViewModel(FakeReposCatalog(emptyList()), catalog),
+                    reposViewModel = reposViewModel,
                     onExtensionClick = {},
                     onSettingsClick = {},
                     onWebsiteClick = { _, _ -> },

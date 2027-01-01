@@ -20,10 +20,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.vectorResource
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import eu.kanade.tachiyomi.core.domain.WorkKey
 import eu.kanade.tachiyomi.core.ui.components.DelayedLoadingState
@@ -35,10 +38,12 @@ import eu.kanade.tachiyomi.core.ui.components.TachiScaffold
 import eu.kanade.tachiyomi.core.ui.components.TachiSnackbarHost
 import eu.kanade.tachiyomi.core.ui.components.TachiTextButton
 import eu.kanade.tachiyomi.core.ui.components.bottomBarPadding
+import eu.kanade.tachiyomi.core.ui.components.rememberTachiDrawerState
 import eu.kanade.tachiyomi.feature.extensions.R
 import eu.kanade.tachiyomi.feature.extensions.components.ExtensionListActions
 import eu.kanade.tachiyomi.feature.extensions.components.ExtensionsList
 import eu.kanade.tachiyomi.feature.extensions.components.ExtensionsTopBar
+import eu.kanade.tachiyomi.feature.extensions.components.InstallDrawer
 import eu.kanade.tachiyomi.feature.extensions.state.ExtensionInfo
 import eu.kanade.tachiyomi.feature.extensions.state.ExtensionsEvent
 import eu.kanade.tachiyomi.feature.extensions.state.ExtensionsUiState
@@ -53,9 +58,10 @@ import eu.kanade.tachiyomi.core.ui.R as UiR
 const val EXTENSIONS_UNINSTALL_CONFIRM_TAG = "extensions_uninstall_confirm"
 
 /**
- * The Extensions tab: the repositories, what waits for the user, what is installed and what each language still
- * offers. It leads to an extension's details, the settings of extensions, the website of one still to install and to
- * migration, where [onMigrate] gets the works that lost their source. [addRepoUrl] is a link to add a repository.
+ * The Extensions tab: the repositories, what waits for the user and what is installed, with what each language still
+ * offers in a drawer over them. It leads to an extension's details, the settings of extensions, the website of one
+ * still to install and to migration, where [onMigrate] gets the works that lost their source. [addRepoUrl] is a link to
+ * add a repository.
  */
 @Suppress("LongParameterList") // The view model, the places the list leads to and the update all link.
 @Composable
@@ -126,6 +132,15 @@ fun ExtensionsContent(
 ) {
     val topBarScroll = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
     val snackbar = remember { SnackbarHostState() }
+    val drawer = rememberTachiDrawerState()
+    val stripRoom = if (state.hasDrawer) with(LocalDensity.current) { drawer.stripHeight.toDp() } else 0.dp
+    val actions =
+        ExtensionListActions(
+            onEvent = onEvent,
+            onOpen = onExtensionClick,
+            onWebsite = onWebsiteClick,
+            onMigrate = onMigrate,
+        )
 
     ExtensionsMessageEffect(state = state, host = snackbar, onEvent = onEvent)
     repos.message?.let { message -> ReposMessageEffect(message = message, host = snackbar, onEvent = onRepoEvent) }
@@ -142,7 +157,12 @@ fun ExtensionsContent(
                 overflowItems = overflowItems,
             )
         },
-        snackbarHost = { TachiSnackbarHost(hostState = snackbar, modifier = Modifier.bottomBarPadding()) },
+        snackbarHost = {
+            TachiSnackbarHost(
+                hostState = snackbar,
+                modifier = Modifier.bottomBarPadding().padding(bottom = stripRoom),
+            )
+        },
         contentWindowInsets = WindowInsets(0),
     ) { padding ->
         // The progress of a read lies over the list, so it neither pushes the rows down nor drops them back.
@@ -151,15 +171,14 @@ fun ExtensionsContent(
                 state = state,
                 repos = repos,
                 onRepoEvent = onRepoEvent,
-                actions =
-                    ExtensionListActions(
-                        onEvent = onEvent,
-                        onOpen = onExtensionClick,
-                        onWebsite = onWebsiteClick,
-                        onMigrate = onMigrate,
-                    ),
-                contentPadding = PaddingValues(bottom = LocalBottomBarPadding.current),
+                actions = actions,
+                isCatalogueOpen = drawer.isOpen,
+                contentPadding = PaddingValues(bottom = LocalBottomBarPadding.current + stripRoom),
+                // A screen reader does not read what the open drawer covers.
+                modifier = if (drawer.isOpen) Modifier.clearAndSetSemantics {} else Modifier,
             )
+
+            if (!state.isLoading) InstallDrawer(drawer = drawer, state = state, actions = actions)
 
             if (state.isRefreshing || repos.isRefreshing) TachiLinearProgress(modifier = Modifier.fillMaxWidth())
         }
@@ -197,6 +216,7 @@ private fun ExtensionsBody(
     repos: ReposUiState,
     onRepoEvent: (ReposEvent) -> Unit,
     actions: ExtensionListActions,
+    isCatalogueOpen: Boolean,
     contentPadding: PaddingValues,
     modifier: Modifier = Modifier,
 ) {
@@ -226,6 +246,7 @@ private fun ExtensionsBody(
                 actions = actions,
                 contentPadding = contentPadding,
                 modifier = modifier,
+                isCatalogueOpen = isCatalogueOpen,
             )
         }
     }

@@ -27,10 +27,9 @@ internal val EXTENSIONS_STATE =
         isLoading = false,
         groups =
             ExtensionGroups(
-                updates = listOf(KOMGA, OUTDATED),
                 untrusted = listOf(ROGUE),
                 missing = listOf(MARE),
-                installed = listOf(GONE, BATO),
+                installed = listOf(KOMGA, OUTDATED, GONE, BATO),
                 available = listOf(ENGLISH, PORTUGUESE, SPANISH),
             ),
         locale = Locale.ENGLISH,
@@ -41,7 +40,3 @@ internal val EXTENSIONS_STATE_PORTUGUESE =
         groups = EXTENSIONS_STATE.groups.copy(available = listOf(PORTUGUESE, ENGLISH, SPANISH)),
         locale = Locale.forLanguageTag("pt-BR"),
     )
-
-/** Every group open. */
-internal val EXTENSIONS_STATE_OPEN =
-    EXTENSIONS_STATE.copy(toggledGroups = setOf(ExtensionGroups.INSTALLED), isShowingUpdates = true)

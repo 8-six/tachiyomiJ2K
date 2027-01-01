@@ -93,12 +93,17 @@
     <string name="extensions_failed_load">Could not load</string>
     <string name="extensions_failed_version">Unsupported version</string>
     <string name="extensions_failed_unsigned">Not signed</string>
-    <plurals name="extensions_updates_count">
-        <item quantity="one">%d update</item>
-        <item quantity="other">%d updates</item>
-    </plurals>
     <string name="extensions_pending_group">Pending</string>
-    <string name="extensions_available">Available</string>
+    <string name="extensions_install_more">Install extensions</string>
+    <string name="extensions_installing_name">Installing %1$s</string>
+    <string name="extensions_updating_name">Updating %1$s</string>
+    <string name="extensions_installing_position">%1$d of %2$d</string>
+    <string name="extensions_update_one">%1$s has a new version</string>
+    <string name="extensions_update_two">%1$s and %2$s have new versions</string>
+    <plurals name="extensions_update_more">
+        <item quantity="one">%1$s and %2$d more have new versions</item>
+        <item quantity="other">%1$s and %2$d more have new versions</item>
+    </plurals>
     <plurals name="extensions_missing">
         <item quantity="one">Not installed, %d entry in the library</item>
         <item quantity="other">Not installed, %d entries in the library</item>

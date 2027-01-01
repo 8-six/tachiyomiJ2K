@@ -36,6 +36,7 @@ class ExtensionsViewModel(
         )
     private val search = MutableStateFlow(Search())
     private val installs = mutableMapOf<String, Job>()
+    private val batch = InstallBatch()
 
     // Read once, so that an install that turns a language on does not move its group from under the finger.
     private val firstLanguages = preferences.enabledLanguages().get()
@@ -47,7 +48,7 @@ class ExtensionsViewModel(
     init {
         watch()
         refresh()
-        catalog.runningInstalls().forEach { id -> install(id = id, name = null) }
+        catalog.runningInstalls().forEach { id -> install(id = id, name = null, isUpdate = false) }
     }
 
     @Suppress("CyclomaticComplexMethod", "LongMethod") // One flat branch per event; each action has its own handler.
@@ -74,14 +75,15 @@ class ExtensionsViewModel(
             is ExtensionsEvent.Install -> {
                 if (event.extension.state == ExtensionState.AVAILABLE) turnOnLanguage(event.extension.lang)
 
-                install(id = event.extension.id, name = event.extension.name)
+                install(event.extension)
             }
 
             is ExtensionsEvent.CancelInstall -> {
-                cancelInstall(event.extension)
+                cancelInstall(event.extension.id)
             }
 
             ExtensionsEvent.UpdateAll, ExtensionsEvent.UpdateAllConfirmed -> {
+                val updates = _state.value.groups.updates
                 // J2K asks once before the first "Update all"; with Shizuku nothing prompts.
                 val isNoticeDue =
                     event == ExtensionsEvent.UpdateAll &&
@@ -90,17 +92,18 @@ class ExtensionsViewModel(
 
                 if (event == ExtensionsEvent.UpdateAllConfirmed) preferences.hasPromptedBeforeUpdateAll().set(true)
 
-                _state.update { state -> state.copy(isAskingUpdateAll = isNoticeDue && updates().isNotEmpty()) }
+                _state.update { state -> state.copy(isAskingUpdateAll = isNoticeDue && updates.isNotEmpty()) }
 
-                if (!isNoticeDue) updates().forEach { update -> install(id = update.id, name = update.name) }
+                if (!isNoticeDue) updates.forEach(::install)
             }
 
             ExtensionsEvent.UpdateAllDismissed -> {
                 _state.update { state -> state.copy(isAskingUpdateAll = false) }
             }
 
-            ExtensionsEvent.CancelUpdates -> {
-                updates().forEach(::cancelInstall)
+            ExtensionsEvent.CancelInstalls -> {
+                _state.value.steps.keys
+                    .forEach(::cancelInstall)
             }
 
             is ExtensionsEvent.Trust -> {
@@ -123,10 +126,6 @@ class ExtensionsViewModel(
                 preferences.toggledExtensionGroups().toggle(event.group)
             }
 
-            ExtensionsEvent.UpdatesToggled -> {
-                _state.update { state -> state.copy(isShowingUpdates = !state.isShowingUpdates) }
-            }
-
             ExtensionsEvent.Refreshed -> {
                 refresh()
             }
@@ -136,8 +135,6 @@ class ExtensionsViewModel(
             }
         }
     }
-
-    private fun updates(): List<ExtensionInfo> = _state.value.groups.updates
 
     private fun watch() {
         viewModelScope.launch {
@@ -191,12 +188,22 @@ class ExtensionsViewModel(
     }
 
     // A second tap while one runs does nothing; a failed install keeps its error until it is tried again.
+    private fun install(extension: ExtensionInfo) {
+        install(
+            id = extension.id,
+            name = extension.name,
+            isUpdate = extension.state == ExtensionState.HAS_UPDATE,
+        )
+    }
+
     private fun install(
         id: String,
         name: String?,
+        isUpdate: Boolean,
     ) {
         if (_state.value.steps[id]?.isWorking == true) return
 
+        batch.add(id = id, name = name, isUpdate = isUpdate, steps = _state.value.steps)
         setStep(id = id, step = InstallStep.PENDING)
 
         installs[id] = launchInstall(id = id, name = name)
@@ -234,12 +241,13 @@ class ExtensionsViewModel(
         }
 
     // The catalog stops the download and abandons the install session.
-    private fun cancelInstall(extension: ExtensionInfo) {
-        if (_state.value.steps[extension.id]?.isWorking != true) return
+    private fun cancelInstall(id: String) {
+        if (_state.value.steps[id]?.isWorking != true) return
 
-        installs.remove(extension.id)?.cancel()
-        catalog.cancelInstall(extension.id)
-        setStep(id = extension.id, step = null)
+        installs.remove(id)?.cancel()
+        catalog.cancelInstall(id)
+        batch.remove(id)
+        setStep(id = id, step = null)
     }
 
     private fun trust(extension: ExtensionInfo) {
@@ -309,7 +317,9 @@ class ExtensionsViewModel(
         step: InstallStep?,
     ) {
         _state.update { state ->
-            state.copy(steps = if (step == null) state.steps - id else state.steps + (id to step))
+            val steps = if (step == null) state.steps - id else state.steps + (id to step)
+
+            state.copy(steps = steps, installing = batch.progress(steps))
         }
     }
 

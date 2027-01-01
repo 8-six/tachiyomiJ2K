@@ -5,7 +5,7 @@ import java.util.Locale
 
 /**
  * The extension list. [steps] holds the install step of each extension being installed or updated, by id, and the
- * error of one that failed until it is tried again. [toggledGroups] are the groups that are not as they start.
+ * error of one that failed until it is tried again. [toggledGroups] are the languages that are not as they start.
  * [isInstallingPrivately] is the private installer mode, where J2K says "Add" instead of "Install".
  */
 @Immutable
@@ -17,9 +17,9 @@ data class ExtensionsUiState(
     val order: InstalledOrder = InstalledOrder.NAME,
     val groups: ExtensionGroups = ExtensionGroups(),
     val toggledGroups: Set<String> = emptySet(),
-    /** The updates share one row until it is opened. */
-    val isShowingUpdates: Boolean = false,
     val steps: Map<String, InstallStep> = emptyMap(),
+    /** What the drawer's strip says of [steps], null while nothing is being installed. */
+    val installing: InstallProgress? = null,
     val isInstallingPrivately: Boolean = false,
     val isRefreshing: Boolean = false,
     val confirmingUninstall: ExtensionInfo? = null,
@@ -41,27 +41,17 @@ data class ExtensionsUiState(
     /** True once the list is shown and the repositories were read, which is when the updates are known. */
     val isRead: Boolean get() = !isLoading && !isRefreshing
 
-    /** True while one of the listed updates runs; the group then offers Cancel in place of Update. */
-    val isUpdating: Boolean get() = groups.updates.any { update -> steps[update.id]?.isWorking == true }
-
-    /** A search shows all it finds, so no group folds while there is one. */
+    /** A search shows all it finds, so no language folds while there is one. */
     val isSearching: Boolean get() = query.isNotBlank()
 
-    val isPendingOpen: Boolean
-        get() = isOpen(group = ExtensionGroups.PENDING, isOpenAtFirst = true)
-
-    val isInstalledOpen: Boolean
-        get() = isOpen(group = ExtensionGroups.INSTALLED, isOpenAtFirst = false)
+    /** True when there is something to install or to update, which is what the drawer is for. */
+    val hasDrawer: Boolean
+        get() = installing != null || groups.updates.isNotEmpty() || groups.available.isNotEmpty()
 }
 
-internal fun ExtensionsUiState.isOpen(language: ExtensionLanguage): Boolean =
-    isOpen(group = language.group, isOpenAtFirst = isLanguageOf(language.lang, locale))
+/** The user's own language starts open. */
+internal fun ExtensionsUiState.isOpen(language: ExtensionLanguage): Boolean {
+    val isToggled = language.group in toggledGroups
 
-private fun ExtensionsUiState.isOpen(
-    group: String,
-    isOpenAtFirst: Boolean,
-): Boolean {
-    val isToggled = group in toggledGroups
-
-    return isSearching || isToggled != isOpenAtFirst
+    return isSearching || isToggled != isLanguageOf(language.lang, locale)
 }

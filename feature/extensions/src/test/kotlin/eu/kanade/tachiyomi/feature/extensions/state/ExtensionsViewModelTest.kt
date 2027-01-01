@@ -81,17 +81,14 @@ class ExtensionsViewModelTest {
     @Test
     fun `a fold is remembered and toggled back`() =
         withViewModel { viewModel ->
-            viewModel.onEvent(ExtensionsEvent.GroupToggled(ExtensionGroups.INSTALLED))
+            viewModel.onEvent(ExtensionsEvent.GroupToggled("available:en"))
             advanceUntilIdle()
-            assertTrue(viewModel.state.value.isInstalledOpen)
-            assertEquals(setOf(ExtensionGroups.INSTALLED), preferences.toggledExtensionGroups().get())
+            assertEquals(setOf("available:en"), viewModel.state.value.toggledGroups)
+            assertEquals(setOf("available:en"), preferences.toggledExtensionGroups().get())
 
-            viewModel.onEvent(ExtensionsEvent.GroupToggled(ExtensionGroups.INSTALLED))
+            viewModel.onEvent(ExtensionsEvent.GroupToggled("available:en"))
             advanceUntilIdle()
-            assertFalse(viewModel.state.value.isInstalledOpen)
-
-            viewModel.onEvent(ExtensionsEvent.UpdatesToggled)
-            assertTrue(viewModel.state.value.isShowingUpdates)
+            assertEquals(emptySet<String>(), viewModel.state.value.toggledGroups)
         }
 
     @Test
@@ -197,10 +194,19 @@ class ExtensionsViewModelTest {
             catalog.stuck = setOf(mangaDex.id, komga.id)
             viewModel.onEvent(ExtensionsEvent.UpdateAll)
             advanceUntilIdle()
-            assertTrue(viewModel.state.value.isUpdating)
+            assertEquals(
+                InstallProgress(name = "Komga", isUpdate = true, position = 1, total = 2),
+                viewModel.state.value.installing,
+            )
 
             viewModel.onEvent(ExtensionsEvent.CancelInstall(mangaDex))
             advanceUntilIdle()
+
+            assertEquals(
+                1,
+                viewModel.state.value.installing
+                    ?.total,
+            )
 
             assertEquals(listOf(mangaDex.id), catalog.cancelled)
             assertEquals(mapOf(komga.id to InstallStep.DOWNLOADING), viewModel.state.value.steps)
@@ -208,16 +214,16 @@ class ExtensionsViewModelTest {
         }
 
     @Test
-    fun `cancelling the updates stops them all and a cancelled one can start again`() =
+    fun `cancelling the installs stops them all and a cancelled one can start again`() =
         withViewModel { viewModel ->
             catalog.stuck = setOf(mangaDex.id, komga.id)
             viewModel.onEvent(ExtensionsEvent.UpdateAll)
             advanceUntilIdle()
-            viewModel.onEvent(ExtensionsEvent.CancelUpdates)
+            viewModel.onEvent(ExtensionsEvent.CancelInstalls)
             advanceUntilIdle()
 
             assertEquals(setOf(mangaDex.id, komga.id), catalog.cancelled.toSet())
-            assertFalse(viewModel.state.value.isUpdating)
+            assertNull(viewModel.state.value.installing)
 
             catalog.stuck = emptySet()
             viewModel.onEvent(ExtensionsEvent.Install(mangaDex))
@@ -299,7 +305,7 @@ class ExtensionsViewModelTest {
         }
 
     private fun ExtensionsViewModel.listed(): List<ExtensionInfo> =
-        state.value.groups.run { updates + untrusted + installed + available.flatMap { language -> language.items } }
+        state.value.groups.run { untrusted + installed + available.flatMap { language -> language.items } }
 
     private fun withViewModel(block: suspend TestScope.(ExtensionsViewModel) -> Unit) =
         runTest(main.testDispatcher) {

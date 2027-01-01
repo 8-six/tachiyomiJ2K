@@ -35,8 +35,8 @@ class ExtensionGroupsTest {
         assertEquals(listOf(mangaDex), groups.updates)
         assertEquals(listOf(rogue), groups.untrusted)
         assertEquals(listOf(lost), groups.missing)
-        assertEquals(3, groups.pendingCount)
-        assertEquals(listOf(gone, asura, bato), groups.installed)
+        assertTrue(groups.isPending)
+        assertEquals(listOf(mangaDex, gone, asura, bato), groups.installed)
     }
 
     @Test
@@ -48,12 +48,12 @@ class ExtensionGroupsTest {
     }
 
     @Test
-    fun `the installed order sorts by update and install time, obsolete ones first`() {
+    fun `the installed order sorts by update and install time, after a new version and the obsolete ones`() {
         val updated = build(filter.copy(order = InstalledOrder.RECENTLY_UPDATED))
         val installed = build(filter.copy(order = InstalledOrder.RECENTLY_INSTALLED))
 
-        assertEquals(listOf(gone, bato, asura), updated.installed)
-        assertEquals(listOf(gone, asura, bato), installed.installed)
+        assertEquals(listOf(mangaDex, gone, bato, asura), updated.installed)
+        assertEquals(listOf(mangaDex, gone, asura, bato), installed.installed)
     }
 
     @Test
@@ -62,7 +62,7 @@ class ExtensionGroupsTest {
         val novels = build(filter.copy(kind = KindFilter.NOVEL))
         val safe = build(filter.copy(isShowingNsfw = false))
 
-        assertEquals(ExtensionGroups(updates = listOf(mangaDex)), queried)
+        assertEquals(ExtensionGroups(installed = listOf(mangaDex)), queried)
         assertEquals(
             ExtensionGroups(available = listOf(ExtensionLanguage(lang = "en", items = listOf(novel)))),
             novels,
@@ -77,24 +77,13 @@ class ExtensionGroupsTest {
     }
 
     @Test
-    fun `pending and the app's language start open, and a toggle turns each group around`() {
+    fun `the app's language starts open, and a toggle turns each around`() {
         val state = ExtensionsUiState(groups = build(), locale = filter.locale)
         val (portuguese, english) = state.groups.available
-        val toggled = state.copy(toggledGroups = setOf("pending", "installed", portuguese.group, english.group))
+        val toggled = state.copy(toggledGroups = setOf(portuguese.group, english.group))
 
-        assertEquals(
-            listOf(true, false, true, false),
-            listOf(state.isPendingOpen, state.isInstalledOpen, state.isOpen(portuguese), state.isOpen(english)),
-        )
-        assertEquals(
-            listOf(false, true, false, true),
-            listOf(
-                toggled.isPendingOpen,
-                toggled.isInstalledOpen,
-                toggled.isOpen(portuguese),
-                toggled.isOpen(english),
-            ),
-        )
+        assertEquals(listOf(true, false), listOf(state.isOpen(portuguese), state.isOpen(english)))
+        assertEquals(listOf(false, true), listOf(toggled.isOpen(portuguese), toggled.isOpen(english)))
         assertTrue(state.copy(query = "a").isOpen(english))
         assertFalse(state.copy(query = " ").isOpen(english))
     }

@@ -6,15 +6,18 @@ import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performSemanticsAction
 import com.github.takahirom.roborazzi.ExperimentalRoborazziApi
 import com.github.takahirom.roborazzi.captureRoboImage
 import com.github.takahirom.roborazzi.captureScreenRoboImage
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
+import eu.kanade.tachiyomi.core.ui.components.DRAWER_STRIP_TAG
 import eu.kanade.tachiyomi.feature.extensions.components.EXTENSIONS_FILTER_TAG
 import eu.kanade.tachiyomi.feature.extensions.components.EXTENSIONS_MORE_TAG
 import eu.kanade.tachiyomi.feature.extensions.state.ExtensionsUiState
+import eu.kanade.tachiyomi.feature.extensions.state.InstallProgress
 import eu.kanade.tachiyomi.feature.extensions.state.InstallStep
 import eu.kanade.tachiyomi.feature.extensions.state.KindFilter
 import org.junit.Rule
@@ -59,13 +62,41 @@ class ExtensionsScreenshotTest {
     }
 
     @Test
-    fun listOpen() {
+    fun listInstalling() {
         show(
-            EXTENSIONS_STATE_OPEN.copy(
+            EXTENSIONS_STATE.copy(
                 kind = KindFilter.MANGA,
-                steps = mapOf(KOMGA.id to InstallStep.DOWNLOADING, WEBTOONS.id to InstallStep.ERROR),
+                steps = mapOf(KOMGA.id to InstallStep.DOWNLOADING, OUTDATED.id to InstallStep.ERROR),
+                installing = InstallProgress(name = "Komga", isUpdate = true, position = 1, total = 2),
             ),
         )
+        composeRule.onRoot().captureRoboImage()
+    }
+
+    @Test
+    fun listSearch() {
+        show(EXTENSIONS_STATE.copy(query = "a"))
+        composeRule.onRoot().captureRoboImage()
+    }
+
+    @Test
+    fun drawerLight() {
+        show(EXTENSIONS_STATE.copy(steps = mapOf(WEBTOONS.id to InstallStep.ERROR)))
+        press(DRAWER_STRIP_TAG)
+        composeRule.onRoot().captureRoboImage()
+    }
+
+    @Test
+    @Config(qualifiers = "+pt-rBR-night", fontScale = 0.85f)
+    fun drawerDark() {
+        val groups = EXTENSIONS_STATE_PORTUGUESE.groups
+
+        // Nothing has a new version.
+        show(
+            EXTENSIONS_STATE_PORTUGUESE.copy(groups = groups.copy(installed = groups.installed.takeLast(2))),
+            darkTheme = true,
+        )
+        press(DRAWER_STRIP_TAG)
         composeRule.onRoot().captureRoboImage()
     }
 
@@ -91,6 +122,11 @@ class ExtensionsScreenshotTest {
     fun listEmpty() {
         show(ExtensionsUiState(isLoading = false, query = "zzz"))
         composeRule.onRoot().captureRoboImage()
+    }
+
+    private fun press(tag: String) {
+        composeRule.onNodeWithTag(tag).performSemanticsAction(SemanticsActions.OnClick)
+        composeRule.waitForIdle()
     }
 
     private fun show(

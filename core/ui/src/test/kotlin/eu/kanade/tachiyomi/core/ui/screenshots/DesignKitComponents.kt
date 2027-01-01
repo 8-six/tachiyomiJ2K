@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -57,6 +58,7 @@ import eu.kanade.tachiyomi.core.ui.components.LoadingState
 import eu.kanade.tachiyomi.core.ui.components.NavigationBarStripEffect
 import eu.kanade.tachiyomi.core.ui.components.NovelLowContrastText
 import eu.kanade.tachiyomi.core.ui.components.SearchLeadingIcon
+import eu.kanade.tachiyomi.core.ui.components.TachiActivityStrip
 import eu.kanade.tachiyomi.core.ui.components.TachiAssistChip
 import eu.kanade.tachiyomi.core.ui.components.TachiBarField
 import eu.kanade.tachiyomi.core.ui.components.TachiBarSearchInput
@@ -78,6 +80,9 @@ import eu.kanade.tachiyomi.core.ui.components.TachiCoverBadgeText
 import eu.kanade.tachiyomi.core.ui.components.TachiCoverLabel
 import eu.kanade.tachiyomi.core.ui.components.TachiDestructiveButton
 import eu.kanade.tachiyomi.core.ui.components.TachiDivider
+import eu.kanade.tachiyomi.core.ui.components.TachiDrawer
+import eu.kanade.tachiyomi.core.ui.components.TachiDrawerArrow
+import eu.kanade.tachiyomi.core.ui.components.TachiDrawerStage
 import eu.kanade.tachiyomi.core.ui.components.TachiExtendedFab
 import eu.kanade.tachiyomi.core.ui.components.TachiFilledButton
 import eu.kanade.tachiyomi.core.ui.components.TachiFilterChip
@@ -153,6 +158,7 @@ import eu.kanade.tachiyomi.core.ui.components.TachiValueRow
 import eu.kanade.tachiyomi.core.ui.components.TachiVerticalDivider
 import eu.kanade.tachiyomi.core.ui.components.TachiVerticalSlider
 import eu.kanade.tachiyomi.core.ui.components.TachiWorkRow
+import eu.kanade.tachiyomi.core.ui.components.rememberTachiDrawerState
 import eu.kanade.tachiyomi.core.ui.components.tachiCard
 import eu.kanade.tachiyomi.core.ui.components.tachiCardColor
 import eu.kanade.tachiyomi.core.ui.components.tachiItemColors
@@ -622,15 +628,38 @@ internal fun BarSection() {
             SearchLeadingIcon(isActive = true, onClose = {}, onOpen = {})
         }
 
-        Specimen("TachiLargeScaffold") {
-            Box(modifier = Modifier.height(ScreenHeight)) {
-                TachiLargeScaffold(title = "Large title", navigationIcon = { BackButton() }) { padding ->
-                    Text(text = "Content", modifier = Modifier.padding(padding).padding(CardPadding))
-                }
-            }
+        Specimen("TachiDrawer with TachiActivityStrip, TachiDrawerArrow") {
+            Box(modifier = Modifier.height(ScreenHeight)) { DrawerSample() }
         }
 
+        Specimen("TachiLargeScaffold") { Box(modifier = Modifier.height(ScreenHeight)) { LargeScaffoldSample() } }
+
         Specimen("TachiScaffold with TachiSnackbarHost") { ScaffoldSample() }
+    }
+}
+
+@Composable
+private fun LargeScaffoldSample() {
+    TachiLargeScaffold(title = "Large title", navigationIcon = { BackButton() }) { padding ->
+        Text(text = "Content", modifier = Modifier.padding(padding).padding(CardPadding))
+    }
+}
+
+@Composable
+private fun DrawerSample() {
+    TachiDrawer(
+        state = rememberTachiDrawerState(TachiDrawerStage.OPEN),
+        strip = {
+            TachiActivityStrip(
+                text = "Updating Bato.to",
+                count = "1 of 2",
+                bar = { TachiLinearProgress(modifier = Modifier.fillMaxSize(), progress = { PROGRESS }) },
+            ) {
+                TachiDrawerArrow(isOpen = true)
+            }
+        },
+    ) {
+        TachiSectionTitle(title = "English", isFirst = true)
     }
 }
 

@@ -8,24 +8,27 @@ private const val ALL_LANGUAGES = "all"
 private const val OTHER_LANGUAGE = "other"
 
 /**
- * The Extensions tab: what waits for the user ([updates], [untrusted] and [missing]), what is [installed] and what
- * each language still offers.
+ * The Extensions tab: what waits for the user ([untrusted] and [missing]), what is [installed], with its [updates]
+ * first, and what each language still offers.
  */
 @Immutable
 data class ExtensionGroups(
-    val updates: List<ExtensionInfo> = emptyList(),
     val untrusted: List<ExtensionInfo> = emptyList(),
     val missing: List<MissingSource> = emptyList(),
     val installed: List<ExtensionInfo> = emptyList(),
     val available: List<ExtensionLanguage> = emptyList(),
 ) {
-    val pendingCount: Int get() = updates.size + untrusted.size + missing.size
+    /** The installed ones with a new version. */
+    val updates: List<ExtensionInfo> = installed.filter { extension -> extension.state == ExtensionState.HAS_UPDATE }
 
-    val isEmpty: Boolean get() = pendingCount == 0 && installed.isEmpty() && available.isEmpty()
+    val isPending: Boolean get() = untrusted.isNotEmpty() || missing.isNotEmpty()
+
+    val isEmpty: Boolean get() = !isPending && installed.isEmpty() && available.isEmpty()
 
     companion object {
-        const val PENDING = "pending"
-        const val INSTALLED = "installed"
+        // Those that ask for something first: a new version, then the ones no repository offers any more, as in J2K.
+        private val OnDevice =
+            listOf(ExtensionState.HAS_UPDATE, ExtensionState.OBSOLETE, ExtensionState.INSTALLED)
 
         private val ByName: Comparator<ExtensionInfo> =
             compareBy { extension -> extension.name.lowercase(Locale.ROOT) }
@@ -40,10 +43,9 @@ data class ExtensionGroups(
                     .filter(filter::accepts)
                     .groupBy { extension -> extension.state }
 
-            val installed = byState[ExtensionState.INSTALLED].orEmpty() + byState[ExtensionState.OBSOLETE].orEmpty()
+            val installed = OnDevice.flatMap { state -> byState[state].orEmpty() }
 
             return ExtensionGroups(
-                updates = byState[ExtensionState.HAS_UPDATE].orEmpty().sortedWith(ByName),
                 untrusted = byState[ExtensionState.UNTRUSTED].orEmpty().sortedWith(ByName),
                 missing =
                     missing
@@ -59,9 +61,8 @@ data class ExtensionGroups(
             )
         }
 
-        // Obsolete ones first, as in J2K, so an extension no repository offers any more is not missed.
         private fun installedOrder(order: InstalledOrder): Comparator<ExtensionInfo> {
-            val obsoleteFirst = compareBy<ExtensionInfo> { extension -> extension.state != ExtensionState.OBSOLETE }
+            val byNeed = compareBy<ExtensionInfo> { extension -> OnDevice.indexOf(extension.state) }
 
             val byOrder: Comparator<ExtensionInfo> =
                 when (order) {
@@ -71,7 +72,7 @@ data class ExtensionGroups(
                     InstalledOrder.LANGUAGE -> compareBy { extension -> extension.lang }
                 }
 
-            return obsoleteFirst.then(byOrder).then(ByName)
+            return byNeed.then(byOrder).then(ByName)
         }
 
         // The app's language leads, then the languages whose sources are on, and "Other" closes the list.

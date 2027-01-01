@@ -9,7 +9,10 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
+import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasStateDescription
+import androidx.compose.ui.test.hasTestTag
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.longClick
 import androidx.compose.ui.test.onAllNodesWithContentDescription
@@ -21,15 +24,15 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTouchInput
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
 import eu.kanade.tachiyomi.core.domain.WorkKey
+import eu.kanade.tachiyomi.core.ui.components.DRAWER_STRIP_TAG
 import eu.kanade.tachiyomi.feature.extensions.components.EXTENSIONS_FILTER_TAG
 import eu.kanade.tachiyomi.feature.extensions.components.EXTENSIONS_LIST_TAG
 import eu.kanade.tachiyomi.feature.extensions.components.EXTENSIONS_MIGRATION_TAG
 import eu.kanade.tachiyomi.feature.extensions.components.EXTENSIONS_MORE_TAG
 import eu.kanade.tachiyomi.feature.extensions.components.EXTENSIONS_REFRESH_TAG
 import eu.kanade.tachiyomi.feature.extensions.components.EXTENSIONS_SETTINGS_TAG
-import eu.kanade.tachiyomi.feature.extensions.components.EXTENSIONS_UPDATES_TAG
 import eu.kanade.tachiyomi.feature.extensions.components.EXTENSIONS_UPDATE_ALL_TAG
-import eu.kanade.tachiyomi.feature.extensions.components.EXTENSION_GROUP_TAG
+import eu.kanade.tachiyomi.feature.extensions.components.EXTENSION_LANGUAGE_TAG
 import eu.kanade.tachiyomi.feature.extensions.components.EXTENSION_TRUST_CONFIRM_TAG
 import eu.kanade.tachiyomi.feature.extensions.state.ExtensionGroups
 import eu.kanade.tachiyomi.feature.extensions.state.ExtensionLoadError
@@ -37,6 +40,7 @@ import eu.kanade.tachiyomi.feature.extensions.state.ExtensionState
 import eu.kanade.tachiyomi.feature.extensions.state.ExtensionsEvent
 import eu.kanade.tachiyomi.feature.extensions.state.ExtensionsMessage
 import eu.kanade.tachiyomi.feature.extensions.state.ExtensionsUiState
+import eu.kanade.tachiyomi.feature.extensions.state.InstallProgress
 import eu.kanade.tachiyomi.feature.extensions.state.InstallStep
 import eu.kanade.tachiyomi.feature.extensions.state.InstalledOrder
 import eu.kanade.tachiyomi.feature.extensions.state.KindFilter
@@ -63,22 +67,24 @@ class ExtensionsContentTest {
     private var migrated = emptyList<WorkKey>()
 
     @Test
-    fun `each group shows its count and what is wrong, and only the open ones their rows`() {
+    fun `the page shows what is on the device and what is wrong with it, and the rest waits in the drawer`() {
         show(EXTENSIONS_STATE)
 
-        composeRule.onNodeWithText("2 updates").assertIsDisplayed()
-        composeRule.onNodeWithText("Komga and MangaDex").assertIsDisplayed()
+        composeRule.onNodeWithText("Komga and MangaDex have new versions").assertIsDisplayed()
         composeRule.onNodeWithText("Untrusted").assertIsDisplayed()
         composeRule.onNodeWithText("Not installed, 4 entries in the library").assertIsDisplayed()
-        composeRule.onNodeWithTag(EXTENSION_GROUP_TAG + "pending").assert(hasStateDescription("Expanded"))
-        composeRule.onNodeWithTag(EXTENSION_GROUP_TAG + "installed").assert(hasStateDescription("Collapsed"))
-        composeRule.onNodeWithText("Bato.to").assertDoesNotExist()
+        composeRule.onNodeWithText("Bato.to").assertIsDisplayed()
+        composeRule.onNodeWithText("Webtoons").assertDoesNotExist()
+
+        openDrawer()
         composeRule.onNodeWithText("Webtoons").assertIsDisplayed()
+        composeRule.onNodeWithTag(EXTENSION_LANGUAGE_TAG + "en").assert(hasStateDescription("Expanded"))
+        composeRule.onNodeWithTag(EXTENSION_LANGUAGE_TAG + "es").assert(hasStateDescription("Collapsed"))
         composeRule.onNodeWithText("Fuente 1").assertDoesNotExist()
     }
 
     @Test
-    fun `a title folds its group, and does not during a search`() {
+    fun `a language folds, and does not during a search`() {
         var state by mutableStateOf(EXTENSIONS_STATE)
 
         composeRule.setContent {
@@ -87,22 +93,53 @@ class ExtensionsContentTest {
             }
         }
 
-        composeRule.onNodeWithTag(EXTENSION_GROUP_TAG + "installed").performClick()
-        composeRule.onNodeWithTag(EXTENSION_GROUP_TAG + "available:es").performClick()
-        composeRule.onNodeWithText("2 updates").performClick()
-
-        assertEquals(
-            listOf(
-                ExtensionsEvent.GroupToggled("installed"),
-                ExtensionsEvent.GroupToggled("available:es"),
-                ExtensionsEvent.UpdatesToggled,
-            ),
-            events,
-        )
+        openDrawer()
+        composeRule.onNodeWithTag(EXTENSION_LANGUAGE_TAG + "es").performClick()
+        assertEquals(listOf(ExtensionsEvent.GroupToggled("available:es")), events)
 
         state = state.copy(query = "a")
-        composeRule.onNodeWithTag(EXTENSION_GROUP_TAG + "installed").assertHasNoClickAction()
-        composeRule.onNodeWithText("Bato.to").assertExists()
+        composeRule.onNodeWithTag(EXTENSION_LANGUAGE_TAG + "es").assertHasNoClickAction()
+        composeRule.onNodeWithText("Fuente 1").assertExists()
+    }
+
+    @Test
+    fun `a search finds what is installed and what is not on the same page, without the drawer`() {
+        show(EXTENSIONS_STATE.copy(query = "a"))
+
+        composeRule.onNodeWithTag(DRAWER_STRIP_TAG).assertDoesNotExist()
+        composeRule.onNodeWithText("Bato.to").assertIsDisplayed()
+        composeRule.onNodeWithText("Webtoons").assertIsDisplayed()
+    }
+
+    @Test
+    fun `the strip says what is being installed and cancels it`() {
+        show(
+            EXTENSIONS_STATE.copy(
+                installing = InstallProgress(name = "Webtoons", isUpdate = false, position = 2, total = 3),
+            ),
+        )
+
+        composeRule.onNodeWithText("Installing Webtoons").assertIsDisplayed()
+        composeRule.onNodeWithText("2 of 3").assertIsDisplayed()
+        composeRule.onNodeWithContentDescription("Cancel").performClick()
+
+        assertEquals(listOf<ExtensionsEvent>(ExtensionsEvent.CancelInstalls), events)
+    }
+
+    @Test
+    fun `with nothing new the strip offers the catalogue, and nothing to install needs no strip`() {
+        var state by mutableStateOf(EXTENSIONS_STATE.copy(groups = ExtensionGroups(installed = listOf(BATO))))
+
+        composeRule.setContent {
+            TachiTheme(dynamicColor = false) {
+                ExtensionsContent(state = state, repos = ONE_REPO_STATE, onEvent = {}, onRepoEvent = {})
+            }
+        }
+
+        composeRule.onNodeWithTag(DRAWER_STRIP_TAG).assertDoesNotExist()
+
+        state = state.copy(groups = EXTENSIONS_STATE.groups.copy(installed = listOf(BATO)))
+        composeRule.onNodeWithText("Install extensions").assertIsDisplayed()
     }
 
     @Test
@@ -113,6 +150,7 @@ class ExtensionsContentTest {
         composeRule.onNodeWithText("Trust").performClick()
         composeRule.onNodeWithTag(EXTENSION_TRUST_CONFIRM_TAG).performClick()
         composeRule.onNodeWithText("Migrate").performClick()
+        openDrawer()
         composeRule.onNodeWithContentDescription("Open in WebView").performClick()
         composeRule.onAllNodesWithContentDescription("Install")[1].performClick()
 
@@ -135,37 +173,20 @@ class ExtensionsContentTest {
     }
 
     @Test
-    fun `the updates open to rows of their own, and a running one offers cancel there and for all`() {
-        show(EXTENSIONS_STATE_OPEN.copy(steps = mapOf(KOMGA.id to InstallStep.DOWNLOADING)))
+    fun `each update has its own button, and cancel while it runs`() {
+        show(EXTENSIONS_STATE.copy(steps = mapOf(KOMGA.id to InstallStep.DOWNLOADING)))
 
         composeRule.onNodeWithText("Downloading").assertIsDisplayed()
         composeRule.onNodeWithContentDescription("Cancel").performClick()
-        composeRule.onNodeWithTag(EXTENSIONS_UPDATE_ALL_TAG).performClick()
-        composeRule.onNodeWithText("Update").performClick()
+        composeRule.onNode(hasText("Update") and hasAnyAncestor(hasTestTag(EXTENSIONS_LIST_TAG))).performClick()
 
-        assertEquals(
-            listOf(
-                ExtensionsEvent.CancelInstall(KOMGA),
-                ExtensionsEvent.CancelUpdates,
-                ExtensionsEvent.Install(OUTDATED),
-            ),
-            events,
-        )
-    }
-
-    @Test
-    fun `a single update is its own row`() {
-        show(EXTENSIONS_STATE.copy(groups = ExtensionGroups(updates = listOf(OUTDATED))))
-
-        composeRule.onNodeWithTag(EXTENSIONS_UPDATES_TAG).assertDoesNotExist()
-        composeRule.onNodeWithText("Update").performClick()
-
-        assertEquals(listOf(ExtensionsEvent.Install(OUTDATED)), events)
+        assertEquals(listOf(ExtensionsEvent.CancelInstall(KOMGA), ExtensionsEvent.Install(OUTDATED)), events)
     }
 
     @Test
     fun `the private installer adds instead of installs`() {
         show(EXTENSIONS_STATE.copy(isInstallingPrivately = true))
+        openDrawer()
 
         composeRule.onAllNodesWithContentDescription("Add").onFirst().assertIsDisplayed()
     }
@@ -173,6 +194,7 @@ class ExtensionsContentTest {
     @Test
     fun `a failed install offers retry`() {
         show(EXTENSIONS_STATE.copy(steps = mapOf(WEBTOONS.id to InstallStep.ERROR)))
+        openDrawer()
 
         composeRule.onNodeWithText("Retry").performClick()
 
@@ -180,13 +202,15 @@ class ExtensionsContentTest {
     }
 
     @Test
-    fun `an installed row opens its details and an available one does not`() {
-        show(EXTENSIONS_STATE_OPEN)
+    fun `an installed row opens its details and one of the catalogue is installed`() {
+        show(EXTENSIONS_STATE)
 
         composeRule.onNodeWithText("Bato.to").performClick()
+        openDrawer()
         composeRule.onNodeWithText("Webtoons").performClick()
 
         assertEquals(listOf(BATO.id), opened)
+        assertEquals(listOf(ExtensionsEvent.Install(WEBTOONS)), events)
     }
 
     @Test
@@ -221,14 +245,14 @@ class ExtensionsContentTest {
         val broken = extension("Bad", ExtensionState.INSTALLED).copy(loadError = ExtensionLoadError.NOT_SIGNED)
 
         show(
-            EXTENSIONS_STATE_OPEN.copy(
-                groups = ExtensionGroups(updates = listOf(outdated), installed = listOf(broken)),
+            EXTENSIONS_STATE.copy(
+                groups = ExtensionGroups(installed = listOf(outdated, broken)),
             ),
         )
 
         composeRule.onNodeWithText("Could not load", useUnmergedTree = true).assertExists()
         composeRule.onNodeWithText("Not signed", useUnmergedTree = true).assertExists()
-        composeRule.onNodeWithText("Update").performClick()
+        composeRule.onNode(hasText("Update") and hasAnyAncestor(hasTestTag(EXTENSIONS_LIST_TAG))).performClick()
         composeRule.onNodeWithText("Uninstall").performClick()
 
         assertEquals(
@@ -239,7 +263,7 @@ class ExtensionsContentTest {
 
     @Test
     fun `the sort menu picks an order`() {
-        show(EXTENSIONS_STATE_OPEN)
+        show(EXTENSIONS_STATE)
 
         composeRule.onNodeWithContentDescription("Sort by").performClick()
         composeRule.onNodeWithText("Recently installed").performClick()
@@ -274,7 +298,7 @@ class ExtensionsContentTest {
 
     @Test
     fun `a long press on an installed row asks to uninstall it`() {
-        show(EXTENSIONS_STATE_OPEN)
+        show(EXTENSIONS_STATE)
 
         composeRule.onNodeWithText("Bato.to").performTouchInput { longClick() }
 
@@ -283,7 +307,7 @@ class ExtensionsContentTest {
 
     @Test
     fun `the uninstall dialog confirms and dismisses`() {
-        show(EXTENSIONS_STATE_OPEN.copy(confirmingUninstall = BATO, steps = emptyMap()))
+        show(EXTENSIONS_STATE.copy(confirmingUninstall = BATO, steps = emptyMap()))
 
         composeRule.onNodeWithText("Uninstall Bato.to?").assertIsDisplayed()
         composeRule.onNodeWithTag(EXTENSIONS_UNINSTALL_CONFIRM_TAG).performClick()
@@ -300,6 +324,11 @@ class ExtensionsContentTest {
         show(ExtensionsUiState(isLoading = false))
 
         composeRule.onNodeWithText("No extensions found").assertIsDisplayed()
+    }
+
+    private fun openDrawer() {
+        composeRule.onNodeWithTag(DRAWER_STRIP_TAG).performClick()
+        composeRule.waitForIdle()
     }
 
     private fun show(state: ExtensionsUiState) {

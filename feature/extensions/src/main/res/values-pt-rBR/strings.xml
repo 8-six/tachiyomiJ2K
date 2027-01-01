@@ -97,13 +97,18 @@
     <string name="extensions_failed_load">Não foi possível carregar</string>
     <string name="extensions_failed_version">Versão sem suporte</string>
     <string name="extensions_failed_unsigned">Sem assinatura</string>
-    <plurals name="extensions_updates_count">
-        <item quantity="one">%d atualização</item>
-        <item quantity="many">%d atualizações</item>
-        <item quantity="other">%d atualizações</item>
-    </plurals>
     <string name="extensions_pending_group">Pendentes</string>
-    <string name="extensions_available">Disponíveis</string>
+    <string name="extensions_install_more">Instalar extensões</string>
+    <string name="extensions_installing_name">Instalando %1$s</string>
+    <string name="extensions_updating_name">Atualizando %1$s</string>
+    <string name="extensions_installing_position">%1$d de %2$d</string>
+    <string name="extensions_update_one">%1$s tem versão nova</string>
+    <string name="extensions_update_two">%1$s e %2$s têm versão nova</string>
+    <plurals name="extensions_update_more">
+        <item quantity="one">%1$s e mais %2$d têm versão nova</item>
+        <item quantity="many">%1$s e mais %2$d têm versão nova</item>
+        <item quantity="other">%1$s e mais %2$d têm versão nova</item>
+    </plurals>
     <plurals name="extensions_missing">
         <item quantity="one">Não instalada, %d série na biblioteca</item>
         <item quantity="many">Não instalada, %d séries na biblioteca</item>

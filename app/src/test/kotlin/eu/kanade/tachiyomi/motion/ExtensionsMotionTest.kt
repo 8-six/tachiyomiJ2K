@@ -3,6 +3,8 @@ package eu.kanade.tachiyomi.motion
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
+import eu.kanade.tachiyomi.core.ui.components.DRAWER_STRIP_TAG
+import eu.kanade.tachiyomi.feature.extensions.components.EXTENSIONS_CATALOGUE_TAG
 import eu.kanade.tachiyomi.feature.extensions.components.EXTENSIONS_FILTER_TAG
 import eu.kanade.tachiyomi.feature.extensions.components.EXTENSIONS_LIST_TAG
 import eu.kanade.tachiyomi.feature.extensions.components.EXTENSIONS_MORE_TAG
@@ -33,10 +35,11 @@ internal class ExtensionsMotionTest : MotionTest() {
             tap(hasText("Confiar"), inside = EXTENSIONS_LIST_TAG)
             tap(hasTestTag(EXTENSION_TRUST_CONFIRM_TAG), then = 1_000)
 
-            step("Abrir e fechar grupos")
-            tap(hasText("Instaladas"), inside = EXTENSIONS_LIST_TAG)
-            tap(hasText("Inglês"), inside = EXTENSIONS_LIST_TAG)
-            tap(hasText("Inglês"), inside = EXTENSIONS_LIST_TAG)
+            step("Gaveta de instalar")
+            tap(hasTestTag(DRAWER_STRIP_TAG))
+            tap(hasText("Inglês"), inside = EXTENSIONS_CATALOGUE_TAG)
+            tap(hasText("Inglês"), inside = EXTENSIONS_CATALOGUE_TAG)
+            back()
 
             step("Detalhes da extensão")
             tap(hasText("Porto Scans"), inside = EXTENSIONS_LIST_TAG)

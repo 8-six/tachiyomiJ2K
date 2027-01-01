@@ -33,8 +33,8 @@ sealed interface ExtensionsEvent {
 
     data object UpdateAllDismissed : ExtensionsEvent
 
-    /** Stops every running update of the updates group. */
-    data object CancelUpdates : ExtensionsEvent
+    /** Stops all that is being installed or updated. */
+    data object CancelInstalls : ExtensionsEvent
 
     data class Trust(
         val extension: ExtensionInfo,
@@ -49,13 +49,10 @@ sealed interface ExtensionsEvent {
 
     data object UninstallDismissed : ExtensionsEvent
 
-    /** Opens or closes [group], which stays so the next time. */
+    /** Opens or closes the language of [group], which stays so the next time. */
     data class GroupToggled(
         val group: String,
     ) : ExtensionsEvent
-
-    /** Opens or closes the row the updates share. */
-    data object UpdatesToggled : ExtensionsEvent
 
     data object Refreshed : ExtensionsEvent
 

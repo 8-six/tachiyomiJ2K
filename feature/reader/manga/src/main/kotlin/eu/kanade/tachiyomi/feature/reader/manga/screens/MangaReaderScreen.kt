@@ -77,7 +77,9 @@ import eu.kanade.tachiyomi.feature.reader.manga.components.ZoomedPage
 import eu.kanade.tachiyomi.feature.reader.manga.components.dismissTapZonesOnTouch
 import eu.kanade.tachiyomi.feature.reader.manga.components.isConfirmKey
 import eu.kanade.tachiyomi.feature.reader.manga.components.isPageShaderSupported
+import eu.kanade.tachiyomi.feature.reader.manga.components.isWindowLandscape
 import eu.kanade.tachiyomi.feature.reader.manga.components.pageRenderEffect
+import eu.kanade.tachiyomi.feature.reader.manga.components.pagesInsets
 import eu.kanade.tachiyomi.feature.reader.manga.components.readerColorOverlay
 import eu.kanade.tachiyomi.feature.reader.manga.components.readerKeyOf
 import eu.kanade.tachiyomi.feature.reader.manga.components.rememberPageBackdrop
@@ -97,6 +99,7 @@ import eu.kanade.tachiyomi.feature.reader.manga.state.brightness
 import eu.kanade.tachiyomi.feature.reader.manga.state.forPages
 import eu.kanade.tachiyomi.feature.reader.manga.state.keyResult
 import eu.kanade.tachiyomi.feature.reader.manga.state.pageEffects
+import eu.kanade.tachiyomi.feature.reader.shared.ReaderBarIconsEffect
 import eu.kanade.tachiyomi.feature.reader.shared.ReaderDestination
 import eu.kanade.tachiyomi.feature.reader.shared.ReaderError
 import eu.kanade.tachiyomi.feature.reader.shared.ReaderErrorContent
@@ -206,13 +209,16 @@ fun MangaReaderContent(
     }
 
     val backdrop = rememberPageBackdrop(state = state, item = state.currentItem)
+    // J2K's webtoon strips always sit on black, whatever the reader background.
+    val background = if (state.readingMode.isPaged) backdrop.color else Color.Black
+
+    ReaderBarIconsEffect(background = background.takeUnless { state.isChromeVisible })
 
     Box(
         modifier =
             modifier
                 .fillMaxSize()
-                // J2K's webtoon strips always sit on black, whatever the reader background.
-                .background(if (state.readingMode.isPaged) backdrop.color else Color.Black)
+                .background(background)
                 .testTag(MANGA_READER_ROOT_TAG)
                 .focusRequester(focusRequester)
                 .onPreviewKeyEvent(onKeyEvent)
@@ -460,13 +466,6 @@ private fun MangaReaderViewer(
     onEvent: (MangaReaderEvent) -> Unit,
 ) {
     val currentOnEvent by rememberUpdatedState(onEvent)
-    val cutoutPadding =
-        if (isCutoutPadded(state)) {
-            Modifier.windowInsetsPadding(WindowInsets.displayCutout)
-        } else {
-            Modifier
-        }
-
     val taps =
         Modifier.pointerInput(Unit) {
             detectTapGestures { offset ->
@@ -480,7 +479,6 @@ private fun MangaReaderViewer(
             Modifier
                 .fillMaxSize()
                 .readerFadeIn()
-                .then(cutoutPadding)
                 .then(taps)
 
         if (state.readingMode.isPaged) {
@@ -497,7 +495,7 @@ private fun MangaReaderViewer(
                 zoom = stripZoom,
                 pageColorFilter = pageColorFilter,
                 onEvent = onEvent,
-                modifier = viewerModifier,
+                modifier = viewerModifier.windowInsetsPadding(pagesInsets(state)),
             )
         }
     }

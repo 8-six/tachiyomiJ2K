@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.PagerState
 import androidx.compose.foundation.pager.VerticalPager
@@ -107,18 +108,18 @@ internal fun MangaPagedViewer(
     ReaderAutomationEffect(state = state, onEvent = onEvent)
 
     val swipeThrough = rememberTransitionSwipe(shownTransition = state.shownTransition, onEvent = onEvent)
-    // Measured on the pager, which stays put while its pages slide.
+    // Measured where a page stands at rest, as the pages themselves slide.
     val fold = rememberFold(direction = LayoutDirection.Ltr)
     val pageModifier =
         Modifier
             .fillMaxSize()
-            .then(fold.modifier)
             .tapsDuringScroll(pagerState) { x, y -> currentOnEvent(MangaReaderEvent.Tapped(x = x, y = y)) }
             .nestedScroll(swipeThrough)
             .testTag(MANGA_READER_PAGER_TAG)
 
     CompositionLocalProvider(LocalFoldSides provides fold.sides) {
         Box(modifier = modifier.then(pageModifier)) {
+            Spacer(modifier = Modifier.fillMaxSize().windowInsetsPadding(pagesInsets(state)).then(fold.modifier))
             PagerPages(
                 state = state,
                 pagerState = pagerState,
@@ -185,7 +186,11 @@ private fun PagerItem(
     CompositionLocalProvider(LocalContentColor provides backdrop.content) {
         Box(
             // A plain background is the root's alone, outside the pages' filters.
-            modifier = Modifier.fillMaxSize().background(if (backdrop.isSmart) backdrop.color else Color.Transparent),
+            modifier =
+                Modifier
+                    .fillMaxSize()
+                    .background(if (backdrop.isSmart) backdrop.color else Color.Transparent)
+                    .windowInsetsPadding(pagesInsets(state)),
             contentAlignment = Alignment.Center,
         ) {
             when (item) {

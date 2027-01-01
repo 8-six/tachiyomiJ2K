@@ -1,6 +1,5 @@
 package eu.kanade.tachiyomi.feature.reader.novel.components
 
-import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
@@ -63,8 +62,6 @@ internal fun NovelSearchBar(
     val insets = WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal)
     val focus = remember { FocusRequester() }
     val close = { onEvent(NovelReaderToolEvent.SearchVisibilityChanged(isOpen = false)) }
-
-    BackHandler(onBack = close)
 
     LaunchedEffect(focus) {
         // The field can take focus once it has been placed.

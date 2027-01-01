@@ -14,6 +14,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.onSizeChanged
 import eu.kanade.tachiyomi.core.designsystem.theme.LocalTachiSpacing
 import eu.kanade.tachiyomi.feature.reader.manga.components.PageNumberLabel
+import eu.kanade.tachiyomi.feature.reader.manga.components.pageNumberInsets
 import eu.kanade.tachiyomi.feature.reader.manga.state.MangaReaderUiState
 
 /** The page number at the bottom of the page, whose room [bars] keeps for the notices above it. */

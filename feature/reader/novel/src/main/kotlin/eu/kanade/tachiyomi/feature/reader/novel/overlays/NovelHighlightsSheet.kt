@@ -40,6 +40,7 @@ import eu.kanade.tachiyomi.core.ui.components.TachiIconButton
 import eu.kanade.tachiyomi.core.ui.components.TachiModalBottomSheet
 import eu.kanade.tachiyomi.core.ui.components.TachiSheetHeader
 import eu.kanade.tachiyomi.core.ui.components.TachiTextButton
+import eu.kanade.tachiyomi.core.ui.components.tachiRowMotion
 import eu.kanade.tachiyomi.feature.reader.novel.R
 import eu.kanade.tachiyomi.feature.reader.novel.state.NovelReaderEvent
 import eu.kanade.tachiyomi.feature.reader.novel.state.NovelReaderToolEvent
@@ -133,7 +134,7 @@ private fun ChapterHighlights(
                 Text(
                     text = names[path] ?: path,
                     modifier =
-                        Modifier
+                        tachiRowMotion()
                             .padding(start = spacing.large, top = spacing.medium, end = spacing.large)
                             .semantics { heading() },
                     style = MaterialTheme.typography.titleSmall,
@@ -148,6 +149,7 @@ private fun ChapterHighlights(
                     highlight = highlight,
                     onOpen = { highlight.id?.let { id -> onEvent(NovelReaderToolEvent.HighlightOpened(id)) } },
                     onEdit = { highlight.id?.let { id -> onEvent(NovelReaderToolEvent.HighlightTapped(id)) } },
+                    modifier = tachiRowMotion(),
                 )
             }
         }
@@ -159,13 +161,14 @@ private fun HighlightRow(
     highlight: HighlightRecord,
     onOpen: () -> Unit,
     onEdit: () -> Unit,
+    modifier: Modifier = Modifier,
 ) {
     val spacing = LocalTachiSpacing.current
     val note = highlight.note
 
     Row(
         modifier =
-            Modifier
+            modifier
                 .fillMaxWidth()
                 .heightIn(min = ROW_MIN_HEIGHT)
                 .height(IntrinsicSize.Min)

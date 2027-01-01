@@ -57,12 +57,15 @@ internal fun ScreenRows(
         onSelect = { option -> onChange(DisplaySettingChange.Background(option)) },
     )
 
-    // The cutout only matters to the paged viewer, while the system bars are hidden.
-    if (isPaged && settings.isFullscreen) CutoutRows(settings = settings, onChange = onChange)
+    // The cutout only matters while the system bars are hidden, and upright only to the paged viewer.
+    if (settings.isFullscreen) {
+        if (isPaged) CutoutRow(settings = settings, onChange = onChange)
+        LandscapeCutoutRow(settings = settings, onChange = onChange)
+    }
 }
 
 @Composable
-private fun CutoutRows(
+private fun CutoutRow(
     settings: MangaReaderSettings,
     onChange: (DisplaySettingChange) -> Unit,
 ) {
@@ -73,6 +76,13 @@ private fun CutoutRows(
         optionLabel = { option -> stringResource(option.nameRes()) },
         onSelect = { option -> onChange(DisplaySettingChange.Cutout(option)) },
     )
+}
+
+@Composable
+private fun LandscapeCutoutRow(
+    settings: MangaReaderSettings,
+    onChange: (DisplaySettingChange) -> Unit,
+) {
     // J2K has no "start past" on its side: the stored index 1 means ignore there.
     ReaderChoiceRow(
         label = stringResource(R.string.manga_reader_cutout_landscape),

@@ -492,6 +492,7 @@ class MangaReaderViewerSessionTest {
                     chapter_number = seed.number,
                     date_upload = 0,
                     source_order = order,
+                    memo = "{}",
                     work_id = workId,
                     path = seed.path,
                 )

@@ -155,7 +155,6 @@ private fun CategoriesPageHeader(
 
     CategorySelectionHeader(
         count = selected.size,
-        workCount = selected.sumOf { row -> row.mangaCount + row.novelCount },
         isHidden = isHidden,
         actions =
             CategorySelectionActions(

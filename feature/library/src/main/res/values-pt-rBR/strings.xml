@@ -30,14 +30,8 @@
         <item quantity="other">%1$d selecionadas</item>
         <item quantity="many">%1$d selecionadas</item>
     </plurals>
-    <plurals name="library_mark_as_read">
-        <item quantity="one">Marcar como lida</item>
-        <item quantity="other">Marcar como lidas</item>
-    </plurals>
-    <plurals name="library_mark_as_unread">
-        <item quantity="one">Marcar como não lida</item>
-        <item quantity="other">Marcar como não lidas</item>
-    </plurals>
+    <string name="library_mark_as_read">Marcar como lido</string>
+    <string name="library_mark_as_unread">Marcar como não lido</string>
     <string name="library_marked_as_read">Marcadas como lidas</string>
     <string name="library_marked_as_unread">Marcadas como não lidas</string>
     <string name="library_category_default">Padrão</string>
@@ -269,10 +263,12 @@
     <plurals name="library_manga_count">
         <item quantity="one">%d mangá</item>
         <item quantity="other">%d mangás</item>
+        <item quantity="many">%d mangás</item>
     </plurals>
     <plurals name="library_novel_count">
         <item quantity="one">%d novel</item>
         <item quantity="other">%d novels</item>
+        <item quantity="many">%d novels</item>
     </plurals>
     <string name="library_ask">Perguntar</string>
     <string name="library_display_tab">Exibição</string>
@@ -301,8 +297,8 @@
         <item quantity="many">As %1$d obras vão para Padrão.</item>
     </plurals>
     <plurals name="library_categories_deleted">
-        <item quantity="one">Categoria excluída</item>
-        <item quantity="other">Categorias excluídas</item>
-        <item quantity="many">Categorias excluídas</item>
+        <item quantity="one">%1$d categoria excluída</item>
+        <item quantity="other">%1$d categorias excluídas</item>
+        <item quantity="many">%1$d categorias excluídas</item>
     </plurals>
 </resources>

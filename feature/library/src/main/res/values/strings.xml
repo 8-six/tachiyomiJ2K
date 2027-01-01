@@ -26,14 +26,8 @@
         <item quantity="one">%1$d selected</item>
         <item quantity="other">%1$d selected</item>
     </plurals>
-    <plurals name="library_mark_as_read">
-        <item quantity="one">Mark as read</item>
-        <item quantity="other">Mark as read</item>
-    </plurals>
-    <plurals name="library_mark_as_unread">
-        <item quantity="one">Mark as unread</item>
-        <item quantity="other">Mark as unread</item>
-    </plurals>
+    <string name="library_mark_as_read">Mark as read</string>
+    <string name="library_mark_as_unread">Mark as unread</string>
     <string name="library_marked_as_read">Marked as read</string>
     <string name="library_marked_as_unread">Marked as unread</string>
     <string name="library_category_default">Default</string>
@@ -289,7 +283,7 @@
         <item quantity="other">%1$d works go to Default.</item>
     </plurals>
     <plurals name="library_categories_deleted">
-        <item quantity="one">Category deleted</item>
-        <item quantity="other">Categories deleted</item>
+        <item quantity="one">%1$d category deleted</item>
+        <item quantity="other">%1$d categories deleted</item>
     </plurals>
 </resources>

@@ -223,12 +223,12 @@ private class LibraryGridItems(
             val sectionId = section.sectionId()
 
             scope.item(key = headerKey(sectionId), contentType = HEADER_CONTENT_TYPE) {
-                Header(section = section, modifier = movedMotion())
+                Header(section = section, modifier = Modifier.movedMotion(this))
             }
 
             if (model.isRow(section)) {
                 scope.item(key = rowKey(sectionId), contentType = LibraryLayout.ROW) {
-                    CoverRow(section = section, margin = TachiTokens.CardMargin, modifier = itemMotion())
+                    CoverRow(section = section, margin = TachiTokens.CardMargin, modifier = Modifier.itemMotion(this))
                 }
             } else if (!section.isCollapsed) {
                 val entries = reorder.entriesOf(sectionId = sectionId, entries = section.entries)
@@ -245,7 +245,7 @@ private class LibraryGridItems(
                         itemKey = itemKey,
                         isFirst = index == 0,
                         isLast = index == entries.lastIndex,
-                        modifier = itemMotion(itemKey),
+                        modifier = Modifier.itemMotion(this, itemKey),
                     )
                 }
             }
@@ -253,7 +253,7 @@ private class LibraryGridItems(
 
         footer?.let { content ->
             scope.item(key = FOOTER_KEY) {
-                Box(modifier = movedMotion()) {
+                Box(modifier = Modifier.movedMotion(this)) {
                     content()
                 }
             }
@@ -269,7 +269,7 @@ private class LibraryGridItems(
                 span = { GridItemSpan(maxLineSpan) },
                 contentType = HEADER_CONTENT_TYPE,
             ) {
-                Header(section = section, modifier = movedMotion())
+                Header(section = section, modifier = Modifier.movedMotion(this))
             }
 
             if (model.isRow(section)) {
@@ -278,7 +278,7 @@ private class LibraryGridItems(
                     span = { GridItemSpan(maxLineSpan) },
                     contentType = LibraryLayout.ROW,
                 ) {
-                    CoverRow(section = section, margin = gridMargin(), modifier = itemMotion())
+                    CoverRow(section = section, margin = gridMargin(), modifier = Modifier.itemMotion(this))
                 }
             } else if (!section.isCollapsed) {
                 val layout = display.layoutFor(sectionId)
@@ -299,10 +299,15 @@ private class LibraryGridItems(
                             itemKey = itemKey,
                             isFirst = index == 0,
                             isLast = index == entries.lastIndex,
-                            modifier = itemMotion(itemKey),
+                            modifier = Modifier.itemMotion(this, itemKey),
                         )
                     } else {
-                        GridEntry(entry = entry, itemKey = itemKey, layout = layout, modifier = itemMotion(itemKey))
+                        GridEntry(
+                            entry = entry,
+                            itemKey = itemKey,
+                            layout = layout,
+                            modifier = Modifier.itemMotion(this, itemKey),
+                        )
                     }
                 }
             }
@@ -312,7 +317,7 @@ private class LibraryGridItems(
             scope.item(key = FOOTER_KEY, span = {
                 GridItemSpan(maxLineSpan)
             }) {
-                GridFooter(modifier = movedMotion(), content = content)
+                GridFooter(modifier = Modifier.movedMotion(this), content = content)
             }
         }
     }
@@ -326,7 +331,7 @@ private class LibraryGridItems(
                 contentType = HEADER_CONTENT_TYPE,
                 span = StaggeredGridItemSpan.FullLine,
             ) {
-                Header(section = section, modifier = movedMotion())
+                Header(section = section, modifier = Modifier.movedMotion(this))
             }
 
             if (model.isRow(section)) {
@@ -335,7 +340,7 @@ private class LibraryGridItems(
                     contentType = LibraryLayout.ROW,
                     span = StaggeredGridItemSpan.FullLine,
                 ) {
-                    CoverRow(section = section, margin = gridMargin(), modifier = itemMotion())
+                    CoverRow(section = section, margin = gridMargin(), modifier = Modifier.itemMotion(this))
                 }
             } else if (!section.isCollapsed) {
                 val layout = display.layoutFor(sectionId)
@@ -358,10 +363,15 @@ private class LibraryGridItems(
                             itemKey = itemKey,
                             isFirst = index == 0,
                             isLast = index == entries.lastIndex,
-                            modifier = itemMotion(itemKey),
+                            modifier = Modifier.itemMotion(this, itemKey),
                         )
                     } else {
-                        GridEntry(entry = entry, itemKey = itemKey, layout = layout, modifier = itemMotion(itemKey))
+                        GridEntry(
+                            entry = entry,
+                            itemKey = itemKey,
+                            layout = layout,
+                            modifier = Modifier.itemMotion(this, itemKey),
+                        )
                     }
                 }
             }
@@ -369,7 +379,7 @@ private class LibraryGridItems(
 
         footer?.let { content ->
             scope.item(key = FOOTER_KEY, span = StaggeredGridItemSpan.FullLine) {
-                GridFooter(modifier = movedMotion(), content = content)
+                GridFooter(modifier = Modifier.movedMotion(this), content = content)
             }
         }
     }
@@ -382,23 +392,29 @@ private class LibraryGridItems(
             motion.placement
         }
 
-    private fun LazyItemScope.itemMotion(itemKey: String? = null): Modifier =
-        Modifier.animateItem(motion.fadeIn, placement(itemKey), motion.coverFadeOut)
+    private fun Modifier.itemMotion(
+        scope: LazyItemScope,
+        itemKey: String? = null,
+    ): Modifier = with(scope) { animateItem(motion.fadeIn, placement(itemKey), motion.coverFadeOut) }
 
-    private fun LazyItemScope.movedMotion(): Modifier =
-        Modifier.animateItem(fadeInSpec = null, placementSpec = motion.placement, fadeOutSpec = null)
+    private fun Modifier.itemMotion(
+        scope: LazyGridItemScope,
+        itemKey: String? = null,
+    ): Modifier = with(scope) { animateItem(motion.fadeIn, placement(itemKey), motion.coverFadeOut) }
 
-    private fun LazyGridItemScope.itemMotion(itemKey: String? = null): Modifier =
-        Modifier.animateItem(motion.fadeIn, placement(itemKey), motion.coverFadeOut)
+    private fun Modifier.itemMotion(
+        scope: LazyStaggeredGridItemScope,
+        itemKey: String? = null,
+    ): Modifier = with(scope) { animateItem(motion.fadeIn, placement(itemKey), motion.coverFadeOut) }
 
-    private fun LazyGridItemScope.movedMotion(): Modifier =
-        Modifier.animateItem(fadeInSpec = null, placementSpec = motion.placement, fadeOutSpec = null)
+    private fun Modifier.movedMotion(scope: LazyItemScope): Modifier =
+        with(scope) { animateItem(fadeInSpec = null, placementSpec = motion.placement, fadeOutSpec = null) }
 
-    private fun LazyStaggeredGridItemScope.itemMotion(itemKey: String? = null): Modifier =
-        Modifier.animateItem(motion.fadeIn, placement(itemKey), motion.coverFadeOut)
+    private fun Modifier.movedMotion(scope: LazyGridItemScope): Modifier =
+        with(scope) { animateItem(fadeInSpec = null, placementSpec = motion.placement, fadeOutSpec = null) }
 
-    private fun LazyStaggeredGridItemScope.movedMotion(): Modifier =
-        Modifier.animateItem(fadeInSpec = null, placementSpec = motion.placement, fadeOutSpec = null)
+    private fun Modifier.movedMotion(scope: LazyStaggeredGridItemScope): Modifier =
+        with(scope) { animateItem(fadeInSpec = null, placementSpec = motion.placement, fadeOutSpec = null) }
 
     @Composable
     private fun Header(

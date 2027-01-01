@@ -309,6 +309,7 @@ class MangaReaderPageActionsTest {
                 chapter_number = 1.5,
                 date_upload = 0,
                 source_order = 0,
+                memo = "{}",
                 work_id = workId,
                 path = "/c1",
             )

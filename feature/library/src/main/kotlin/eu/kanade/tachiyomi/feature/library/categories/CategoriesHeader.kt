@@ -26,14 +26,10 @@ internal fun CategoriesHeader(onCreate: () -> Unit) {
     )
 }
 
-/**
- * The header while [count] categories with [workCount] works are selected; [isHidden] says that all of them are out of
- * the library.
- */
+/** The header while [count] categories are selected; [isHidden] says that all of them are out of the library. */
 @Composable
 internal fun CategorySelectionHeader(
     count: Int,
-    workCount: Int,
     isHidden: Boolean,
     actions: CategorySelectionActions,
 ) {
@@ -54,7 +50,7 @@ internal fun CategorySelectionHeader(
                 onClick = actions.onUpdate,
             )
             HeaderAction(
-                label = pluralStringResource(id = R.plurals.library_mark_as_read, count = workCount),
+                label = stringResource(R.string.library_mark_as_read),
                 icon = R.drawable.ic_done_all_24dp,
                 onClick = actions.onMarkRead,
             )

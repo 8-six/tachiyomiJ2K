@@ -167,7 +167,6 @@ private fun LibrarySelectionMenu(
     onEvent: (LibraryEvent) -> Unit,
 ) {
     val migrationKeys = state.migrationKeys
-    val count = state.selectedKeys.size
     val pick = { event: LibraryEvent ->
         onDismiss()
         onEvent(event)
@@ -175,12 +174,12 @@ private fun LibrarySelectionMenu(
 
     TachiDropdownMenu(expanded = isOpen, onDismissRequest = onDismiss) {
         LibraryMenuItem(
-            label = pluralStringResource(id = R.plurals.library_mark_as_read, count = count),
+            label = stringResource(R.string.library_mark_as_read),
             icon = R.drawable.ic_done_all_24dp,
             onClick = { pick(LibraryEvent.SelectionMarkedRead(isRead = true)) },
         )
         LibraryMenuItem(
-            label = pluralStringResource(id = R.plurals.library_mark_as_unread, count = count),
+            label = stringResource(R.string.library_mark_as_unread),
             icon = R.drawable.ic_eye_off_outline_24dp,
             onClick = { pick(LibraryEvent.SelectionMarkedRead(isRead = false)) },
         )

@@ -26,7 +26,12 @@ internal fun CategoriesNoticeEffect(
             when (notice) {
                 is CategoriesNotice.Deleted -> {
                     host.showSnackbar(
-                        message = resources.getQuantityString(R.plurals.library_categories_deleted, notice.count),
+                        message =
+                            resources.getQuantityString(
+                                R.plurals.library_categories_deleted,
+                                notice.count,
+                                notice.count,
+                            ),
                         actionLabel = resources.getString(UiR.string.ui_undo),
                         duration = SnackbarDuration.Long,
                     )

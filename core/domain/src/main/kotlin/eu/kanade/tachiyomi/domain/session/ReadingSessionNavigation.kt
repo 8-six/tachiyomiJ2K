@@ -81,3 +81,19 @@ fun ReadingSession.withSavedProgress(progress: ProgressSnapshot): ReadingSession
                 }
             },
     )
+
+fun ReadingSession.withBookmark(
+    chapterPath: String,
+    isBookmarked: Boolean,
+    color: Int,
+): ReadingSession =
+    copy(
+        orderedChapters =
+            orderedChapters.map { chapter ->
+                if (chapter.path == chapterPath) {
+                    chapter.copy(isBookmarked = isBookmarked, bookmarkColor = color)
+                } else {
+                    chapter
+                }
+            },
+    )

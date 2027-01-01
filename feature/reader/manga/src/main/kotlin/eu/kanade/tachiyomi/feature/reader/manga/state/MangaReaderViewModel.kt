@@ -14,6 +14,7 @@ import eu.kanade.tachiyomi.domain.session.movedToNext
 import eu.kanade.tachiyomi.domain.session.movedToPrevious
 import eu.kanade.tachiyomi.domain.session.openReadingSession
 import eu.kanade.tachiyomi.domain.session.resumePosition
+import eu.kanade.tachiyomi.domain.session.withBookmark
 import eu.kanade.tachiyomi.domain.session.withSavedProgress
 import eu.kanade.tachiyomi.feature.reader.shared.ChapterContentResult
 import eu.kanade.tachiyomi.feature.reader.shared.NextChapterPreloader
@@ -454,17 +455,13 @@ class MangaReaderViewModel(
                 isBookmarked = isBookmarked,
                 bookmarkColor = color,
             )
-            _state.update { state ->
-                state.copy(
-                    chapterList =
-                        state.chapterList.map { item ->
-                            if (item.path == path) {
-                                item.copy(isBookmarked = isBookmarked, bookmarkColor = color)
-                            } else {
-                                item
-                            }
-                        },
-                )
+
+            // The session keeps it too: the next chapter takes its list from there.
+            session?.let { current ->
+                val marked = current.withBookmark(chapterPath = path, isBookmarked = isBookmarked, color = color)
+
+                session = marked
+                _state.update { state -> state.copy(chapterList = marked.orderedChapters) }
             }
         }
     }

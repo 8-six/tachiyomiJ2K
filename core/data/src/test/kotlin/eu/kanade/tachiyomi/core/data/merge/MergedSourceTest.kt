@@ -5,6 +5,7 @@ import eu.kanade.tachiyomi.core.data.update.FakeUpdateSource
 import eu.kanade.tachiyomi.core.data.update.LibraryUpdateCandidateReader
 import eu.kanade.tachiyomi.core.data.update.LibraryUpdater
 import eu.kanade.tachiyomi.core.domain.WorkKey
+import eu.kanade.tachiyomi.domain.library.UpdateStrategy
 import eu.kanade.tachiyomi.domain.library.update.LibraryUpdateRequest
 import eu.kanade.tachiyomi.domain.library.update.LibraryUpdateSettings
 import eu.kanade.tachiyomi.domain.library.update.SourceChapter
@@ -124,6 +125,19 @@ class MergedSourceTest {
                 seed(fixture, isBUpdating = true)
 
                 assertEquals("Details /a", merged.details(mergeKey).title)
+            }
+        }
+
+    @Test
+    fun `a merged work updates even when its info member is fetched only once`() =
+        runTest {
+            MergeFixture(StandardTestDispatcher(testScheduler)).use { fixture ->
+                val sources = FakeUpdateSource().apply { updateStrategy = UpdateStrategy.ONLY_FETCH_ONCE }
+                val merged = MergedSource(fixture.database, sources, StandardTestDispatcher(testScheduler))
+
+                seed(fixture, isBUpdating = true)
+
+                assertEquals(UpdateStrategy.ALWAYS_UPDATE, merged.details(mergeKey).updateStrategy)
             }
         }
 

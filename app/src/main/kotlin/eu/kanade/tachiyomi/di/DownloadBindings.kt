@@ -10,6 +10,7 @@ import dev.zacsweers.metro.Provides
 import dev.zacsweers.metro.SingleIn
 import eu.kanade.tachiyomi.core.data.LibraryRepository
 import eu.kanade.tachiyomi.core.data.migration.MigrationDownloadRelocator
+import eu.kanade.tachiyomi.core.data.update.DownloadRenames
 import eu.kanade.tachiyomi.core.download.DownloadConcurrency
 import eu.kanade.tachiyomi.core.download.DownloadFormat
 import eu.kanade.tachiyomi.core.download.DownloadIndex
@@ -27,6 +28,7 @@ import eu.kanade.tachiyomi.data.download.AndroidDownloadNotifier
 import eu.kanade.tachiyomi.data.download.AndroidTallImageSplitter
 import eu.kanade.tachiyomi.data.download.AppChapterDownloadSource
 import eu.kanade.tachiyomi.data.download.AppDownloadIndexRefresher
+import eu.kanade.tachiyomi.data.download.AppDownloadRenames
 import eu.kanade.tachiyomi.data.download.DownloadFolderFollower
 import eu.kanade.tachiyomi.data.download.DownloadNetworkStatus
 import eu.kanade.tachiyomi.data.download.DownloadNotifier
@@ -121,6 +123,17 @@ object DownloadBindings {
             indexStore = indexStore,
             sourceNames = { sourceId -> downloadSourceName(registry = sourceRegistry, sourceId = sourceId) },
             ioDispatcher = ioDispatcher,
+        )
+
+    @Provides
+    @SingleIn(AppScope::class)
+    fun provideDownloadRenames(
+        manager: DownloadManager,
+        sourceRegistry: SourceRegistry,
+    ): DownloadRenames =
+        AppDownloadRenames(
+            manager = manager,
+            sourceNames = { sourceId -> downloadSourceName(registry = sourceRegistry, sourceId = sourceId) },
         )
 
     @Suppress("LongParameterList") // One provider for the manager's graph collaborators.

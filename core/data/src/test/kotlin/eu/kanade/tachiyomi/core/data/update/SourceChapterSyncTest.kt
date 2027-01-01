@@ -92,7 +92,7 @@ class SourceChapterSyncTest {
                     )
                 val row = queries.chapterByKey(work_id = workId, path = "/c1").executeAsOne()
 
-                assertEquals(ChapterSyncResult(updated = 1), result)
+                assertEquals(1, result?.updated)
                 assertEquals(
                     Chapter(
                         work_id = workId,

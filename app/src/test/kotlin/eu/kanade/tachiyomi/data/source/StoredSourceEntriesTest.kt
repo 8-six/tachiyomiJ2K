@@ -13,6 +13,7 @@ import eu.kanade.tachiyomi.data.library.update.toSourceChapter
 import eu.kanade.tachiyomi.data.library.update.toUpdateDetails
 import eu.kanade.tachiyomi.source.model.SChapter
 import eu.kanade.tachiyomi.source.model.SManga
+import eu.kanade.tachiyomi.source.model.UpdateStrategy
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
@@ -73,6 +74,39 @@ class StoredSourceEntriesTest {
             assertEquals("165", chapter.number)
             assertEquals(listOf("Asura"), chapter.scanlators)
             assertEquals(slug("slug"), entries.work(key).memo)
+        }
+
+    @Suppress("DEPRECATION") // Older extensions read genre.
+    @Test
+    fun `an extension gets the stored details and the update strategy it chose`() =
+        runTest {
+            val sync = SourceChapterSync(database, dispatcher)
+            val sent =
+                SManga.create().apply {
+                    title = "Hunter"
+                    author = "Author"
+                    artist = "Artist"
+                    description = "Text"
+                    genre = "Action, Drama"
+                    status = SManga.COMPLETED
+                    thumbnail_url = "https://cover/1"
+                    update_strategy = UpdateStrategy.ONLY_FETCH_ONCE
+                }
+
+            LibraryEditingRepository(database, dispatcher)
+                .storeBrowsedWorks(listOf(BrowsedWork(key = key, title = "Listed", kind = MediaKind.MANGA)))
+            sync.updateDetails(key = key, details = sent.toUpdateDetails(), refreshCover = true)
+
+            val work = entries.work(key)
+
+            assertEquals("Hunter", work.title)
+            assertEquals("Author", work.author)
+            assertEquals("Artist", work.artist)
+            assertEquals("Text", work.description)
+            assertEquals("Action, Drama", work.genre)
+            assertEquals(SManga.COMPLETED, work.status)
+            assertEquals("https://cover/1", work.thumbnail_url)
+            assertEquals(UpdateStrategy.ONLY_FETCH_ONCE, work.update_strategy)
         }
 
     @Test

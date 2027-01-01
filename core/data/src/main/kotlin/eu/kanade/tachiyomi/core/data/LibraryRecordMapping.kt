@@ -10,6 +10,8 @@ import eu.kanade.tachiyomi.core.database.Tracking
 import eu.kanade.tachiyomi.core.database.Work
 import eu.kanade.tachiyomi.core.domain.MediaKind
 import eu.kanade.tachiyomi.core.domain.WorkKey
+import eu.kanade.tachiyomi.domain.library.UpdateStrategy
+import eu.kanade.tachiyomi.domain.library.update.SourceWorkDetails
 
 internal fun mapWorkMetadata(
     queries: LibraryQueries,
@@ -36,6 +38,21 @@ internal fun mapWorkMetadata(
         memo = row.memo,
         isContentTypeLocked = row.content_type_locked,
     )
+
+internal fun LibraryQueries.sourceDetails(key: WorkKey): SourceWorkDetails? =
+    workByKey(source_id = key.sourceId, path = key.path).executeAsOneOrNull()?.let { row ->
+        SourceWorkDetails(
+            title = row.title,
+            author = row.author,
+            artist = row.artist,
+            description = row.description,
+            genres = genresByWork(row.id).executeAsList(),
+            status = row.status.toInt(),
+            thumbnailUrl = row.thumbnail_url,
+            memo = row.memo,
+            updateStrategy = UpdateStrategy.fromStored(row.update_strategy.toInt()),
+        )
+    }
 
 internal fun mapCategoryRecord(row: Category): CategoryRecord =
     CategoryRecord(

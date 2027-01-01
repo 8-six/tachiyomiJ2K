@@ -531,7 +531,8 @@ UPDATE work SET filtered_scanlators = ?, scanlator_priority = ?, smart_merge_mod
 -- A library update writes only what the source reports; the user's flags and custom info stay.
 updateWorkFromSource:
 UPDATE work SET
-    title = ?, artist = ?, author = ?, description = ?, status = ?, thumbnail_url = ?, initialized = 1
+    title = ?, artist = ?, author = ?, description = ?, status = ?, thumbnail_url = ?, update_strategy = ?,
+    initialized = 1
 WHERE id = ?;
 
 -- Refresh library covers: only the cover follows the source; a blank source cover keeps the stored one.

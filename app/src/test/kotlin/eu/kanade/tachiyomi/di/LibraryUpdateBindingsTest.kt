@@ -3,6 +3,7 @@ package eu.kanade.tachiyomi.di
 import android.content.Context
 import app.cash.sqldelight.driver.jdbc.sqlite.JdbcSqliteDriver
 import eu.kanade.tachiyomi.core.data.LibraryRepository
+import eu.kanade.tachiyomi.core.data.update.DownloadRenames
 import eu.kanade.tachiyomi.core.database.TachiDatabase
 import eu.kanade.tachiyomi.core.domain.Chapter
 import eu.kanade.tachiyomi.core.domain.MediaKind
@@ -15,6 +16,7 @@ import eu.kanade.tachiyomi.core.preferences.MARK_DUPLICATE_CHAPTER_READ_EXISTING
 import eu.kanade.tachiyomi.core.preferences.MARK_DUPLICATE_CHAPTER_READ_NEW
 import eu.kanade.tachiyomi.core.preferences.PreferenceDefaults
 import eu.kanade.tachiyomi.core.preferences.Preferences
+import eu.kanade.tachiyomi.domain.library.update.ChapterRename
 import eu.kanade.tachiyomi.domain.library.update.SourceChapter
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
@@ -40,7 +42,13 @@ class LibraryUpdateBindingsTest {
                 val database = TachiDatabase(driver)
                 val dispatcher = UnconfinedTestDispatcher(testScheduler)
                 val library = LibraryRepository(database, dispatcher)
-                val sync = LibraryUpdateBindings.provideLibraryChapterSync(database, preferences, dispatcher)
+                val sync =
+                    LibraryUpdateBindings.provideLibraryChapterSync(
+                        database = database,
+                        preferences = preferences,
+                        downloads = NoDownloads,
+                        ioDispatcher = dispatcher,
+                    )
                 val known = listOf(chapter("/a"))
                 val duplicates = preferences.markDuplicateReadChapterAsRead()
 
@@ -82,4 +90,18 @@ class LibraryUpdateBindingsTest {
                     ),
                 ),
         )
+
+    private object NoDownloads : DownloadRenames {
+        override suspend fun renameWork(
+            key: WorkKey,
+            oldTitle: String,
+            title: String,
+        ) = Unit
+
+        override suspend fun renameChapters(
+            key: WorkKey,
+            workTitle: String,
+            chapters: List<ChapterRename>,
+        ) = Unit
+    }
 }

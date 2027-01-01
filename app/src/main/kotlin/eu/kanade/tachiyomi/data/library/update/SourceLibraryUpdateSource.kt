@@ -8,6 +8,7 @@ import eu.kanade.tachiyomi.data.local.LocalKindLocks
 import eu.kanade.tachiyomi.data.local.lockAwareLocalSource
 import eu.kanade.tachiyomi.data.source.SourceEntries
 import eu.kanade.tachiyomi.di.IoDispatcher
+import eu.kanade.tachiyomi.domain.library.UpdateStrategy
 import eu.kanade.tachiyomi.domain.library.update.LibraryUpdateSource
 import eu.kanade.tachiyomi.domain.library.update.SourceChapter
 import eu.kanade.tachiyomi.domain.library.update.SourceWorkDetails
@@ -173,6 +174,7 @@ internal fun SManga.toUpdateDetails(): SourceWorkDetails {
         status = status,
         thumbnailUrl = thumbnail_url.trimmedOrNull(),
         memo = memo.textOrNull(),
+        updateStrategy = UpdateStrategy.fromStored(update_strategy.ordinal),
     )
 }
 

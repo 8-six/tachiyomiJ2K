@@ -109,7 +109,7 @@ class DesignKitTest {
     private companion object {
         const val KIT_SCREEN = "w2660dp-h4000dp-hdpi"
         const val SETTLE_FRAMES = 90
-        const val COVERS = 5
+        const val COVERS = 6
 
         // Its field takes the focus, and the kit would wait for ever for the cursor to stop blinking.
         const val ENDLESS = "CategoryNameDialog"

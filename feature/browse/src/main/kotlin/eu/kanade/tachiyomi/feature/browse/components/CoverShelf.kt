@@ -24,7 +24,8 @@ import eu.kanade.tachiyomi.domain.catalog.CatalogEntry
 import eu.kanade.tachiyomi.feature.browse.state.SourceDisplay
 
 // With the padding of the tile, which is also the gap between two covers.
-private val TileWidth = 108.dp
+private val TileWidth = 112.dp
+private val AwaitedTitleGap = 4.dp
 private const val AWAITED_COVERS = 6
 
 /** The covers of a source side by side, with their titles below. A long title is cut, so every row has one height. */
@@ -43,7 +44,7 @@ internal fun CoverShelf(
 }
 
 /** What a tile of a [CoverShelf] draws, the same for every shelf. */
-internal val ShelfDisplay = SourceDisplay(isCompactGrid = false)
+internal val ShelfDisplay = SourceDisplay()
 internal const val SHELF_TITLE_LINES = 1
 
 /** The room of a [CoverShelf] that is still loading, so the page does not move when the covers come. */
@@ -72,7 +73,7 @@ internal fun AwaitedCoverShelf(
                 Text(
                     text = "",
                     style = MaterialTheme.typography.bodySmall,
-                    modifier = Modifier.padding(top = scaled(TilePadding)),
+                    modifier = Modifier.padding(top = scaled(AwaitedTitleGap)),
                 )
             }
         }

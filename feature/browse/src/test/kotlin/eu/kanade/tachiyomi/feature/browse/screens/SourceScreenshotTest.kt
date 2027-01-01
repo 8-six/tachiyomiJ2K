@@ -7,6 +7,7 @@ import com.github.takahirom.roborazzi.captureRoboImage
 import com.github.takahirom.roborazzi.captureScreenRoboImage
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
 import eu.kanade.tachiyomi.feature.browse.state.SourceDisplay
+import eu.kanade.tachiyomi.feature.browse.state.SourceLayout
 import eu.kanade.tachiyomi.feature.browse.state.SourceUiState
 import org.junit.Rule
 import org.junit.Test
@@ -30,14 +31,14 @@ class SourceScreenshotTest {
 
     @Test
     fun sourceCompactGridLight() {
-        show(SourceContentTest.LOADED.copy(display = SourceDisplay(isCompactGrid = true)))
+        show(SourceContentTest.LOADED.copy(display = SourceDisplay(layout = SourceLayout.COMPACT)))
         composeRule.onRoot().captureRoboImage()
     }
 
     @Test
     @Config(qualifiers = "+night", fontScale = 0.85f)
     fun sourceListDark() {
-        show(SourceContentTest.LOADED.copy(display = SourceDisplay(isList = true)), darkTheme = true)
+        show(SourceContentTest.LOADED.copy(display = SourceDisplay(layout = SourceLayout.LIST)), darkTheme = true)
         composeRule.onRoot().captureRoboImage()
     }
 
@@ -51,7 +52,7 @@ class SourceScreenshotTest {
     @Test
     @Config(qualifiers = "w452dp-h985dp-450dpi", fontScale = 1.3f)
     fun sourceListFontScale13() {
-        show(SourceContentTest.LOADED.copy(display = SourceDisplay(isList = true)))
+        show(SourceContentTest.LOADED.copy(display = SourceDisplay(layout = SourceLayout.LIST)))
         composeRule.onRoot().captureRoboImage()
     }
 

@@ -11,7 +11,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.remember
@@ -20,9 +19,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.layout.FirstBaseline
-import androidx.compose.ui.layout.LastBaseline
-import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.semantics.Role
@@ -30,7 +26,6 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.selected
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -39,6 +34,8 @@ import eu.kanade.tachiyomi.core.designsystem.theme.scaled
 import eu.kanade.tachiyomi.core.domain.MediaKind
 import eu.kanade.tachiyomi.core.domain.WorkKey
 import eu.kanade.tachiyomi.core.ui.components.coverBadgeOverhang
+import eu.kanade.tachiyomi.core.ui.cover.CoverCaption
+import eu.kanade.tachiyomi.core.ui.cover.CoverTitle
 import eu.kanade.tachiyomi.core.ui.cover.CustomCover
 import eu.kanade.tachiyomi.core.ui.cover.sourceCover
 import eu.kanade.tachiyomi.domain.library.LibraryBadge
@@ -52,9 +49,6 @@ internal const val UNIFORM_COVER_ASPECT = 15f / 22f
 
 private const val MIN_COVER_ASPECT = 0.3f
 private const val MAX_COVER_ASPECT = 1.5f
-private const val COMFORTABLE_TITLE_LINES = 2
-
-private val ItemPadding = 4.dp
 
 /** The room between two covers, across and down: each tile keeps half of it around itself. */
 internal val CoverGap = 12.dp
@@ -127,7 +121,7 @@ internal fun LibraryGridItem(
             )
         }
 
-        if (layout == LibraryLayout.COMFORTABLE_GRID) ComfortableText(title = entry.title, author = author)
+        if (layout == LibraryLayout.COMFORTABLE_GRID) CoverCaption(title = entry.title, author = author)
         if (layout == LibraryLayout.ROW) LibraryRowTitle(title = entry.title)
     }
 }
@@ -141,7 +135,7 @@ private fun BoxScope.GridCoverOverlay(
     isSelected: Boolean,
 ) {
     if (layout == LibraryLayout.COMPACT_GRID) {
-        CompactTitle(
+        CoverTitle(
             title = entry.title,
             author = author,
             endClearance = if (entry.kind == MediaKind.NOVEL) NovelMarkSize else 0.dp,
@@ -161,48 +155,6 @@ private fun BoxScope.GridCoverOverlay(
                 },
         ) {
             LibrarySelectedCheck()
-        }
-    }
-}
-
-@Composable
-private fun ComfortableText(
-    title: String,
-    author: String?,
-) {
-    Layout(
-        content = {
-            Text(
-                text = title,
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurface,
-                maxLines = COMFORTABLE_TITLE_LINES,
-                overflow = TextOverflow.Ellipsis,
-            )
-
-            if (author != null) {
-                Text(
-                    text = author,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
-            }
-        },
-        modifier = Modifier.padding(top = scaled(ItemPadding)),
-    ) { measurables, constraints ->
-        // As in J2K, the author shows only when the title fits on one line; the baselines tell
-        // that without a second composition.
-        val loose = constraints.copy(minHeight = 0)
-        val titlePlaceable = measurables.first().measure(loose)
-        val isOneLine = titlePlaceable[FirstBaseline] == titlePlaceable[LastBaseline]
-        val authorPlaceable = measurables.getOrNull(1)?.takeIf { isOneLine }?.measure(loose)
-        val height = titlePlaceable.height + (authorPlaceable?.height ?: 0)
-
-        layout(constraints.maxWidth, height) {
-            titlePlaceable.place(x = 0, y = 0)
-            authorPlaceable?.place(x = 0, y = titlePlaceable.height)
         }
     }
 }

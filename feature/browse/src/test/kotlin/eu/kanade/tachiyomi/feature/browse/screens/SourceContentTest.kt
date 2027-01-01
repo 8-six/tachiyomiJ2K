@@ -13,6 +13,7 @@ import androidx.compose.ui.test.assertHeightIsAtLeast
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotFocused
 import androidx.compose.ui.test.assertIsNotSelected
+import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createComposeRule
@@ -40,6 +41,7 @@ import eu.kanade.tachiyomi.feature.browse.components.SOURCE_ERROR_WEBVIEW_TAG
 import eu.kanade.tachiyomi.feature.browse.components.SOURCE_FILTER_APPLY_TAG
 import eu.kanade.tachiyomi.feature.browse.components.SOURCE_FILTER_TAG
 import eu.kanade.tachiyomi.feature.browse.components.SOURCE_LATEST_TAG
+import eu.kanade.tachiyomi.feature.browse.components.SOURCE_LAYOUT_TAG
 import eu.kanade.tachiyomi.feature.browse.components.SOURCE_MORE_TAG
 import eu.kanade.tachiyomi.feature.browse.components.SOURCE_PAGE_RETRY_TAG
 import eu.kanade.tachiyomi.feature.browse.components.SOURCE_POPULAR_TAG
@@ -48,11 +50,13 @@ import eu.kanade.tachiyomi.feature.browse.components.SOURCE_SAVE_SEARCH_TAG
 import eu.kanade.tachiyomi.feature.browse.components.SOURCE_SEARCH_TAG
 import eu.kanade.tachiyomi.feature.browse.components.sourceEntryTag
 import eu.kanade.tachiyomi.feature.browse.components.sourceHistoryTag
+import eu.kanade.tachiyomi.feature.browse.components.sourceLayoutTag
 import eu.kanade.tachiyomi.feature.browse.state.SearchHistoryEntry
 import eu.kanade.tachiyomi.feature.browse.state.SourceDisplay
 import eu.kanade.tachiyomi.feature.browse.state.SourceEvent
 import eu.kanade.tachiyomi.feature.browse.state.SourceFilter
 import eu.kanade.tachiyomi.feature.browse.state.SourceFilterPath
+import eu.kanade.tachiyomi.feature.browse.state.SourceLayout
 import eu.kanade.tachiyomi.feature.browse.state.SourceSearchLists
 import eu.kanade.tachiyomi.feature.browse.state.SourceUiState
 import eu.kanade.tachiyomi.feature.browse.state.TriStateValue
@@ -279,7 +283,7 @@ class SourceContentTest {
         val events = mutableListOf<SourceEvent>()
         val failed = LOADED.copy(catalog = LOADED.catalog?.copy(load = CatalogLoad.Failed(page = 2, message = "")))
 
-        show(failed.copy(display = SourceDisplay(isList = true)), onEvent = { events += it })
+        show(failed.copy(display = SourceDisplay(layout = SourceLayout.LIST)), onEvent = { events += it })
         composeRule.onNodeWithTag(SOURCE_PAGE_RETRY_TAG).performClick()
 
         assertEquals(listOf<SourceEvent>(SourceEvent.RetryRequested), events)
@@ -310,7 +314,7 @@ class SourceContentTest {
         show(LOADED)
         composeRule.onNodeWithTag(SOURCE_MORE_TAG).performClick()
 
-        composeRule.onNodeWithText("Show as list").assertIsDisplayed()
+        composeRule.onNodeWithText("Format").assertIsDisplayed()
         composeRule.onNodeWithText("Settings").assertIsDisplayed()
         composeRule.onNodeWithTag(SOURCE_SAVE_SEARCH_TAG).assertDoesNotExist()
         composeRule.onNodeWithTag(SOURCE_SAVED_SEARCHES_TAG).assertDoesNotExist()
@@ -325,6 +329,25 @@ class SourceContentTest {
         composeRule.onNodeWithTag(SOURCE_SAVE_SEARCH_TAG).performClick()
 
         assertEquals(listOf<SourceEvent>(SourceEvent.SaveSearchOpened), events)
+    }
+
+    @Test
+    fun `the menu picks a layout for the source and goes back to the library's`() {
+        val events = mutableListOf<SourceEvent>()
+
+        show(LOADED.copy(display = SourceDisplay(ownLayout = SourceLayout.COMPACT)), onEvent = { events += it })
+
+        listOf(SourceLayout.LIST, null).forEach { layout ->
+            composeRule.onNodeWithTag(SOURCE_MORE_TAG).performClick()
+            composeRule.onNodeWithTag(SOURCE_LAYOUT_TAG).performClick()
+            composeRule.onNodeWithTag(sourceLayoutTag(SourceLayout.COMPACT)).assertIsSelected()
+            composeRule.onNodeWithTag(sourceLayoutTag(layout)).performClick()
+        }
+
+        assertEquals(
+            listOf<SourceEvent>(SourceEvent.LayoutPicked(SourceLayout.LIST), SourceEvent.LayoutPicked(null)),
+            events,
+        )
     }
 
     @Test

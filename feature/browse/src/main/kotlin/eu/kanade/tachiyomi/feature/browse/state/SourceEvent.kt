@@ -35,7 +35,10 @@ sealed interface SourceEvent {
 
     data object RetryRequested : Results
 
-    data object DisplayModeToggled : Results
+    /** The [layout] for this source alone, or the library's when it is null. */
+    data class LayoutPicked(
+        val layout: SourceLayout?,
+    ) : Results
 
     /** The source's site opened in the WebView, from the top bar or from a failed page. */
     data object WebViewOpened : WebView

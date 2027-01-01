@@ -6,18 +6,20 @@ import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import eu.kanade.tachiyomi.feature.browse.components.BROWSE_SEARCH_TAG
-import eu.kanade.tachiyomi.feature.browse.components.SOURCE_DISPLAY_TAG
 import eu.kanade.tachiyomi.feature.browse.components.SOURCE_FILTER_APPLY_TAG
 import eu.kanade.tachiyomi.feature.browse.components.SOURCE_FILTER_TAG
 import eu.kanade.tachiyomi.feature.browse.components.SOURCE_LATEST_TAG
+import eu.kanade.tachiyomi.feature.browse.components.SOURCE_LAYOUT_TAG
 import eu.kanade.tachiyomi.feature.browse.components.SOURCE_MENU_PIN_TAG
 import eu.kanade.tachiyomi.feature.browse.components.SOURCE_MORE_TAG
 import eu.kanade.tachiyomi.feature.browse.components.SOURCE_RESULTS_TAG
 import eu.kanade.tachiyomi.feature.browse.components.SOURCE_SEARCH_TAG
+import eu.kanade.tachiyomi.feature.browse.components.sourceLayoutTag
 import eu.kanade.tachiyomi.feature.browse.screens.BROWSE_FILTER_TAG
 import eu.kanade.tachiyomi.feature.browse.screens.BROWSE_LANGUAGES_TAG
 import eu.kanade.tachiyomi.feature.browse.screens.SOURCES_FILTER_LIST_TAG
 import eu.kanade.tachiyomi.feature.browse.screens.browseSourceTag
+import eu.kanade.tachiyomi.feature.browse.state.SourceLayout
 import org.junit.Test
 
 internal class BrowseMotionTest : MotionTest() {
@@ -71,11 +73,13 @@ internal class BrowseMotionTest : MotionTest() {
             tap(hasContentDescription("Aventura", substring = true) or hasText("Aventura"))
             tap(hasTestTag(SOURCE_FILTER_APPLY_TAG), then = 1_300)
 
-            step("Mostrar em lista")
-            tap(hasTestTag(SOURCE_MORE_TAG))
-            tap(hasTestTag(SOURCE_DISPLAY_TAG))
-            tap(hasTestTag(SOURCE_MORE_TAG))
-            tap(hasTestTag(SOURCE_DISPLAY_TAG))
+            step("Trocar o formato")
+
+            listOf(SourceLayout.LIST, SourceLayout.COMPACT, null).forEach { layout ->
+                tap(hasTestTag(SOURCE_MORE_TAG))
+                tap(hasTestTag(SOURCE_LAYOUT_TAG))
+                tap(hasTestTag(sourceLayoutTag(layout)))
+            }
 
             step("Pesquisar na fonte")
             tap(hasTestTag(SOURCE_SEARCH_TAG))

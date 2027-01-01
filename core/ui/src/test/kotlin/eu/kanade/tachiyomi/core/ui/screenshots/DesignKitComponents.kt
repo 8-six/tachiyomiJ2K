@@ -39,6 +39,7 @@ import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.rememberVectorPainter
@@ -166,7 +167,9 @@ import eu.kanade.tachiyomi.core.ui.components.rememberTachiDrawerState
 import eu.kanade.tachiyomi.core.ui.components.tachiCard
 import eu.kanade.tachiyomi.core.ui.components.tachiCardColor
 import eu.kanade.tachiyomi.core.ui.components.tachiItemColors
+import eu.kanade.tachiyomi.core.ui.cover.CoverCaption
 import eu.kanade.tachiyomi.core.ui.cover.CoverImage
+import eu.kanade.tachiyomi.core.ui.cover.CoverTitle
 import eu.kanade.tachiyomi.domain.download.ChapterDownload
 import eu.kanade.tachiyomi.domain.download.ChapterDownloadStatus
 
@@ -350,6 +353,27 @@ internal fun CoverSection() {
                 shape = MaterialTheme.shapes.small,
             )
             SmallCover()
+        }
+
+        SpecimenRow("CoverTitle, CoverCaption") {
+            Box {
+                CoverImage(
+                    model = cover,
+                    contentDescription = null,
+                    modifier = Modifier.size(width = CoverWidth, height = CoverHeight),
+                    crossfadeMillis = 0,
+                )
+                CoverTitle(
+                    title = "Blue Period",
+                    author = "Tsubasa Yamaguchi",
+                    modifier = Modifier.width(CoverWidth).align(Alignment.BottomStart),
+                )
+            }
+
+            Column(modifier = Modifier.width(CoverWidth)) {
+                CoverCaption(title = "Blue Period", author = "Tsubasa Yamaguchi")
+                CoverCaption(title = "A title that takes two lines", author = "Left out")
+            }
         }
 
         SpecimenRow("TachiCoverLabel, TachiCoverBadge with TachiCoverBadgeText") {

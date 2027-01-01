@@ -16,6 +16,7 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
 import eu.kanade.tachiyomi.core.designsystem.theme.ThemeDensity
+import eu.kanade.tachiyomi.core.designsystem.theme.scaled
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
@@ -32,11 +33,15 @@ class PickMarkTest {
     val composeRule = createComposeRule()
 
     @Test
-    fun `the picked mark keeps its 24 dp badge and 8 dp corner room in every density`() {
+    fun `the picked mark keeps its 24 dp badge in the corner of the cover in every density`() {
+        val tilePaddings = mutableMapOf<ThemeDensity, Float>()
+
         composeRule.setContent {
             Column {
                 ThemeDensity.entries.forEach { density ->
                     TachiTheme(density = density, dynamicColor = false) {
+                        tilePaddings[density] = scaled(TilePadding).value
+
                         Box(
                             modifier =
                                 Modifier
@@ -52,11 +57,11 @@ class PickMarkTest {
         }
 
         val background = Color.Black.toArgb()
-        val cornerRoom = TILE_PADDING + MARK_PADDING
 
         ThemeDensity.entries.forEach { density ->
             val pixels = composeRule.onNodeWithTag(density.name).captureToImage().toPixelMap()
             val scale = pixels.width / TILE_WIDTH
+            val cornerRoom = tilePaddings.getValue(density) + MARK_PADDING
             val centerX = ((TILE_WIDTH - cornerRoom - MARK_SIZE / 2f) * scale).toInt()
             val centerY = ((cornerRoom + MARK_SIZE / 2f) * scale).toInt()
             val horizontal = pixels.horizontalRunAt(x = centerX, y = centerY, background = background)
@@ -72,7 +77,6 @@ class PickMarkTest {
     private companion object {
         const val TILE_WIDTH = 100f
         const val TILE_HEIGHT = 140f
-        const val TILE_PADDING = 4f
         const val MARK_PADDING = 4f
         const val MARK_SIZE = 24f
         const val TOLERANCE = 0.75f

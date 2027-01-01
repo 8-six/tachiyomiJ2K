@@ -68,8 +68,11 @@
     <string name="source_popular">Popular</string>
     <!-- %1$s: name of the source. -->
     <string name="source_search_hint">Search %1$s</string>
-    <string name="source_display_list">Show as list</string>
-    <string name="source_display_grid">Show as grid</string>
+    <string name="source_layout">Format</string>
+    <string name="source_layout_library">Use the library\'s</string>
+    <string name="source_layout_comfortable">Comfortable</string>
+    <string name="source_layout_compact">Compact</string>
+    <string name="source_layout_list">List</string>
     <string name="source_unavailable">This source is not installed</string>
     <string name="source_load_failed">This source could not be loaded</string>
     <string name="source_page_failed">The next page could not be loaded</string>

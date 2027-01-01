@@ -1,4 +1,4 @@
-package eu.kanade.tachiyomi.feature.library.components
+package eu.kanade.tachiyomi.core.ui.cover
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -19,23 +19,26 @@ import androidx.compose.ui.unit.em
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiCoverOverlay
 import eu.kanade.tachiyomi.core.designsystem.theme.scaled
 
-private const val COMPACT_AUTHOR_ALPHA = 0.7f
+private const val AUTHOR_ALPHA = 0.7f
 
 // The app's author line under the labelMedium title sits 15% below the title's size on the compact cover.
-private const val COMPACT_AUTHOR_SIZE = 0.85f
-private const val COMPACT_TITLE_LINES = 2
-private const val COMPACT_TITLE_WITH_AUTHOR_LINES = 3
-private val CompactTitlePadding = 8.dp
+private const val AUTHOR_SIZE = 0.85f
+private const val TITLE_LINES = 2
+private const val TITLE_WITH_AUTHOR_LINES = 3
+private val TitlePadding = 8.dp
 private val ScrimTopPadding = 24.dp
 
-// The scrim spans the cover; only the text keeps the [endClearance] free for the play button.
+/**
+ * The title over the foot of a cover, on a scrim as wide as it, and the [author] under it when one is given. The text
+ * keeps the [endClearance] free for what stands in the cover's corner.
+ */
 @Suppress("ktlint:tachi:fixed-gap") // The scrim is drawn on a cover.
 @Composable
-internal fun CompactTitle(
+fun CoverTitle(
     title: String,
-    author: String?,
-    endClearance: Dp,
     modifier: Modifier = Modifier,
+    author: String? = null,
+    endClearance: Dp = 0.dp,
 ) {
     val labelStyle = MaterialTheme.typography.labelMedium
     val style = remember(labelStyle) { labelStyle.copy(shadow = TachiCoverOverlay.TextShadow) }
@@ -44,9 +47,9 @@ internal fun CompactTitle(
             .fillMaxWidth()
             .background(TachiCoverOverlay.Scrim)
             .padding(
-                start = scaled(CompactTitlePadding),
-                end = scaled(CompactTitlePadding) + endClearance,
-                bottom = scaled(CompactTitlePadding),
+                start = scaled(TitlePadding),
+                end = scaled(TitlePadding) + endClearance,
+                bottom = scaled(TitlePadding),
                 top = ScrimTopPadding,
             )
 
@@ -56,7 +59,7 @@ internal fun CompactTitle(
             text = title,
             style = style,
             color = TachiCoverOverlay.Text,
-            maxLines = COMPACT_TITLE_LINES,
+            maxLines = TITLE_LINES,
             overflow = TextOverflow.Ellipsis,
             modifier = placed,
         )
@@ -67,7 +70,7 @@ internal fun CompactTitle(
             text = text,
             style = style,
             color = TachiCoverOverlay.Text,
-            maxLines = COMPACT_TITLE_WITH_AUTHOR_LINES,
+            maxLines = TITLE_WITH_AUTHOR_LINES,
             overflow = TextOverflow.Ellipsis,
             modifier = placed,
         )
@@ -83,8 +86,8 @@ private fun titleAndAuthor(
         append('\n')
         withStyle(
             SpanStyle(
-                color = TachiCoverOverlay.Text.copy(alpha = COMPACT_AUTHOR_ALPHA),
-                fontSize = COMPACT_AUTHOR_SIZE.em,
+                color = TachiCoverOverlay.Text.copy(alpha = AUTHOR_ALPHA),
+                fontSize = AUTHOR_SIZE.em,
             ),
         ) {
             append(author)

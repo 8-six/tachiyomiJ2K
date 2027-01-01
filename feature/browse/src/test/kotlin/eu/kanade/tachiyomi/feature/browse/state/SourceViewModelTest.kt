@@ -547,14 +547,35 @@ class SourceViewModelTest {
         }
 
     @Test
-    fun `the display follows the browse and library settings`() =
+    fun `a source shows its works as the library does until it gets a layout of its own`() =
         withViewModel { fixture, viewModel ->
-            viewModel.onEvent(SourceEvent.DisplayModeToggled)
-            fixture.preferences.libraryLayout().set(1)
-            advanceUntilIdle()
+            val preferences = fixture.preferences
 
-            assertTrue(viewModel.state.value.display.isList)
-            assertTrue(viewModel.state.value.display.isCompactGrid)
+            preferences.libraryLayout().set(SourceLayout.COMPACT.storedValue)
+            advanceUntilIdle()
+            assertEquals(SourceLayout.COMPACT, viewModel.state.value.display.layout)
+
+            viewModel.onEvent(SourceEvent.LayoutPicked(SourceLayout.LIST))
+            advanceUntilIdle()
+            assertEquals(SourceLayout.LIST, viewModel.state.value.display.layout)
+
+            viewModel.onEvent(SourceEvent.LayoutPicked(null))
+            advanceUntilIdle()
+            assertEquals(SourceLayout.COMPACT, viewModel.state.value.display.layout)
+        }
+
+    @Test
+    fun `a layout picked for one source leaves the others alone`() =
+        withViewModel { fixture, viewModel ->
+            val preference = fixture.preferences.sourceLayouts()
+
+            preference.set(encodeSourceLayouts(mapOf(OTHER_SOURCE_ID to SourceLayout.COMPACT)))
+            viewModel.onEvent(SourceEvent.LayoutPicked(SourceLayout.LIST))
+
+            val stored = decodeSourceLayouts(preference.get())
+
+            assertEquals(SourceLayout.COMPACT, stored[OTHER_SOURCE_ID])
+            assertEquals(2, stored.size)
         }
 
     @Test

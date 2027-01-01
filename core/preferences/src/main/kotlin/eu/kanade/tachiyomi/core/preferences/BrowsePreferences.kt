@@ -4,7 +4,11 @@ package eu.kanade.tachiyomi.core.preferences
 
 @Suppress("ComplexInterface") // J2K groups these preference accessors in one interface.
 interface BrowsePreferences {
+    /** J2K's list of every source. Here a source follows the library, or [sourceLayouts]; kept for backups. */
     fun browseAsList(): Preference<Boolean>
+
+    /** The sources that do not show their works as the library does: one `id<TAB>layout` line for each. */
+    fun sourceLayouts(): Preference<String>
 
     fun enabledLanguages(): Preference<Set<String>>
 

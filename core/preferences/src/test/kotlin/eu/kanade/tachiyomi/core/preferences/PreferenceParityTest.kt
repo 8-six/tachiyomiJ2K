@@ -53,8 +53,8 @@ class PreferenceParityTest {
                 Preferences(store, PreferenceDefaults(isDynamicColorAvailable = dynamicColor))
             val entries = j2kParityEntries(expectedTheme)
 
-            assertEquals(282, entries.size)
-            assertEquals(282, entries.map { it.key }.toSet().size)
+            assertEquals(283, entries.size)
+            assertEquals(283, entries.map { it.key }.toSet().size)
             assertTrue(constantKeys.all { key -> entries.any { it.key == key } })
 
             for (entry in entries) {

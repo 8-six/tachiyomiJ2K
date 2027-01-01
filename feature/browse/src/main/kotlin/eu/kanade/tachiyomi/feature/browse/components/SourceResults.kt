@@ -1,5 +1,7 @@
 package eu.kanade.tachiyomi.feature.browse.components
 
+import android.annotation.SuppressLint
+import androidx.compose.animation.AnimatedContent
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.PaddingValues
@@ -9,6 +11,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.grid.GridItemSpan
+import androidx.compose.foundation.lazy.grid.LazyGridItemScope
 import androidx.compose.foundation.lazy.grid.LazyGridState
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
@@ -20,18 +23,22 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.ReadOnlyComposable
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.snapshotFlow
+import androidx.compose.runtime.snapshots.Snapshot
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import eu.kanade.tachiyomi.core.designsystem.theme.LocalReduceMotion
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
 import eu.kanade.tachiyomi.core.designsystem.theme.scaled
+import eu.kanade.tachiyomi.core.designsystem.theme.tachiFadeThrough
 import eu.kanade.tachiyomi.core.ui.components.TachiGridCells
 import eu.kanade.tachiyomi.core.ui.components.TachiLoadingIndicator
 import eu.kanade.tachiyomi.core.ui.components.TachiTextButton
@@ -39,6 +46,7 @@ import eu.kanade.tachiyomi.core.ui.components.tachiCardRow
 import eu.kanade.tachiyomi.domain.catalog.CatalogItem
 import eu.kanade.tachiyomi.domain.catalog.CatalogLoad
 import eu.kanade.tachiyomi.feature.browse.R
+import eu.kanade.tachiyomi.feature.browse.state.SourceDisplay
 import eu.kanade.tachiyomi.feature.browse.state.SourceEvent
 import eu.kanade.tachiyomi.feature.browse.state.SourceUiState
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -71,28 +79,66 @@ internal fun SourceResults(
     contentPadding: PaddingValues,
     modifier: Modifier = Modifier,
 ) {
-    val gridState = rememberLazyGridState()
-    val display = state.display
+    val isReduced = LocalReduceMotion.current
+    val shownScroll = remember { ShownScroll() }
+
+    // A grid and a list have nothing in common to glide between, so one leaves before the other comes, as in the
+    // library.
+    AnimatedContent(
+        targetState = state.display,
+        modifier = modifier,
+        transitionSpec = { tachiFadeThrough(isReduced) },
+        contentKey = { display -> display.isList },
+        label = "source layout",
+    ) { display ->
+        val scroll = rememberContinuedScroll(shownScroll)
+
+        NextPageTrigger(gridState = scroll, state = state, onEvent = onEvent)
+        ResultsGrid(
+            state = state,
+            display = display,
+            scroll = scroll,
+            onEvent = onEvent,
+            contentPadding = contentPadding,
+        )
+    }
+}
+
+private class ShownScroll {
+    var state: LazyGridState? = null
+}
+
+// A new layout opens at the work that was on top of the one before it.
+@Composable
+private fun rememberContinuedScroll(shown: ShownScroll): LazyGridState {
+    val first = remember { Snapshot.withoutReadObservation { shown.state?.firstVisibleItemIndex ?: 0 } }
+    val scroll = rememberLazyGridState(initialFirstVisibleItemIndex = first)
+
+    SideEffect(scroll) { shown.state = scroll }
+
+    return scroll
+}
+
+@Suppress("LongParameterList") // The page, how it shows, and where it is.
+@Composable
+private fun ResultsGrid(
+    state: SourceUiState,
+    display: SourceDisplay,
+    scroll: LazyGridState,
+    onEvent: (SourceEvent) -> Unit,
+    contentPadding: PaddingValues,
+) {
     val duplicateKeys = state.duplicateKeys
     val onClick = remember(onEvent) { { item: CatalogItem -> onEvent(SourceEvent.EntryClicked(item)) } }
     val onLongClick = remember(onEvent) { { item: CatalogItem -> onEvent(SourceEvent.EntryLongClicked(item)) } }
 
-    NextPageTrigger(gridState = gridState, state = state, onEvent = onEvent)
-
-    BoxWithConstraints(modifier = modifier) {
+    BoxWithConstraints {
         val columns =
-            if (display.isList) {
-                1
-            } else {
-                sourceGridColumns(
-                    widthDp = maxWidth.value,
-                    gridSize = display.gridSize,
-                )
-            }
+            if (display.isList) 1 else sourceGridColumns(widthDp = maxWidth.value, gridSize = display.gridSize)
 
         LazyVerticalGrid(
             columns = TachiGridCells(columns),
-            state = gridState,
+            state = scroll,
             contentPadding = contentPadding,
             modifier =
                 Modifier
@@ -101,7 +147,7 @@ internal fun SourceResults(
                     .testTag(SOURCE_RESULTS_TAG),
         ) {
             itemsIndexed(items = state.entries, key = { _, entry -> entry.item.key.path }) { index, entry ->
-                val itemModifier = Modifier.testTag(sourceEntryTag(entry.item.key.path))
+                val itemModifier = tileMotion().testTag(sourceEntryTag(entry.item.key.path))
 
                 if (display.isList) {
                     SourceListItem(
@@ -133,6 +179,13 @@ internal fun SourceResults(
         }
     }
 }
+
+// The works glide to their places when the number of columns changes, or one of them comes or goes.
+@SuppressLint("ModifierFactoryExtensionFunction") // The animation belongs to the scope of the item.
+@Composable
+@ReadOnlyComposable
+private fun LazyGridItemScope.tileMotion(): Modifier =
+    if (LocalReduceMotion.current) Modifier else Modifier.animateItem(fadeOutSpec = null)
 
 // The covers, not their tiles, stand at the screen's margin.
 @Composable

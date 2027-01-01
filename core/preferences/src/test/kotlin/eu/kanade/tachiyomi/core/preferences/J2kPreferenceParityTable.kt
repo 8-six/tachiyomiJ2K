@@ -267,6 +267,7 @@ fun j2kParityEntries(expectedThemeDefault: String): List<ParityEntry> =
         // J2K stores JSON; absent default is the empty list represented as "[]".
         ParityEntry("saved_searches", ParityType.STRING, "[]") { it.savedSearches() },
         ParityEntry("local_source_folders", ParityType.STRING, "") { it.localSourceFolders() },
+        ParityEntry("source_layouts", ParityType.STRING, "") { it.sourceLayouts() },
         ParityEntry("toggled_extension_groups", ParityType.STRING_SET, emptySet<String>()) {
             it.toggledExtensionGroups()
         },

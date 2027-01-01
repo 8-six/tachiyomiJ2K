@@ -12,6 +12,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import eu.kanade.tachiyomi.core.designsystem.theme.scaled
 import eu.kanade.tachiyomi.core.ui.components.TachiCoverLabel
 import eu.kanade.tachiyomi.core.ui.components.TachiSelectionMark
 import eu.kanade.tachiyomi.core.ui.components.coverBadgeOverhang
@@ -35,16 +36,16 @@ internal fun BoxScope.PickMark(
             modifier =
                 Modifier
                     .align(Alignment.TopCenter)
-                    .padding(TilePadding)
+                    .padding(scaled(TilePadding))
                     .fillMaxWidth()
                     .aspectRatio(COVER_ASPECT)
                     .border(width = PickedOutline, color = colors.primary, shape = MaterialTheme.shapes.medium),
         )
-        TachiSelectionMark(modifier = Modifier.align(Alignment.TopEnd).padding(TilePadding + MarkPadding))
+        TachiSelectionMark(modifier = Modifier.align(Alignment.TopEnd).padding(scaled(TilePadding) + MarkPadding))
     } else if (isMerged) {
         TachiCoverLabel(
             text = stringResource(if (isBase) R.string.global_search_merge_base else R.string.global_search_merged),
-            modifier = Modifier.align(Alignment.TopStart).padding(TilePadding).coverBadgeOverhang(),
+            modifier = Modifier.align(Alignment.TopStart).padding(scaled(TilePadding)).coverBadgeOverhang(),
         )
     }
 }

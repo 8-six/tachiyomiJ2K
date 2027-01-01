@@ -8,6 +8,8 @@ internal class DefaultBrowsePreferences(
 ) : BrowsePreferences {
     override fun browseAsList(): Preference<Boolean> = store.getBoolean(PreferenceKeys.CATALOGUE_AS_LIST, false)
 
+    override fun sourceLayouts(): Preference<String> = store.getString(key = "source_layouts", defaultValue = "")
+
     override fun enabledLanguages(): Preference<Set<String>> =
         store.getStringSet(
             PreferenceKeys.ENABLED_LANGUAGES,

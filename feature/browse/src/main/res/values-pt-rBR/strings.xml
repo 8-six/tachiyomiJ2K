@@ -71,8 +71,11 @@
     </plurals>
     <string name="source_popular">Populares</string>
     <string name="source_search_hint">Pesquisar em %1$s</string>
-    <string name="source_display_list">Mostrar em lista</string>
-    <string name="source_display_grid">Mostrar em grade</string>
+    <string name="source_layout">Formato</string>
+    <string name="source_layout_library">Usar o da Biblioteca</string>
+    <string name="source_layout_comfortable">Confortável</string>
+    <string name="source_layout_compact">Compacta</string>
+    <string name="source_layout_list">Lista</string>
     <string name="source_unavailable">Esta fonte não está instalada</string>
     <string name="source_load_failed">Não foi possível carregar esta fonte</string>
     <string name="source_page_failed">Não foi possível carregar a próxima página</string>

@@ -34,18 +34,20 @@ import androidx.compose.ui.semantics.role
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import eu.kanade.tachiyomi.core.designsystem.theme.TachiCoverOverlay
 import eu.kanade.tachiyomi.core.designsystem.theme.scaled
 import eu.kanade.tachiyomi.core.ui.components.TachiCoverLabel
 import eu.kanade.tachiyomi.core.ui.components.TachiWorkRow
 import eu.kanade.tachiyomi.core.ui.components.coverBadgeOverhang
+import eu.kanade.tachiyomi.core.ui.cover.CoverCaption
 import eu.kanade.tachiyomi.core.ui.cover.CoverImage
+import eu.kanade.tachiyomi.core.ui.cover.CoverTitle
 import eu.kanade.tachiyomi.core.ui.cover.sourceCover
 import eu.kanade.tachiyomi.core.ui.cover.underCover
 import eu.kanade.tachiyomi.domain.catalog.CatalogEntry
 import eu.kanade.tachiyomi.domain.catalog.CatalogItem
 import eu.kanade.tachiyomi.feature.browse.R
 import eu.kanade.tachiyomi.feature.browse.state.SourceDisplay
+import eu.kanade.tachiyomi.feature.browse.state.SourceLayout
 
 // J2K's uniform cover is 15 wide by 22 tall, and it dims the cover of a work already in the library.
 internal const val COVER_ASPECT = 15f / 22f
@@ -53,14 +55,13 @@ private const val IN_LIBRARY_ALPHA = 0.34f
 private const val TITLE_LINES = 2
 private const val BEHIND_TITLE_LINES = 3
 
-/** The room around a cover and its title, inside the press. */
-internal val TilePadding = 4.dp
+/** Half the room between two covers, as in the library: the tile keeps it around itself, inside the press. */
+internal val TilePadding = 6.dp
 private val OverlayPadding = 4.dp
-private val ScrimTopPadding = 24.dp
 private val OutlineWidth = 1.dp
 
-/** A result in J2K's compact or comfortable grid: the cover, the title, and the In library badge. */
-@Suppress("ktlint:tachi:fixed-gap", "LongParameterList") // The scrim on a cover; two screens share this item.
+/** A result in one of the library's grids: the cover, the title, and the In library badge. */
+@Suppress("LongParameterList") // Two screens share this item.
 @Composable
 internal fun SourceGridItem(
     entry: CatalogEntry,
@@ -83,43 +84,31 @@ internal fun SourceGridItem(
             isDuplicate = isDuplicate,
             shape = MaterialTheme.shapes.medium,
             isOutlined = display.isOutlined,
-            isTitleBehind = !display.isCompactGrid,
+            isTitleBehind = display.layout != SourceLayout.COMPACT,
             modifier = Modifier.fillMaxWidth().aspectRatio(COVER_ASPECT),
         ) {
-            if (display.isCompactGrid) {
-                Text(
-                    text = entry.item.title,
-                    style = MaterialTheme.typography.labelMedium.copy(shadow = TachiCoverOverlay.TextShadow),
-                    color = TachiCoverOverlay.Text,
-                    maxLines = TITLE_LINES,
-                    overflow = TextOverflow.Ellipsis,
-                    modifier =
-                        Modifier
-                            .align(Alignment.BottomStart)
-                            .fillMaxWidth()
-                            .background(TachiCoverOverlay.Scrim)
-                            .padding(
-                                start = OverlayPadding,
-                                end = OverlayPadding,
-                                bottom = OverlayPadding,
-                                top = ScrimTopPadding,
-                            ),
+            if (display.layout == SourceLayout.COMPACT) {
+                CoverTitle(
+                    title = entry.item.title,
+                    author = entry.item.authorText().takeIf { display.isCompactAuthorShown },
+                    modifier = Modifier.align(Alignment.BottomStart),
                 )
             }
         }
 
-        if (!display.isCompactGrid) {
-            Text(
-                text = entry.item.title,
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurface,
-                maxLines = titleLines,
-                overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.padding(top = scaled(TilePadding)),
+        if (display.layout == SourceLayout.COMFORTABLE) {
+            CoverCaption(
+                title = entry.item.title,
+                // A shelf keeps one line under each cover.
+                author = entry.item.authorText().takeIf { titleLines > 1 },
+                titleLines = titleLines,
             )
         }
     }
 }
+
+// The author and the artist, named once when they are the same.
+private fun CatalogItem.authorText(): String? = listOfNotNull(author, artist).distinct().joinToString().ifBlank { null }
 
 /** A result in J2K's browse list: a small cover, the title and the author. */
 @Suppress("LongParameterList") // The duplicate badge comes from the screen's state, beside the entry.
@@ -132,8 +121,6 @@ internal fun SourceListItem(
     modifier: Modifier = Modifier,
     isDuplicate: Boolean = false,
 ) {
-    val author = listOfNotNull(entry.item.author, entry.item.artist).distinct().joinToString()
-
     TachiWorkRow(
         title = entry.item.title,
         cover = {
@@ -154,7 +141,7 @@ internal fun SourceListItem(
                 onLongClick = onLongClick,
             ),
         supportingContent =
-            author.takeIf { it.isNotBlank() }?.let { name ->
+            entry.item.authorText()?.let { name ->
                 { Text(text = name, maxLines = 1, overflow = TextOverflow.Ellipsis) }
             },
         trailingContent =

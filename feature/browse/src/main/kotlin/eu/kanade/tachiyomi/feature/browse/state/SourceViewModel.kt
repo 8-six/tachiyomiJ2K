@@ -90,7 +90,7 @@ class SourceViewModel(
             SourceEvent.SearchSubmitted -> submitSearch()
             SourceEvent.NextPageRequested -> page(CatalogEvent.NextPageRequested)
             SourceEvent.RetryRequested -> retry()
-            SourceEvent.DisplayModeToggled -> services.preferences.browseAsList().run { set(!get()) }
+            is SourceEvent.LayoutPicked -> pickLayout(event.layout)
         }
     }
 
@@ -418,26 +418,37 @@ class SourceViewModel(
         }
     }
 
+    private fun pickLayout(layout: SourceLayout?) {
+        val preference = services.preferences.sourceLayouts()
+        val others = decodeSourceLayouts(preference.get()) - sourceId
+
+        preference.set(encodeSourceLayouts(if (layout == null) others else others + (sourceId to layout)))
+    }
+
     private fun watchSettings() {
         val preferences = services.preferences
 
         viewModelScope.launch {
             combine(
-                flow = preferences.browseAsList().changes(),
-                flow2 = preferences.libraryLayout().changes(),
+                flow = preferences.libraryLayout().changes(),
+                flow2 = preferences.sourceLayouts().changes(),
                 flow3 = preferences.gridSize().changes(),
                 flow4 = preferences.outlineOnCovers().changes(),
                 flow5 = preferences.hideInLibraryItems().changes(),
-            ) { isList, layout, gridSize, isOutlined, isHidden ->
+            ) { libraryLayout, sourceLayouts, gridSize, isOutlined, isHidden ->
+                val own = decodeSourceLayouts(sourceLayouts)[sourceId]
+
                 SourceDisplay(
-                    isList = isList,
-                    isCompactGrid = layout == COMPACT_GRID,
+                    layout = SourceLayout.fromStored(libraryLayout).orOwn(own),
+                    ownLayout = own,
                     gridSize = gridSize,
                     isOutlined = isOutlined,
                     isInLibraryHidden = isHidden,
                 )
             }.combine(preferences.showDuplicateInLibraryItems().changes()) { display, isBadgeShown ->
                 display.copy(isDuplicateBadgeShown = isBadgeShown)
+            }.combine(preferences.compactGridAuthors().changes()) { display, isAuthorShown ->
+                display.copy(isCompactAuthorShown = isAuthorShown)
             }.collect { display -> _state.update { it.copy(display = display) } }
         }
 
@@ -462,9 +473,6 @@ class SourceViewModel(
     }
 
     private companion object {
-        /** J2K's `pref_display_mode_library` value of the compact grid. */
-        const val COMPACT_GRID = 1
-
         fun opened(
             sourceId: Long,
             catalog: SourceCatalog?,

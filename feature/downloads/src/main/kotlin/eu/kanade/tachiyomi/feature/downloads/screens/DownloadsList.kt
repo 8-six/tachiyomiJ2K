@@ -1,5 +1,6 @@
 package eu.kanade.tachiyomi.feature.downloads.screens
 
+import android.annotation.SuppressLint
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -22,6 +23,7 @@ import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.designsystem.theme.LocalTachiSpacing
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
 import eu.kanade.tachiyomi.core.designsystem.theme.scaled
+import eu.kanade.tachiyomi.core.ui.components.liftedCardShape
 import eu.kanade.tachiyomi.core.ui.components.tachiCardRow
 import eu.kanade.tachiyomi.core.ui.components.tachiRowMotion
 import eu.kanade.tachiyomi.feature.downloads.R
@@ -216,8 +218,7 @@ private fun LazyItemScope.QueuedSourceHeader(
         DownloadSourceHeader(
             source = source,
             modifier =
-                Modifier
-                    .downloadPlacement(rowKey = row.key, reorder = reorder, settled = tachiRowMotion())
+                placement(row = row, reorder = reorder)
                     .then(card)
                     .downloadMoveActions(row = row, labels = labels, onReorder = onReorder),
             handle = {
@@ -226,6 +227,19 @@ private fun LazyItemScope.QueuedSourceHeader(
         )
     }
 }
+
+@SuppressLint("ModifierFactoryExtensionFunction") // The animation belongs to the scope of the item.
+@Composable
+private fun LazyItemScope.placement(
+    row: DownloadReorderRow,
+    reorder: DownloadReorderState,
+): Modifier =
+    Modifier.downloadPlacement(
+        rowKey = row.key,
+        reorder = reorder,
+        lifted = liftedCardShape(),
+        settled = tachiRowMotion(),
+    )
 
 @Composable
 private fun LazyItemScope.QueuedChapterRow(
@@ -253,8 +267,7 @@ private fun LazyItemScope.QueuedChapterRow(
         kind = DownloadSectionKind.QUEUED,
         onEvent = onEvent,
         modifier =
-            Modifier
-                .downloadPlacement(rowKey = row.key, reorder = reorder, settled = tachiRowMotion())
+            placement(row = row, reorder = reorder)
                 .tachiCardRow(isFirst = false, isLast = isLast)
                 .downloadMoveActions(row = row, labels = labels, onReorder = onReorder),
         handle = {

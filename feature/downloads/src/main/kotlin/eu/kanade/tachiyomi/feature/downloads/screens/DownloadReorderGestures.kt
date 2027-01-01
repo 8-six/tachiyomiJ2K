@@ -17,6 +17,7 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
@@ -102,15 +103,17 @@ internal fun Modifier.downloadMoveActions(
     }
 }
 
-/** Lifts the dragged row above the others and keeps it under the finger; the others take [settled]. */
+/** Lifts the dragged row above the others with the shadow of [lifted], under the finger; the others take [settled]. */
 internal fun Modifier.downloadPlacement(
     rowKey: String,
     reorder: DownloadReorderState,
+    lifted: Shape,
     settled: Modifier,
 ): Modifier =
     if (reorder.draggedKey == rowKey) {
         zIndex(1f).graphicsLayer {
             translationY = reorder.translation()
+            shape = lifted
             shadowElevation = DragElevation.toPx()
         }
     } else {

@@ -53,6 +53,33 @@ class LibrarySelectionTest {
     }
 
     @Test
+    fun `a range between works of several groups is the shortest one and skips folded groups`() {
+        val works = state.sections.flatMap { section -> section.entries }
+
+        fun group(
+            name: String,
+            vararg indexes: Int,
+        ) = LibrarySection(key = LibraryGroupKey.Tag(name), entries = indexes.map(works::get))
+
+        val grouped =
+            state.copy(
+                sections =
+                    listOf(group("A", 0, 1), group("B", 4).copy(isCollapsed = true), group("C", 2, 3, 0)),
+            )
+        val ranged =
+            grouped
+                .reduce(LibraryEvent.EntrySelectionToggled(keys[0]))
+                .reduce(LibraryEvent.EntryRangeSelected(keys[3]))
+        val across =
+            grouped
+                .reduce(LibraryEvent.EntrySelectionToggled(keys[1]))
+                .reduce(LibraryEvent.EntryRangeSelected(keys[2]))
+
+        assertEquals(setOf(keys[0], keys[3]), ranged.selectedKeys)
+        assertEquals(setOf(keys[1], keys[2]), across.selectedKeys)
+    }
+
+    @Test
     fun `the section circle picks the whole section and then drops it`() {
         val section = LibraryGroupKey.Category(first)
         val picked = state.reduce(LibraryEvent.SectionSelectionToggled(section))

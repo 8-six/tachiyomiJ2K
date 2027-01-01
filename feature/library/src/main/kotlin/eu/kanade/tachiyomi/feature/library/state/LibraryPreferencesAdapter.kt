@@ -56,7 +56,6 @@ internal class LibraryPreferencesAdapter(
                 isCollapsedDynamicAtBottom = library.collapsedDynamicAtBottom().get(),
                 isLargeToolbar = preferences.useLargeToolbar().get(),
                 categoryJump = LibraryCategoryJump.fromStored(library.libraryCategoryJump().get()),
-                isCollapsedAsRow = library.collapsedCategoriesAsRow().get(),
             )
 
         return LibraryPreferenceSnapshot(
@@ -136,7 +135,6 @@ internal class LibraryPreferencesAdapter(
             preferences.smartScanlatorMerge(),
             preferences.useLargeToolbar(),
             preferences.libraryCategoryJump(),
-            preferences.collapsedCategoriesAsRow(),
         ).map { preference -> preference.changes().map { } }
 
     /** Makes the category that the reader chose to open the library on the one last seen. */
@@ -221,7 +219,6 @@ internal class LibraryPreferencesAdapter(
         library.showLibrarySearchSuggestions().set(settings.isShowingSearchSuggestions)
         library.collapsedDynamicAtBottom().set(settings.isCollapsedDynamicAtBottom)
         library.libraryCategoryJump().set(settings.categoryJump.ordinal)
-        library.collapsedCategoriesAsRow().set(settings.isCollapsedAsRow)
     }
 
     fun setCollapsedCategories(ids: Set<Long>) {

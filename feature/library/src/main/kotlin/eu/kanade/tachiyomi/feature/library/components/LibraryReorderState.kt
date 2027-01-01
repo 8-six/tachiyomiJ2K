@@ -11,6 +11,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.round
 import androidx.compose.ui.unit.toOffset
+import eu.kanade.tachiyomi.core.domain.WorkKey
 import eu.kanade.tachiyomi.core.ui.components.LocalBottomBarPadding
 import eu.kanade.tachiyomi.feature.library.state.LibraryEntryItem
 import eu.kanade.tachiyomi.feature.library.state.LibraryEvent
@@ -63,6 +64,9 @@ internal class LibraryReorderState(
     /** Set from the grid: a long press while entries are picked extends the pick and starts no drag. */
     var isSelecting: Boolean = false
 
+    /** A finger is down on the grid. A long press without one comes from a screen reader and drags nothing. */
+    var isPressed: Boolean = false
+
     private var drag by mutableStateOf<Drag?>(null)
     private var previews by mutableStateOf<Map<String, Preview>>(emptyMap())
     private var previewsBefore: Map<String, Preview> = emptyMap()
@@ -73,6 +77,10 @@ internal class LibraryReorderState(
 
     val isDragging: Boolean
         get() = drag != null
+
+    /** The work being dragged. */
+    val draggedKey: WorkKey?
+        get() = drag?.run { item.key }
 
     fun isDragged(itemKey: Any): Boolean = drag?.itemKey == itemKey
 

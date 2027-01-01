@@ -18,11 +18,6 @@ import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.CustomAccessibilityAction
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.customActions
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.designsystem.theme.scaled
 import eu.kanade.tachiyomi.core.ui.components.TachiSwipeRow
@@ -32,7 +27,8 @@ private val SwipeIconEdge = 24.dp
 
 /**
  * J2K's gesture on a category header: swipe it to the right to update that category. The header springs back each time,
- * since the swipe only asks for the action. To the left the swipe is the page's.
+ * since the swipe only asks for the action. To the left the swipe is the page's. A long press on the header does the
+ * same, which a screen reader offers.
  */
 @Composable
 internal fun LibrarySwipeHeader(
@@ -43,15 +39,13 @@ internal fun LibrarySwipeHeader(
 ) {
     val haptics = LocalHapticFeedback.current
     val currentUpdate by rememberUpdatedState(onUpdate)
-    val label = stringResource(R.string.library_swipe_refresh)
 
     TachiSwipeRow(
         onSwipe = {
             currentUpdate?.invoke()
             haptics.performHapticFeedback(HapticFeedbackType.LongPress)
         },
-        // The swipe has a spoken twin for screen readers.
-        modifier = modifier.semantics { customActions = listOfNotNull(onUpdate?.let { spokenAction(label, it) }) },
+        modifier = modifier,
         isEnabled = onUpdate != null,
         isEndToStartEnabled = false,
         isSpringingBack = true,
@@ -90,15 +84,6 @@ internal fun LibrarySwipeEntry(
         content = content,
     )
 }
-
-private fun spokenAction(
-    label: String,
-    run: () -> Unit,
-): CustomAccessibilityAction =
-    CustomAccessibilityAction(label) {
-        run()
-        true
-    }
 
 @Composable
 private fun SwipeIcon(

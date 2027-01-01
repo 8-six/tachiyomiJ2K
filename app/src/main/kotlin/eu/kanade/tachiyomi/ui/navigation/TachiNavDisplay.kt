@@ -14,7 +14,6 @@ import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateSetOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
@@ -65,7 +64,6 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.launch
 
 @Suppress("LongParameterList", "LongMethod") // Stable parameters; the shell kept in one place.
 @Composable
@@ -275,7 +273,6 @@ private fun EntryProviderScope<NavKey>.libraryEntry(
 ) {
     entry<LibraryRoute>(metadata = TabPageMetadata) {
         val libraryViewModel = viewModel { (graph as LibraryGraph).libraryViewModel }
-        val scope = rememberCoroutineScope()
 
         LaunchedEffect(libraryReloadEvents, libraryViewModel) {
             libraryReloadEvents.collect {
@@ -305,13 +302,6 @@ private fun EntryProviderScope<NavKey>.libraryEntry(
                 onSelectingChange(MainDestination.LIBRARY, isSelecting)
             },
             onSwipeToNext = { onDestinationSelect(MainDestination.RECENTS) },
-            onStartReading = { key ->
-                val entry = EntryRoute(sourceId = key.sourceId, path = key.path)
-
-                scope.launch {
-                    backStack.add(graph.nextChapterRoutes.routeFor(entry = entry) ?: entry)
-                }
-            },
             onGlobalSearch = { query -> backStack.add(GlobalSearchRoute(query)) },
         )
     }

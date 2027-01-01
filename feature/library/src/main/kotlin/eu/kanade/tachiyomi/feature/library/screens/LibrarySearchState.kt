@@ -56,6 +56,14 @@ internal fun rememberLibrarySearch(
     return remember(field) { LibrarySearchState(field) }
 }
 
+/** Whether the search is in use: the filters step aside then. */
+@Composable
+internal fun LibrarySearchState.isOpen(): Boolean {
+    val isFocused by interactionSource.collectIsFocusedAsState()
+
+    return isFocused || field.text.isNotEmpty()
+}
+
 /** The last searches and the shortcuts, over the library while the search is open and empty. */
 @Composable
 internal fun LibrarySearchStartHost(

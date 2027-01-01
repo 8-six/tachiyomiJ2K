@@ -46,6 +46,7 @@ import eu.kanade.tachiyomi.feature.library.categories.CategoriesViewModel
 import eu.kanade.tachiyomi.feature.library.components.LibraryCategoryButton
 import eu.kanade.tachiyomi.feature.library.components.LibraryCategoryChips
 import eu.kanade.tachiyomi.feature.library.components.LibraryFilterButton
+import eu.kanade.tachiyomi.feature.library.components.LibraryFilterRow
 import eu.kanade.tachiyomi.feature.library.components.LibraryGridActions
 import eu.kanade.tachiyomi.feature.library.components.LibraryGroupingChoice
 import eu.kanade.tachiyomi.feature.library.components.LibraryImportStatusBar
@@ -56,6 +57,7 @@ import eu.kanade.tachiyomi.feature.library.components.LibraryTopBar
 import eu.kanade.tachiyomi.feature.library.components.LibraryUpdateBar
 import eu.kanade.tachiyomi.feature.library.components.filterChoices
 import eu.kanade.tachiyomi.feature.library.components.isLibraryLargeToolbar
+import eu.kanade.tachiyomi.feature.library.components.librarySectionTitle
 import eu.kanade.tachiyomi.feature.library.components.libraryTopBarScrollBehavior
 import eu.kanade.tachiyomi.feature.library.components.previewEntry
 import eu.kanade.tachiyomi.feature.library.components.rememberLibraryScroller
@@ -66,6 +68,7 @@ import eu.kanade.tachiyomi.feature.library.state.LibraryImportStatus
 import eu.kanade.tachiyomi.feature.library.state.LibrarySection
 import eu.kanade.tachiyomi.feature.library.state.LibraryUiState
 import eu.kanade.tachiyomi.feature.library.state.LibraryViewModel
+import eu.kanade.tachiyomi.feature.library.state.isOneCategoryShown
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.emptyFlow
 
@@ -88,7 +91,6 @@ fun LibraryScreen(
     overflowItems: @Composable (onDismiss: () -> Unit) -> Unit = {},
     reselectEvents: Flow<Unit> = emptyFlow(),
     onGlobalSearch: (String) -> Unit = {},
-    onStartReading: (WorkKey) -> Unit = onEntryClick,
     /** A swipe over the library towards the page after it. */
     onSwipeToNext: () -> Unit = {},
     /** Whether works are picked: their actions then take the place of the tabs. */
@@ -119,11 +121,10 @@ fun LibraryScreen(
     val send: (LibraryEvent) -> Unit = viewModel::onEvent
     // Remembered, so a change of the state composes only what shows it.
     val onEvent =
-        remember(send, onMigrate, onStartReading) {
+        remember(send, onMigrate) {
             libraryNavigation(
                 send = send,
                 onMigrate = onMigrate,
-                onStartReading = onStartReading,
             )
         }
 
@@ -159,8 +160,7 @@ fun LibraryContent(
     onSwipeToNext: () -> Unit = {},
 ) {
     var sheet by rememberSaveable { mutableStateOf(LibrarySheet.NONE) }
-    var editedId by rememberSaveable { mutableStateOf<Long?>(null) }
-    val workTarget = remember { LibraryWorkTarget() }
+    var isFilterRowOpen by rememberSaveable { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
     val isLargeToolbar = isLibraryLargeToolbar(isEnabled = state.display.isLargeToolbar)
     val topBarScroll = libraryTopBarScrollBehavior(isLargeToolbar)
@@ -202,14 +202,25 @@ fun LibraryContent(
                     state = state,
                     search = search,
                     // J2K names the category on screen under the search hint whenever the list shows several.
-                    subtitle = jumps?.takeIf { state.display.isAllCategoriesShown }?.run { titles.getOrNull(current) },
+                    subtitle = jumps?.takeIf { !state.isOneCategoryShown() }?.run { titles.getOrNull(current) },
                     scrollBehavior = topBarScroll,
                     isLargeToolbar = isLargeToolbar,
                     onEvent = onEvent,
                     onEntryClick = onEntryClick,
                     onSheetOpen = { opened -> sheet = opened },
                     overflowItems = overflowItems,
-                    chips = { if (chips != null) LibraryCategoryChips(jumps = chips, onPick = jump) },
+                    chips = {
+                        LibraryFilterRow(
+                            isVisible = isFilterRowOpen && !search.isOpen(),
+                            choices = state.filterChoices(),
+                            onFilterChange = { filter -> onEvent(LibraryEvent.FilterChanged(filter)) },
+                            onReset = { onEvent(LibraryEvent.FilterReset) },
+                        )
+
+                        if (chips != null) LibraryCategoryChips(jumps = chips, onPick = jump)
+                    },
+                    isFilterRowOpen = isFilterRowOpen,
+                    onFilterRowToggle = { isFilterRowOpen = !isFilterRowOpen },
                 )
             },
             snackbarHost = {
@@ -235,12 +246,6 @@ fun LibraryContent(
                         LibraryGridActions(
                             onEvent = moves.onEvent,
                             onEntryClick = onEntryClick,
-                            onCategories = { key -> workTarget.open(key, LibraryWorkSheet.CATEGORIES) },
-                            onCategoryEdit = { id ->
-                                editedId = id
-                                sheet = LibrarySheet.CATEGORIES
-                            },
-                            onRemove = { key -> workTarget.open(key, LibraryWorkSheet.REMOVE) },
                             onSwipeToNext = onSwipeToNext,
                         ),
                     onBrowseClick = onBrowseClick,
@@ -262,13 +267,12 @@ fun LibraryContent(
     LibrarySheetHost(
         sheet = sheet,
         state = state,
-        editor = editor.copy(editedId = editedId),
+        editor = editor,
         onEvent = onEvent,
         onDismiss = { sheet = LibrarySheet.NONE },
         onSearchInsert = search::insert,
         gridWidthPx = scroller.gridWidthPx,
     )
-    LibraryWorkHost(target = workTarget, state = state, onEvent = onEvent)
     LibrarySelectionHost(state = state, onEvent = onEvent)
 }
 
@@ -316,6 +320,8 @@ private fun LibraryScreenTopBar(
     onSheetOpen: (LibrarySheet) -> Unit,
     overflowItems: @Composable (onDismiss: () -> Unit) -> Unit,
     chips: @Composable () -> Unit,
+    isFilterRowOpen: Boolean,
+    onFilterRowToggle: () -> Unit,
 ) {
     LibraryTopBar(
         title = stringResource(R.string.library_title),
@@ -359,8 +365,9 @@ private fun LibraryScreenTopBar(
                 )
             } else {
                 LibraryFilterButton(
-                    choices = state.filterChoices(),
-                    onFilterChange = { filter -> onEvent(LibraryEvent.FilterChanged(filter)) },
+                    isActive = state.filter.isActive,
+                    isOpen = isFilterRowOpen,
+                    onClick = onFilterRowToggle,
                     onReset = { onEvent(LibraryEvent.FilterReset) },
                 )
             }
@@ -379,31 +386,29 @@ internal fun LibraryUiState.groupingChoice(onEvent: (LibraryEvent) -> Unit): Lib
         onPick = { picked -> onEvent(LibraryEvent.GroupingChanged(picked)) },
     )
 
-// The one category the running update covers, or null for the whole library.
-private fun LibraryUiState.updatedCategoryName(): String? =
-    runningUpdate
-        ?.categoryIds
-        ?.takeIf { ids -> ids.isNotEmpty() }
-        ?.let { ids -> categories.singleOrNull { tab -> tab.ids.any { id -> id in ids } }?.name }
+// The one category or group the running update covers, or null for the whole library.
+@Composable
+private fun LibraryUiState.updatedCategoryName(): String? {
+    val update = runningUpdate ?: return null
 
-// The library's events: the ones that open another screen go to its callback, the rest to the ViewModel.
+    return if (update.keys.isEmpty()) {
+        categories.singleOrNull { tab -> tab.ids.any { id -> id in update.categoryIds } }?.name
+    } else {
+        sections
+            .firstOrNull { section -> section.entries.mapTo(mutableSetOf()) { entry -> entry.key } == update.keys }
+            ?.let { section -> librarySectionTitle(section.key, section.title) }
+    }
+}
+
+// The library's events: the one that opens another screen goes to its callback, the rest to the ViewModel.
 internal fun libraryNavigation(
     send: (LibraryEvent) -> Unit,
     onMigrate: (List<WorkKey>) -> Unit,
-    onStartReading: (WorkKey) -> Unit,
 ): (LibraryEvent) -> Unit =
     { event ->
-        if (event is LibraryEvent.NavigationEvent) {
-            when (event) {
-                is LibraryEvent.StartReadingClicked -> {
-                    onStartReading(event.key)
-                }
-
-                is LibraryEvent.MigrateClicked -> {
-                    send(LibraryEvent.SelectionCleared)
-                    onMigrate(event.keys)
-                }
-            }
+        if (event is LibraryEvent.MigrateClicked) {
+            send(LibraryEvent.SelectionCleared)
+            onMigrate(event.keys)
         } else {
             send(event)
         }

@@ -4,26 +4,26 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.SheetValue
 import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.SideEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import eu.kanade.tachiyomi.core.designsystem.theme.LocalReduceMotion
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
-import eu.kanade.tachiyomi.core.ui.components.TachiMenuPages
 import eu.kanade.tachiyomi.core.ui.components.TachiModalBottomSheet
 import eu.kanade.tachiyomi.core.ui.components.TachiTab
 import eu.kanade.tachiyomi.core.ui.components.TachiTabRow
+import eu.kanade.tachiyomi.domain.library.LibraryGrouping
 import eu.kanade.tachiyomi.feature.library.R
 import eu.kanade.tachiyomi.feature.library.categories.CategoriesEditor
 import eu.kanade.tachiyomi.feature.library.categories.CategoriesEvent
@@ -31,6 +31,7 @@ import eu.kanade.tachiyomi.feature.library.categories.CategoriesPage
 import eu.kanade.tachiyomi.feature.library.state.LibraryDisplaySettings
 import eu.kanade.tachiyomi.feature.library.state.LibraryEvent
 import eu.kanade.tachiyomi.feature.library.state.LibraryUiState
+import kotlinx.coroutines.launch
 
 const val LIBRARY_PANEL_TAG = "library_panel"
 
@@ -42,7 +43,6 @@ internal enum class LibraryPanelPage(
     val title: Int,
 ) {
     DISPLAY(R.string.library_display_tab),
-    BADGES(R.string.library_badges_tab),
     CATEGORIES(R.string.library_categories),
 }
 
@@ -64,16 +64,12 @@ internal fun LibraryPanel(
             enabledValues = setOf(SheetValue.Hidden, SheetValue.Expanded),
         )
 
-    var isEdited by rememberSaveable { mutableStateOf(false) }
-    // A menu that opened while the sheet still rises would rise with it.
-    val editedId = editor.editedId.takeIf { !isEdited && sheet.currentValue == SheetValue.Expanded }
-
     SideEffect(Unit) { editor.onEvent(CategoriesEvent.Opened) }
 
     TachiModalBottomSheet(onDismissRequest = onDismiss, sheetState = sheet) {
         LibraryPanelContent(
             state = state,
-            editor = editor.copy(editedId = editedId, onEdited = { isEdited = true }),
+            editor = editor,
             gridWidthPx = gridWidthPx,
             onEvent = onEvent,
             onDismiss = onDismiss,
@@ -93,36 +89,39 @@ internal fun LibraryPanelContent(
     onDismiss: () -> Unit = {},
     initialPage: LibraryPanelPage = LibraryPanelPage.DISPLAY,
 ) {
-    var page by rememberSaveable { mutableStateOf(initialPage) }
+    val pages = LibraryPanelPage.entries
+    val pager = rememberPagerState(initialPage = initialPage.ordinal) { pages.size }
+    val scope = rememberCoroutineScope()
+    val isReduced = LocalReduceMotion.current
     val changeDisplay = { display: LibraryDisplaySettings ->
         onEvent(LibraryEvent.DisplaySettingsChanged(display))
     }
 
     Column(modifier = modifier.testTag(LIBRARY_PANEL_TAG).navigationBarsPadding().height(PanelHeight)) {
-        TachiTabRow(selectedTabIndex = page.ordinal, containerColor = Color.Transparent) {
-            LibraryPanelPage.entries.forEach { tab ->
+        TachiTabRow(selectedTabIndex = pager.targetPage, containerColor = Color.Transparent) {
+            pages.forEach { tab ->
                 TachiTab(
-                    selected = tab == page,
-                    onClick = { page = tab },
+                    selected = tab.ordinal == pager.targetPage,
+                    onClick = {
+                        scope.launch {
+                            if (isReduced) {
+                                pager.scrollToPage(tab.ordinal)
+                            } else {
+                                pager.animateScrollToPage(tab.ordinal)
+                            }
+                        }
+                    },
                     label = stringResource(tab.title),
                 )
             }
         }
 
-        TachiMenuPages(page = page, modifier = Modifier.weight(1f)) { shown ->
-            when (shown) {
+        HorizontalPager(state = pager, modifier = Modifier.weight(1f)) { index ->
+            when (pages[index]) {
                 LibraryPanelPage.DISPLAY -> {
                     LibraryDisplayPage(
-                        display = state.display,
-                        gridWidthPx = gridWidthPx,
-                        onDisplayChange = changeDisplay,
-                        modifier = Modifier.fillMaxSize(),
-                    )
-                }
-
-                LibraryPanelPage.BADGES -> {
-                    LibraryBadgesPage(
                         state = state,
+                        gridWidthPx = gridWidthPx,
                         onEvent = onEvent,
                         onDisplayChange = changeDisplay,
                         modifier = Modifier.fillMaxSize(),
@@ -140,7 +139,11 @@ internal fun LibraryPanelContent(
                             onEvent(event)
                         },
                         settings = {
-                            LibraryJumpSettings(display = state.display, onDisplayChange = changeDisplay)
+                            LibraryJumpSettings(
+                                display = state.display,
+                                hasShowAll = state.grouping == LibraryGrouping.CATEGORY,
+                                onDisplayChange = changeDisplay,
+                            )
                         },
                         modifier = Modifier.fillMaxSize(),
                     )

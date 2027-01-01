@@ -10,7 +10,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
@@ -52,7 +51,6 @@ fun FilteredLibraryScreen(
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
     onMigrate: (List<WorkKey>) -> Unit = {},
-    onStartReading: (WorkKey) -> Unit = onEntryClick,
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
 
@@ -72,7 +70,6 @@ fun FilteredLibraryScreen(
             libraryNavigation(
                 send = viewModel::onEvent,
                 onMigrate = onMigrate,
-                onStartReading = onStartReading,
             ),
         editor = rememberCategoriesEditor(viewModel = categoriesViewModel, library = viewModel),
         onEntryClick = onEntryClick,
@@ -94,8 +91,6 @@ internal fun FilteredLibraryContent(
     editor: CategoriesEditor = CategoriesEditor(),
 ) {
     var sheet by rememberSaveable { mutableStateOf(LibrarySheet.NONE) }
-    var editedId by rememberSaveable { mutableStateOf<Long?>(null) }
-    val workTarget = remember { LibraryWorkTarget() }
     val scroller = rememberLibraryScroller()
     val jumpState = rememberLibraryJumpState(state = state, scroller = scroller)
     val moves = rememberLibraryMoveEvents(state = state, onEvent = onEvent)
@@ -131,12 +126,6 @@ internal fun FilteredLibraryContent(
                     LibraryGridActions(
                         onEvent = moves.onEvent,
                         onEntryClick = onEntryClick,
-                        onCategories = { key -> workTarget.open(key, LibraryWorkSheet.CATEGORIES) },
-                        onCategoryEdit = { id ->
-                            editedId = id
-                            sheet = LibrarySheet.CATEGORIES
-                        },
-                        onRemove = { key -> workTarget.open(key, LibraryWorkSheet.REMOVE) },
                     ),
                 searchField = rememberTextFieldState(),
                 modifier = Modifier.padding(padding),
@@ -147,12 +136,11 @@ internal fun FilteredLibraryContent(
     LibrarySheetHost(
         sheet = sheet,
         state = state,
-        editor = editor.copy(editedId = editedId),
+        editor = editor,
         onEvent = onEvent,
         onDismiss = { sheet = LibrarySheet.NONE },
         gridWidthPx = scroller.gridWidthPx,
     )
-    LibraryWorkHost(target = workTarget, state = state, onEvent = onEvent)
     LibrarySelectionHost(state = state, onEvent = onEvent)
 }
 

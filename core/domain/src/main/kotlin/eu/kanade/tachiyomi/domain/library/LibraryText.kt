@@ -51,6 +51,10 @@ internal object LibraryText {
         return trimmed.takeIf { it.isNotEmpty() }
     }
 
+    /** "slice of life" as "Slice Of Life"; a letter that is already a capital stays one. */
+    fun capitalizeWords(value: String): String =
+        value.split(" ").joinToString(" ") { word -> word.replaceFirstChar { char -> char.titlecase(Locale.ROOT) } }
+
     fun personNames(
         author: String?,
         artist: String?,

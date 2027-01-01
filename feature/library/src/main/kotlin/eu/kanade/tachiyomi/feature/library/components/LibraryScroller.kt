@@ -175,8 +175,6 @@ internal fun LibraryGridModel.scrollKind(): LibraryScrollKind =
  * the headers are hidden.
  */
 internal fun LibraryGridModel.headerIndexes(): List<Int> {
-    if (!isHeaderShown) return emptyList()
-
     var index = 0
 
     return sections.map { section ->

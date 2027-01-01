@@ -42,11 +42,6 @@ sealed interface LibraryEvent {
         val keys: List<WorkKey>,
     ) : NavigationEvent
 
-    /** "Continue" on a work: the screen opens the reader at its next unread chapter. */
-    data class StartReadingClicked(
-        val key: WorkKey,
-    ) : NavigationEvent
-
     /** The pull: updates the shown category, or the whole library while every category shows. */
     data object UpdateRequested : UpdateEvent
 

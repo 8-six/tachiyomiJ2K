@@ -19,5 +19,7 @@ internal object PreferenceNumbers {
     const val NOVEL_CUSTOM_BACKGROUND = -725_800
     const val CONCURRENT_DOWNLOADS = 5
     const val DEFAULT_CATEGORY = -2
-    const val GRID_SIZE = 1f
+
+    /** Two covers in a row on a phone. J2K starts with 1, which makes three. */
+    const val GRID_SIZE = 2f
 }

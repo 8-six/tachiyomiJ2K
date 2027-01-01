@@ -3,9 +3,7 @@ package eu.kanade.tachiyomi.feature.library.categories
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
 import eu.kanade.tachiyomi.feature.library.R
-import eu.kanade.tachiyomi.feature.library.components.LibraryFormats
-import eu.kanade.tachiyomi.feature.library.components.icon
-import eu.kanade.tachiyomi.feature.library.components.label
+import eu.kanade.tachiyomi.feature.library.components.LibraryFormat
 
 /** What this page offers for [row]. */
 @Composable
@@ -20,10 +18,10 @@ internal fun CategoryMenuPage.choice(
     return when (this) {
         CategoryMenuPage.FORMAT -> {
             CategoryChoice(
-                options = LibraryFormats.map { layout -> stringResource(layout.label) },
-                selected = LibraryFormats.indexOf(settings.layout),
-                onSelect = { index -> actions.onLayoutPick(LibraryFormats[index]) },
-                icons = LibraryFormats.map { layout -> layout.icon },
+                options = LibraryFormat.entries.map { format -> stringResource(format.label) },
+                selected = settings.format.ordinal,
+                onSelect = { index -> actions.onFormatPick(LibraryFormat.entries[index]) },
+                icons = LibraryFormat.entries.map { format -> format.icon },
             )
         }
 

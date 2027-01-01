@@ -19,8 +19,6 @@ import eu.kanade.tachiyomi.core.ui.components.ErrorState
 import eu.kanade.tachiyomi.core.ui.components.LocalBottomBarPadding
 import eu.kanade.tachiyomi.core.ui.components.bottomBarPadding
 import eu.kanade.tachiyomi.core.ui.components.horizontalSwipe
-import eu.kanade.tachiyomi.domain.library.LibraryGroupKey
-import eu.kanade.tachiyomi.domain.library.LibraryGrouping
 import eu.kanade.tachiyomi.feature.library.R
 import eu.kanade.tachiyomi.feature.library.components.LibraryEmpty
 import eu.kanade.tachiyomi.feature.library.components.LibraryExploreRow
@@ -116,12 +114,4 @@ internal fun LibraryBody(
             )
         }
     }
-}
-
-internal fun LibraryUiState.isSectionHeaderShown(): Boolean {
-    // J2K hides the header when the library is one ungrouped list with nothing to fold.
-    val isSingleUngroupedList =
-        grouping == LibraryGrouping.UNGROUPED && sections.singleOrNull()?.key == LibraryGroupKey.All
-
-    return !isSingleUngroupedList
 }

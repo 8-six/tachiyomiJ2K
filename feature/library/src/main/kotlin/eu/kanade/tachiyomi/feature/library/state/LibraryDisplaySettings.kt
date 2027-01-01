@@ -5,7 +5,7 @@ import androidx.compose.runtime.Immutable
 @Immutable
 data class LibraryDisplaySettings(
     val layout: LibraryLayout = LibraryLayout.COMFORTABLE_GRID,
-    val gridSize: Float = 1f,
+    val gridSize: Float = 2f,
     val isUniformGrid: Boolean = true,
     val isStaggeredGrid: Boolean = false,
     val isOutlineOnCovers: Boolean = true,
@@ -25,8 +25,6 @@ data class LibraryDisplaySettings(
     val isLargeToolbar: Boolean = true,
     /** The way to another category that stays on screen. */
     val categoryJump: LibraryCategoryJump = LibraryCategoryJump.NONE,
-    /** A folded category shows its covers in one row; off, only its title. */
-    val isCollapsedAsRow: Boolean = true,
 )
 
 /** The layout [sectionId] is drawn with: its own when each category keeps one, else the shared layout. */

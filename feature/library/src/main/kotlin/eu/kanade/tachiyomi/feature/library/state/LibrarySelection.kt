@@ -4,6 +4,7 @@ import eu.kanade.tachiyomi.core.domain.MediaKind
 import eu.kanade.tachiyomi.core.domain.WorkKey
 import eu.kanade.tachiyomi.domain.library.LibraryEntry
 import eu.kanade.tachiyomi.domain.library.LibrarySource
+import kotlin.math.abs
 
 // J2K's selection mode over the entries on screen. An entry can sit in more than one section (tags,
 // for example), so the selection holds work keys, not rows.
@@ -97,17 +98,19 @@ internal fun LibraryUiState.withLiveSelection(): LibraryUiState {
 }
 
 private fun LibraryUiState.selectRange(key: WorkKey): LibraryUiState {
-    val order = visibleKeys()
-    val from = selectionAnchor?.let(order::indexOf) ?: -1
-    val to = order.indexOf(key)
+    val order =
+        sections.filterNot { section -> section.isCollapsed }.flatMap { section -> section.entries.map { it.key } }
 
-    return if (from < 0 || to < 0) {
-        copy(selectedKeys = selectedKeys + key, selectionAnchor = key)
-    } else {
-        val range = order.subList(fromIndex = minOf(a = from, b = to), toIndex = maxOf(a = from, b = to) + 1)
+    val ends = order.indices.filter { index -> order[index] == key }
+    // A work in several groups is there more than once: the range is the shortest one between the two.
+    val range =
+        order.indices
+            .filter { index -> order[index] == selectionAnchor }
+            .flatMap { start -> ends.map { end -> start to end } }
+            .minByOrNull { (start, end) -> abs(start - end) }
+            ?.let { (start, end) -> order.slice(minOf(a = start, b = end)..maxOf(a = start, b = end)) }
 
-        copy(selectedKeys = selectedKeys + range, selectionAnchor = key)
-    }
+    return copy(selectedKeys = selectedKeys + (range ?: listOf(key)), selectionAnchor = key)
 }
 
 // With none to pick the picks stay, or the selection would end.

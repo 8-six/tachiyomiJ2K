@@ -2,7 +2,7 @@ package eu.kanade.tachiyomi.feature.library.categories
 
 import androidx.compose.runtime.Immutable
 
-/** What the menu of the selected categories does. */
+/** What the buttons over the selected categories do. */
 @Immutable
 internal data class CategorySelectionActions(
     val onClose: () -> Unit = {},

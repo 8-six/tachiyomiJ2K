@@ -66,6 +66,12 @@
     <string name="library_moved_to">Movido para %1$s</string>
     <string name="library_categories">Categorias</string>
     <string name="library_title_novels">Novels</string>
+    <string name="library_filter_any">Tudo</string>
+    <string name="library_filter_reading">Leitura</string>
+    <string name="library_filter_series">Série</string>
+    <string name="library_filter_kind">Tipo</string>
+    <string name="library_filter_publication">Publicação</string>
+    <string name="library_filter_tracking">Rastreio</string>
     <string name="library_filter_not_started">Não iniciados</string>
     <string name="library_filter_in_progress">Em progresso</string>
     <string name="library_filter_unread">Não lidos</string>
@@ -86,7 +92,7 @@
     <string name="library_group_by_author">Autor</string>
     <string name="library_group_by_language">Idioma</string>
     <string name="library_group_by_none">Desagrupado</string>
-    <string name="library_badges_tab">Selos</string>
+    <string name="library_badges">Selos</string>
     <string name="library_display_list">Lista</string>
     <!-- %1$d: number of covers in a grid row. -->
     <plurals name="library_display_per_row">
@@ -98,14 +104,14 @@
     <string name="library_display_staggered_grid">Grade intercalada</string>
     <string name="library_display_staggered_needs_non_uniform">Exige capas não uniformes</string>
     <string name="library_display_cover_outline">Contorno nas capas</string>
-    <string name="library_display_compact_authors">Mostrar autores na grade compacta</string>
+    <string name="library_display_titles">Mostrar títulos</string>
+    <string name="library_display_compact_authors">Mostrar autores</string>
     <string name="library_badge_unread_hidden">Oculto</string>
     <string name="library_badge_unread_dot">Ponto</string>
     <string name="library_badge_unread_count">Número</string>
     <string name="library_badge_source">Ícone da fonte</string>
     <string name="library_categories_search_all">Pesquisar em todas</string>
     <string name="library_categories_show_all">Mostrar todas</string>
-    <string name="library_swipe_refresh">Atualizar categoria</string>
     <string name="library_sort_title">Título</string>
     <string name="library_sort_last_read">Lido por último</string>
     <string name="library_sort_latest_chapter">Último capítulo</string>
@@ -231,15 +237,15 @@
         <item quantity="other">Remover %d séries?</item>
     </plurals>
     <string name="library_appearance">Aparência</string>
-    <string name="library_categories_folded_as_row">Recolhidas em fileira</string>
     <string name="library_category_options">Opções de %1$s</string>
     <string name="library_columns">Colunas</string>
-    <string name="library_continue">Continuar</string>
     <string name="library_covers">Capas</string>
     <string name="library_download_all">Todos</string>
     <string name="library_download_next">Próximo</string>
     <string name="library_download_next_five">Próximos 5</string>
     <string name="library_empty_hint">Adicione séries em Explorar ou importe um backup.</string>
+    <string name="library_format_comfortable">Confortável</string>
+    <string name="library_format_compact">Compacta</string>
     <string name="library_format_row">Fileira</string>
     <string name="library_group_by_kind">Mangá ou novel</string>
     <string name="library_import">Importar</string>
@@ -272,8 +278,6 @@
     <string name="library_display_tab">Exibição</string>
     <string name="library_downloads">Downloads</string>
     <string name="library_format">Formato</string>
-    <string name="library_format_compact">Compacta</string>
-    <string name="library_format_normal">Normal</string>
     <string name="library_global_update">Atualização global</string>
     <string name="library_hidden">Escondida</string>
     <string name="library_hide">Esconder</string>

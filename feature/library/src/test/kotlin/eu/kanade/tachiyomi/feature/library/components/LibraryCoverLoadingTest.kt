@@ -117,7 +117,6 @@ class LibraryCoverLoadingTest {
                                 ),
                             display = LibraryDisplaySettings(),
                             coverRatios = emptyMap(),
-                            isHeaderShown = false,
                         ),
                     actions = LibraryGridActions(),
                     modifier = Modifier.height(480.dp),

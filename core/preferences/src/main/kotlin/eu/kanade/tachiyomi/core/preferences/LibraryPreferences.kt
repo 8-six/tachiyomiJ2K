@@ -113,8 +113,6 @@ interface LibraryPreferences {
 
     fun libraryCategoryJump(): Preference<Int>
 
-    fun collapsedCategoriesAsRow(): Preference<Boolean>
-
     /** Tachi only: the layout of each category, one `key<TAB>layout` line per category. */
     fun categoryLayouts(): Preference<String>
 

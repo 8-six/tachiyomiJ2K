@@ -5,13 +5,16 @@ import androidx.compose.animation.SharedTransitionLayout
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
+import eu.kanade.tachiyomi.core.designsystem.theme.LocalReduceMotion
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
 import eu.kanade.tachiyomi.core.domain.MediaKind
 import eu.kanade.tachiyomi.core.domain.WorkKey
@@ -22,6 +25,7 @@ import eu.kanade.tachiyomi.feature.library.state.LibraryEntryItem
 import eu.kanade.tachiyomi.feature.library.state.LibrarySection
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -44,26 +48,88 @@ class LibraryFoldMotionTest {
     private var isFirstCollapsed by mutableStateOf(false)
 
     @Test
-    fun `folding and unfolding a category moves everything at once`() = foldsAtOnce(isInTransition = false)
+    fun `folding and unfolding a category slides what is below it`() = foldsInSteps(isInTransition = false)
 
     // The shell lays its pages out under the shared covers' transition, which measures everything twice.
     @Test
-    fun `folding moves everything at once under the shared covers' transition`() = foldsAtOnce(isInTransition = true)
+    fun `folding slides what is below it under the shared covers' transition`() = foldsInSteps(isInTransition = true)
 
-    private fun foldsAtOnce(isInTransition: Boolean) {
+    @Test
+    fun `with reduced motion folding moves everything at once`() {
+        show(isInTransition = false, isReduced = true)
+
+        assertNoSteps { isFirstCollapsed = true }
+        assertNoSteps { isFirstCollapsed = false }
+    }
+
+    private fun foldsInSteps(isInTransition: Boolean) {
+        show(isInTransition = isInTransition, isReduced = false)
+
+        val unfolded = secondHeaderTop()
+        val folding = tops { isFirstCollapsed = true }
+        val folded = secondHeaderTop()
+        val unfolding = tops { isFirstCollapsed = false }
+
+        assertTrue(folded < unfolded)
+        assertEquals(unfolded, secondHeaderTop())
+        assertSlides(tops = folding, ends = folded..unfolded)
+        assertSlides(tops = unfolding.reversed(), ends = folded..unfolded)
+    }
+
+    private fun tops(change: () -> Unit): List<Float> {
+        composeRule.mainClock.autoAdvance = false
+        change()
+
+        val tops =
+            List(FRAMES) {
+                composeRule.mainClock.advanceTimeByFrame()
+                secondHeaderTop()
+            }
+
+        composeRule.mainClock.autoAdvance = true
+        composeRule.waitForIdle()
+
+        return tops
+    }
+
+    // It goes one way, without a jump to the end or past it.
+    private fun assertSlides(
+        tops: List<Float>,
+        ends: ClosedFloatingPointRange<Float>,
+    ) {
+        assertEquals(tops.sortedDescending(), tops)
+        assertTrue("$tops in $ends", tops.all { top -> top in ends })
+        assertTrue("$tops in $ends", tops.count { top -> top > ends.start && top < ends.endInclusive } > 2)
+    }
+
+    private fun secondHeaderTop(): Float {
+        val header = composeRule.onNodeWithText("Category 2").fetchSemanticsNode()
+
+        return header.boundsInRoot.top
+    }
+
+    private fun show(
+        isInTransition: Boolean,
+        isReduced: Boolean,
+    ) {
         val page: @Composable () -> Unit = {
             TachiTheme(dynamicColor = false) {
                 Surface(color = MaterialTheme.colorScheme.surface) {
-                    LibrarySectionsGrid(
-                        model =
-                            LibraryGridModel(
-                                sections = listOf(section(id = 1L, isCollapsed = isFirstCollapsed), section(id = 2L)),
-                                display = LibraryDisplaySettings(),
-                                coverRatios = emptyMap(),
-                                isHeaderShown = true,
-                            ),
-                        actions = LibraryGridActions(),
-                    )
+                    CompositionLocalProvider(LocalReduceMotion provides isReduced) {
+                        LibrarySectionsGrid(
+                            model =
+                                LibraryGridModel(
+                                    sections =
+                                        listOf(
+                                            section(id = 1L, isCollapsed = isFirstCollapsed),
+                                            section(id = 2L),
+                                        ),
+                                    display = LibraryDisplaySettings(),
+                                    coverRatios = emptyMap(),
+                                ),
+                            actions = LibraryGridActions(),
+                        )
+                    }
                 }
             }
         }
@@ -75,9 +141,6 @@ class LibraryFoldMotionTest {
                 page()
             }
         }
-
-        assertNoSteps { isFirstCollapsed = true }
-        assertNoSteps { isFirstCollapsed = false }
     }
 
     // Every frame after [change] must show the screen as it was before or as it ends up, never in between.

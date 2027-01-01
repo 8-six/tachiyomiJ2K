@@ -22,7 +22,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import eu.kanade.tachiyomi.feature.library.state.LibraryLayout
 
 private val PreviewGap = 6.dp
 private val TitleGap = 3.dp
@@ -33,27 +32,33 @@ private const val SHELF_COVERS = 3
 private const val GRID_COLUMNS = 2
 private const val LIST_ROWS = 4
 
-/** The library drawn in [layout]. */
+/** The library drawn in [format], the same whatever its settings are. */
 @Composable
-internal fun FormatPreview(layout: LibraryLayout) {
-    Column(modifier = Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(PreviewGap)) {
-        when (layout) {
-            LibraryLayout.ROW -> {
+internal fun FormatPreview(
+    format: LibraryFormat,
+    modifier: Modifier = Modifier,
+) {
+    Column(modifier = modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(PreviewGap)) {
+        when (format) {
+            LibraryFormat.ROW -> {
                 repeat(PAGE_ROWS) { PreviewShelf() }
             }
 
-            LibraryLayout.LIST -> {
+            LibraryFormat.LIST -> {
                 repeat(LIST_ROWS) { PreviewLine(modifier = Modifier.weight(1f)) }
             }
 
-            LibraryLayout.COMFORTABLE_GRID, LibraryLayout.COMPACT_GRID, LibraryLayout.COVER_ONLY_GRID -> {
+            LibraryFormat.COMFORTABLE, LibraryFormat.COMPACT -> {
                 repeat(PAGE_ROWS) {
                     Row(
                         modifier = Modifier.weight(1f),
                         horizontalArrangement = Arrangement.spacedBy(PreviewGap),
                     ) {
                         repeat(GRID_COLUMNS) {
-                            PreviewCell(layout = layout, modifier = Modifier.weight(1f).fillMaxHeight())
+                            PreviewCell(
+                                isTitleBelow = format == LibraryFormat.COMFORTABLE,
+                                modifier = Modifier.weight(1f).fillMaxHeight(),
+                            )
                         }
                     }
                 }
@@ -64,28 +69,18 @@ internal fun FormatPreview(layout: LibraryLayout) {
 
 @Composable
 private fun PreviewCell(
-    layout: LibraryLayout,
+    isTitleBelow: Boolean,
     modifier: Modifier = Modifier,
 ) {
-    when (layout) {
-        LibraryLayout.COMFORTABLE_GRID -> {
-            Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(TitleGap)) {
-                PreviewCover(modifier = Modifier.weight(1f).fillMaxWidth())
-                PreviewBar(modifier = Modifier.fillMaxWidth())
-            }
+    if (isTitleBelow) {
+        Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(TitleGap)) {
+            PreviewCover(modifier = Modifier.weight(1f).fillMaxWidth())
+            PreviewBar(modifier = Modifier.fillMaxWidth())
         }
-
-        LibraryLayout.COMPACT_GRID -> {
-            Box(modifier = modifier) {
-                PreviewCover(modifier = Modifier.fillMaxSize())
-                PreviewBar(
-                    modifier = Modifier.align(Alignment.BottomCenter).padding(TitleGap).fillMaxWidth(),
-                )
-            }
-        }
-
-        LibraryLayout.COVER_ONLY_GRID, LibraryLayout.ROW, LibraryLayout.LIST -> {
-            PreviewCover(modifier = modifier)
+    } else {
+        Box(modifier = modifier) {
+            PreviewCover(modifier = Modifier.fillMaxSize())
+            PreviewBar(modifier = Modifier.align(Alignment.BottomCenter).padding(TitleGap).fillMaxWidth())
         }
     }
 }
@@ -115,7 +110,7 @@ private fun PreviewLine(modifier: Modifier = Modifier) {
 }
 
 @Composable
-internal fun PreviewCover(modifier: Modifier = Modifier) {
+private fun PreviewCover(modifier: Modifier = Modifier) {
     Box(
         modifier =
             modifier.background(
@@ -126,7 +121,7 @@ internal fun PreviewCover(modifier: Modifier = Modifier) {
 }
 
 @Composable
-internal fun PreviewBar(modifier: Modifier = Modifier) {
+private fun PreviewBar(modifier: Modifier = Modifier) {
     Box(
         modifier =
             modifier

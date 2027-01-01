@@ -32,7 +32,7 @@ class LibraryPreferencesAdapterTest {
         val snapshot = adapter.read()
 
         assertEquals(LibraryLayout.COMFORTABLE_GRID, snapshot.display.layout)
-        assertEquals(1f, snapshot.display.gridSize)
+        assertEquals(2f, snapshot.display.gridSize)
         assertEquals(LibraryGrouping.CATEGORY, snapshot.grouping)
         assertEquals(LibrarySorting(), snapshot.sorting)
         assertFalse(snapshot.filter.isActive)
@@ -344,20 +344,17 @@ class LibraryPreferencesAdapterTest {
     }
 
     @Test
-    fun `the way to another category and the folded row have keys of their own`() {
+    fun `the way to another category has a key of its own`() {
         val store = FakePreferenceStore()
         val adapter = adapter(store)
         val before = adapter.read().display
 
-        adapter.setDisplay(before.copy(categoryJump = LibraryCategoryJump.BUTTON, isCollapsedAsRow = false))
+        adapter.setDisplay(before.copy(categoryJump = LibraryCategoryJump.BUTTON))
         val after = adapter.read().display
 
         assertEquals(LibraryCategoryJump.NONE, before.categoryJump)
-        assertTrue(before.isCollapsedAsRow)
         assertEquals(LibraryCategoryJump.BUTTON, after.categoryJump)
-        assertFalse(after.isCollapsedAsRow)
         assertEquals(2, store.raw()["library_category_jump"])
-        assertEquals(false, store.raw()["library_collapsed_categories_as_row"])
     }
 
     private fun adapter(store: FakePreferenceStore): LibraryPreferencesAdapter =

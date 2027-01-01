@@ -85,5 +85,5 @@ class LibraryCategoryLayoutsTest {
     }
 
     private fun model(display: LibraryDisplaySettings) =
-        LibraryGridModel(sections = emptyList(), display = display, coverRatios = emptyMap(), isHeaderShown = true)
+        LibraryGridModel(sections = emptyList(), display = display, coverRatios = emptyMap())
 }

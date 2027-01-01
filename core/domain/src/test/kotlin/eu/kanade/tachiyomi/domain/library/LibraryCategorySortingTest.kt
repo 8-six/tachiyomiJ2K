@@ -185,6 +185,41 @@ class LibraryCategorySortingTest {
         assertEquals(listOf("/alpha", "/beta"), globalSorted.single().entries.map { entry -> entry.key.path })
     }
 
+    @Test
+    fun `groups of another kind follow the sort of the library over those of the categories`() {
+        val works =
+            listOf(
+                categorizedEntry(
+                    path = "/b",
+                    title = "B",
+                    category = LibraryCategory(id = 2L, name = "Two", order = 2),
+                ),
+                categorizedEntry(
+                    path = "/c",
+                    title = "C",
+                    category = LibraryCategory(id = 1L, name = "One", order = 1, mangaSort = 'b'),
+                ),
+                categorizedEntry(
+                    path = "/a",
+                    title = "A",
+                    category = LibraryCategory(id = 1L, name = "One", order = 1, mangaSort = 'b'),
+                ),
+            )
+
+        fun paths(sort: LibrarySort) =
+            listOf(LibraryGrouping.UNGROUPED, LibraryGrouping.STATUS).map { grouping ->
+                LibraryQuery(sorting = LibrarySorting(sort = sort), grouping = grouping)
+                    .arrange(works, manualOrder = mapOf(workKey("/b") to 0, workKey("/c") to 1, workKey("/a") to 2))
+                    .single()
+                    .entries
+                    .map { entry -> entry.key.path }
+            }
+
+        assertEquals(List(2) { listOf("/a", "/b", "/c") }, paths(LibrarySort.TITLE))
+        // By hand is by category there.
+        assertEquals(List(2) { listOf("/a", "/c", "/b") }, paths(LibrarySort.DRAG_AND_DROP))
+    }
+
     private fun categorizedEntry(
         path: String,
         title: String,

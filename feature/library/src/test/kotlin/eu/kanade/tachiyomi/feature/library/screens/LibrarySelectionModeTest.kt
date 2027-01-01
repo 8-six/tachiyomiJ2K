@@ -96,17 +96,13 @@ class LibrarySelectionModeTest {
     private val selecting = loaded.copy(selectedKeys = setOf(key("Frieren")), selectionAnchor = key("Frieren"))
 
     @Test
-    fun `a long press on a cover offers what can be done with the work, and picks it from there`() {
+    fun `a long press on a cover picks the work`() {
         val events = mutableListOf<LibraryEvent>()
         val opened = mutableListOf<WorkKey>()
 
         show(state = loaded.copy(grouping = LibraryGrouping.UNGROUPED), onEvent = events::add, onOpen = opened::add)
         composeRule.onNodeWithContentDescription("Dandadan", substring = true).performTouchInput { longClick() }
         composeRule.waitForIdle()
-
-        assertEquals(emptyList<LibraryEvent>(), events)
-
-        composeRule.onNodeWithText("Select").performClick()
 
         assertEquals(listOf<LibraryEvent>(LibraryEvent.EntrySelectionToggled(key("Dandadan"))), events)
         assertEquals(emptyList<WorkKey>(), opened)

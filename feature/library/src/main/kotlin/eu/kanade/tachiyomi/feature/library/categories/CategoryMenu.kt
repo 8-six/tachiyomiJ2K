@@ -20,8 +20,6 @@ import eu.kanade.tachiyomi.feature.library.R
 import eu.kanade.tachiyomi.feature.library.components.LibraryMenuChoice
 import eu.kanade.tachiyomi.feature.library.components.LibraryMenuItem
 import eu.kanade.tachiyomi.feature.library.components.LibraryMenuPageItem
-import eu.kanade.tachiyomi.feature.library.components.icon
-import eu.kanade.tachiyomi.feature.library.components.label
 import eu.kanade.tachiyomi.core.ui.R as UiR
 
 /** What can be done with a category, and a page for each thing that can be chosen for it. */

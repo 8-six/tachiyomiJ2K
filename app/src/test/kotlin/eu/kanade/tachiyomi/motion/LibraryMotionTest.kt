@@ -6,6 +6,7 @@ import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import eu.kanade.tachiyomi.feature.library.components.LIBRARY_FILTER_MENU_TAG
+import eu.kanade.tachiyomi.feature.library.components.LIBRARY_FILTER_ROW_TAG
 import eu.kanade.tachiyomi.feature.library.components.LIBRARY_GRID_TAG
 import eu.kanade.tachiyomi.feature.library.components.LIBRARY_MORE_TAG
 import eu.kanade.tachiyomi.feature.library.components.LIBRARY_PANEL_TAG
@@ -29,9 +30,6 @@ internal class LibraryMotionTest : MotionTest() {
 
             step("Segurar no título")
             longPress(hasText("Lendo"), inside = LIBRARY_GRID_TAG)
-            tap(hasText("Editar"))
-            back()
-            back()
 
             step("Ordenar")
             tap(hasContentDescription("Título", substring = true), inside = LIBRARY_GRID_TAG)
@@ -41,18 +39,15 @@ internal class LibraryMotionTest : MotionTest() {
 
             step("Filtrar")
             tap(hasContentDescription("Filtrar"))
+            tap(hasText("Leitura"), inside = LIBRARY_FILTER_ROW_TAG)
+            tap(hasText("Não lidos"), inside = LIBRARY_FILTER_MENU_TAG)
+            tap(hasText("Tipo"), inside = LIBRARY_FILTER_ROW_TAG)
             tap(hasText("Novels"), inside = LIBRARY_FILTER_MENU_TAG)
-            back()
-            longPress(hasContentDescription("Filtrar"))
+            tap(hasContentDescription("Limpar filtros"))
+            tap(hasContentDescription("Filtrar"))
 
             step("Segurar numa capa")
-            longPress(hasTitle(ExampleWorks.wind), inside = LIBRARY_GRID_TAG)
-            tap(hasText("Baixar"))
-            back()
-
-            step("Selecionar")
             longPress(hasTitle(ExampleWorks.tower), inside = LIBRARY_GRID_TAG)
-            tap(hasText("Selecionar"))
             tap(hasTitle(ExampleWorks.wind), inside = LIBRARY_GRID_TAG)
             tap(hasContentDescription("Mover para categorias"))
             back()
@@ -78,26 +73,17 @@ internal class LibraryMotionTest : MotionTest() {
         tap(hasText("Lista"), inside = LIBRARY_PANEL_TAG)
         tap(hasText("Fileira"), inside = LIBRARY_PANEL_TAG)
         tap(hasText("Compacta"), inside = LIBRARY_PANEL_TAG)
-        tap(hasText("Normal"), inside = LIBRARY_PANEL_TAG)
-        tap(hasText("Selos"), inside = LIBRARY_PANEL_TAG)
-        tap(hasText("Idioma"), inside = LIBRARY_PANEL_TAG)
-        tap(hasText("Ponto"), inside = LIBRARY_PANEL_TAG)
-        tap(hasText("Número"), inside = LIBRARY_PANEL_TAG)
+        tap(hasText("Confortável"), inside = LIBRARY_PANEL_TAG)
 
         step("Categorias")
-        tap(hasText("Categorias"), inside = LIBRARY_PANEL_TAG)
+        drag(from = Offset(x = 0.8f, y = 0.55f), by = Offset(x = -0.6f, y = 0f), then = 900)
         tap(hasText("Lendo"), inside = LIBRARY_PANEL_TAG)
         tap(hasText("Formato"))
         tap(hasContentDescription("Voltar") and hasText("Formato"))
         tap(hasText("Esconder"))
         tap(hasContentDescription("Opções de Lendo"))
         tap(hasText("Mostrar"))
-        tap(hasContentDescription("Mais opções"), inside = LIBRARY_PANEL_TAG)
-        tap(hasText("Abrir em"))
-        back()
         longPress(hasText("Lendo"), inside = LIBRARY_PANEL_TAG)
-        tap(hasContentDescription("Mais opções"), inside = LIBRARY_PANEL_TAG)
-        back()
         tap(hasContentDescription("Fechar seleção"))
         back()
     }

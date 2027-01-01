@@ -7,7 +7,4 @@ import androidx.compose.runtime.Immutable
 data class CategoriesEditor(
     val state: CategoriesUiState = CategoriesUiState(),
     val onEvent: (CategoriesEvent) -> Unit = {},
-    /** The category whose menu the panel opens with, until [onEdited] says that it did. */
-    val editedId: Long? = null,
-    val onEdited: () -> Unit = {},
 )

@@ -23,30 +23,6 @@ enum class LibraryFilterGroup {
     TRACKED,
     ;
 
-    // "In progress" is what the menu offers first of the two that split the unread works.
-    private val firstChoice: Int
-        get() = if (this == UNREAD_PROGRESS) 1 else 0
-
-    /** Whether [filter] holds the second choice of this group in the menu, the opposite of what it offers first. */
-    fun isInvertedIn(filter: LibraryFilter): Boolean =
-        choiceIn(filter).let { choice -> choice != NO_FILTER_CHOICE && choice != firstChoice }
-
-    /** The choice whose name the menu shows: the picked one, or else the one a tap picks. */
-    fun shownChoiceIn(filter: LibraryFilter): Int =
-        choiceIn(filter).takeIf { choice -> choice != NO_FILTER_CHOICE } ?: firstChoice
-
-    /** [filter] after a tap on this entry of the menu. */
-    fun next(filter: LibraryFilter): LibraryFilter =
-        pick(
-            filter = filter,
-            choice =
-                when (choiceIn(filter)) {
-                    NO_FILTER_CHOICE -> firstChoice
-                    firstChoice -> 1 - firstChoice
-                    else -> NO_FILTER_CHOICE
-                },
-        )
-
     /** The picked choice in [filter], or [NO_FILTER_CHOICE]. */
     fun choiceIn(filter: LibraryFilter): Int =
         when (this) {

@@ -1,11 +1,6 @@
 package eu.kanade.tachiyomi.feature.library.components
 
-import androidx.compose.animation.core.LinearEasing
-import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.infiniteRepeatable
-import androidx.compose.animation.core.rememberInfiniteTransition
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
@@ -18,12 +13,10 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.KeyboardArrowDown
-import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -43,12 +36,10 @@ import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import eu.kanade.tachiyomi.core.designsystem.theme.LocalReduceMotion
 import eu.kanade.tachiyomi.core.designsystem.theme.LocalTachiSpacing
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
 import eu.kanade.tachiyomi.core.designsystem.theme.scaled
-import eu.kanade.tachiyomi.core.ui.components.TachiIconButton
 import eu.kanade.tachiyomi.core.ui.components.TachiIconToggleButton
 import eu.kanade.tachiyomi.core.ui.components.TachiTooltip
 import eu.kanade.tachiyomi.domain.library.LibraryCategory
@@ -60,19 +51,19 @@ import eu.kanade.tachiyomi.feature.library.state.LibrarySection
 import eu.kanade.tachiyomi.feature.library.state.isArrowDown
 
 private const val COLLAPSED_ROTATION = -90f
-private const val FULL_TURN = 360f
 private const val HALF_TURN = 180f
 private const val UNSELECTED_SCALE = 0.85f
-private const val SPIN_MILLIS = 1000
 
 private val HeaderMinHeight = 48.dp
 private val ArrowSpacing = 6.dp
-private val SortPadding = 8.dp
+
+// The arrow and the sort stand as far from the two ends of the header.
+private val EndPadding = 8.dp
 
 /**
- * The header of a category: a collapse arrow, its title and, at the end, its sort and its refresh button. A tap folds
- * the category when [onToggleCollapse] is set, and a long press asks for its menu when [onTitleLongClick] is. While
- * works are picked a circle that picks the whole category takes the place of both buttons.
+ * The header of a category: a collapse arrow, its title and, at the end, its sort. A tap folds the category when
+ * [onToggleCollapse] is set, and a long press anywhere but on the sort updates it when [onUpdate] is. While works are
+ * picked a circle that picks the whole category takes the place of the sort.
  */
 @Suppress("LongParameterList") // The section and the header actions are separate inputs.
 @Composable
@@ -80,12 +71,10 @@ internal fun LibrarySectionHeader(
     section: LibrarySection,
     modifier: Modifier = Modifier,
     onToggleCollapse: (() -> Unit)? = null,
-    onTitleLongClick: (() -> Unit)? = null,
+    onUpdate: (() -> Unit)? = null,
     onSortClick: (() -> Unit)? = null,
     onSelectClick: (() -> Unit)? = null,
     isSelected: Boolean = false,
-    onUpdateClick: (() -> Unit)? = null,
-    isUpdating: Boolean = false,
     /** The tap opens a category picker, so the row has no folded state to announce. */
     isPicker: Boolean = false,
     /** The menus that open from the title and from the sort. */
@@ -96,9 +85,9 @@ internal fun LibrarySectionHeader(
     val rotation = collapseArrowRotation(isCollapsed = section.isCollapsed)
     val toggle =
         Modifier.sectionToggle(
-            isCollapsed = section.isCollapsed,
+            section = section,
             onToggleCollapse = onToggleCollapse,
-            onTitleLongClick = onTitleLongClick,
+            onUpdate = onUpdate,
             isPicker = isPicker,
         )
 
@@ -118,7 +107,11 @@ internal fun LibrarySectionHeader(
                 imageVector = Icons.Default.KeyboardArrowDown,
                 contentDescription = null,
                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.size(TachiTokens.Icon).rotate(rotation),
+                modifier =
+                    Modifier
+                        .padding(start = scaled(EndPadding))
+                        .size(TachiTokens.Icon)
+                        .rotate(rotation),
             )
         } else {
             Spacer(modifier = Modifier.size(width = 0.dp, height = TachiTokens.Icon))
@@ -131,32 +124,30 @@ internal fun LibrarySectionHeader(
 
         if (onSelectClick != null) {
             SectionSelectButton(isSelected = isSelected, onClick = onSelectClick)
-        } else {
-            SectionEndButtons(
-                section = section,
-                title = title,
-                onSortClick = onSortClick,
-                onUpdateClick = onUpdateClick,
-                isUpdating = isUpdating,
-                sortMenu = sortMenu,
-            )
+        } else if (onSortClick != null) {
+            Box {
+                SectionSortButton(sorting = section.sorting, isDynamic = section.isDynamic(), onClick = onSortClick)
+                sortMenu()
+            }
         }
     }
 }
 
 @Composable
 private fun Modifier.sectionToggle(
-    isCollapsed: Boolean,
+    section: LibrarySection,
     onToggleCollapse: (() -> Unit)?,
-    onTitleLongClick: (() -> Unit)?,
+    onUpdate: (() -> Unit)?,
     isPicker: Boolean,
 ): Modifier {
     if (onToggleCollapse == null) return this
 
     val stateText =
-        stringResource(if (isCollapsed) R.string.library_section_collapsed else R.string.library_section_expanded)
-    val longClickLabel = stringResource(R.string.library_category_options)
-
+        stringResource(
+            if (section.isCollapsed) R.string.library_section_collapsed else R.string.library_section_expanded,
+        )
+    val updateLabel =
+        stringResource(R.string.library_update_section, librarySectionTitle(section.key, section.title))
     val pickLabel = stringResource(R.string.library_categories)
     val state = if (isPicker) Modifier else Modifier.semantics { stateDescription = stateText }
 
@@ -164,63 +155,10 @@ private fun Modifier.sectionToggle(
         .combinedClickable(
             onClickLabel = pickLabel.takeIf { isPicker },
             onClick = onToggleCollapse,
-            onLongClick = onTitleLongClick,
-            onLongClickLabel = longClickLabel.takeIf { onTitleLongClick != null },
+            onLongClick = onUpdate,
+            onLongClickLabel = updateLabel.takeIf { onUpdate != null },
         )
 }
-
-// The sort, then J2K's refresh, both of which give way to the selection circle.
-@Suppress("LongParameterList") // The section, its two actions and the menu.
-@Composable
-private fun SectionEndButtons(
-    section: LibrarySection,
-    title: String,
-    onSortClick: (() -> Unit)?,
-    onUpdateClick: (() -> Unit)?,
-    isUpdating: Boolean,
-    sortMenu: @Composable () -> Unit,
-) {
-    if (onSortClick != null) {
-        Box {
-            SectionSortButton(sorting = section.sorting, isDynamic = section.isDynamic(), onClick = onSortClick)
-            sortMenu()
-        }
-    }
-
-    if (onUpdateClick != null) {
-        SectionUpdateButton(title = title, onClick = onUpdateClick, isUpdating = isUpdating)
-    }
-}
-
-@Composable
-private fun SectionUpdateButton(
-    title: String,
-    onClick: () -> Unit,
-    isUpdating: Boolean,
-) {
-    // The icon turns while this section's update runs, and the button waits until it is done.
-    val angle = if (isUpdating && !LocalReduceMotion.current) rememberSpinAngle() else null
-
-    TachiTooltip(label = stringResource(R.string.library_update_section, title)) {
-        TachiIconButton(onClick = onClick, enabled = !isUpdating, modifier = Modifier.size(TachiTokens.TouchTarget)) {
-            Icon(
-                imageVector = Icons.Default.Refresh,
-                contentDescription = stringResource(R.string.library_update_section, title),
-                tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.size(TachiTokens.Icon).graphicsLayer { rotationZ = angle?.value ?: 0f },
-            )
-        }
-    }
-}
-
-@Composable
-private fun rememberSpinAngle(): State<Float> =
-    rememberInfiniteTransition(label = "refresh spin").animateFloat(
-        initialValue = 0f,
-        targetValue = FULL_TURN,
-        animationSpec = infiniteRepeatable(tween(durationMillis = SPIN_MILLIS, easing = LinearEasing)),
-        label = "refresh angle",
-    )
 
 // J2K's circle: filled in the primary color once every entry of the section is picked.
 @Composable
@@ -308,7 +246,7 @@ private fun SectionSortButton(
                 .clip(MaterialTheme.shapes.medium)
                 .clickable(role = Role.Button, onClick = onClick)
                 .then(semantics)
-                .padding(horizontal = scaled(SortPadding)),
+                .padding(horizontal = scaled(EndPadding)),
         horizontalArrangement = Arrangement.spacedBy(scaled(ArrowSpacing)),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -352,7 +290,6 @@ private fun LibrarySectionHeaderPreview() {
                 ),
             onToggleCollapse = {},
             onSortClick = {},
-            onUpdateClick = {},
         )
     }
 }

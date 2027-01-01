@@ -13,7 +13,7 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.hasAnyAncestor
-import androidx.compose.ui.test.hasContentDescription
+import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
@@ -59,7 +59,8 @@ import eu.kanade.tachiyomi.domain.library.LibraryUnreadBadge
 import eu.kanade.tachiyomi.domain.library.UnreadFilter
 import eu.kanade.tachiyomi.domain.library.update.LibraryUpdateRequest
 import eu.kanade.tachiyomi.feature.library.components.LIBRARY_CATEGORY_CHIPS_TAG
-import eu.kanade.tachiyomi.feature.library.components.LIBRARY_COVER_ROW_TAG
+import eu.kanade.tachiyomi.feature.library.components.LIBRARY_FILTER_MENU_TAG
+import eu.kanade.tachiyomi.feature.library.components.LIBRARY_FILTER_ROW_TAG
 import eu.kanade.tachiyomi.feature.library.components.LIBRARY_GRID_TAG
 import eu.kanade.tachiyomi.feature.library.components.LIBRARY_PANEL_TAG
 import eu.kanade.tachiyomi.feature.library.components.LIBRARY_SEARCH_BUILDER_TAG
@@ -75,9 +76,7 @@ import eu.kanade.tachiyomi.feature.library.state.LibraryLayout
 import eu.kanade.tachiyomi.feature.library.state.LibraryLoadError
 import eu.kanade.tachiyomi.feature.library.state.LibrarySection
 import eu.kanade.tachiyomi.feature.library.state.LibraryUiState
-import eu.kanade.tachiyomi.feature.library.state.layoutFor
 import eu.kanade.tachiyomi.feature.library.state.reduce
-import eu.kanade.tachiyomi.feature.library.state.sectionId
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.emptyFlow
@@ -98,6 +97,8 @@ class LibraryContentTest {
     val composeRule = createComposeRule()
 
     private val reading = LibraryCategory(id = 4L, name = "Reading")
+
+    private val inFilterMenu = hasAnyAncestor(hasTestTag(LIBRARY_FILTER_MENU_TAG))
 
     private val loaded =
         LibraryUiState(
@@ -147,14 +148,11 @@ class LibraryContentTest {
     }
 
     @Test
-    fun `a folded section keeps one row of its covers`() {
+    fun `a folded section shows its header alone`() {
         show(loaded.copy(sections = listOf(loaded.sections.first().copy(isCollapsed = true))))
 
         composeRule.onNode(isHeading()).assertExists()
-
-        val inRow = hasAnyAncestor(hasTestTag(LIBRARY_COVER_ROW_TAG))
-
-        composeRule.onNode(hasContentDescription("Blue Period", substring = true) and inRow).assertExists()
+        composeRule.onNodeWithContentDescription("Blue Period", substring = true).assertDoesNotExist()
     }
 
     @Test
@@ -195,7 +193,7 @@ class LibraryContentTest {
     @Test
     fun `the search in Browse follows the typing without waiting for the results`() {
         // Nothing answers the events here, so the state never learns what was typed.
-        show(loaded, onGlobalSearch = {})
+        show(loaded.copy(display = LibraryDisplaySettings(gridSize = 1f)), onGlobalSearch = {})
         composeRule.onNodeWithText("Search title, tags, source").performTextInput("blue")
 
         composeRule.onNodeWithText("Search “blue” in Browse").assertExists()
@@ -362,23 +360,7 @@ class LibraryContentTest {
     }
 
     @Test
-    fun `long pressing a category header opens its menu`() {
-        val events = mutableListOf<LibraryEvent>()
-
-        show(loaded, onEvent = { events += it })
-        composeRule.onNode(hasText("Reading") and isHeading()).performTouchInput { longClick() }
-        composeRule.onNodeWithContentDescription("List").performClick()
-        composeRule.onNode(hasText("Reading") and isHeading()).performTouchInput { longClick() }
-        composeRule.onNodeWithText("Edit").performClick()
-
-        val display = (events.first() as LibraryEvent.DisplaySettingsChanged).settings
-
-        assertEquals(LibraryLayout.LIST, display.layoutFor(loaded.sections.first().sectionId()))
-        composeRule.onNodeWithText("Your categories").assertExists()
-    }
-
-    @Test
-    fun `a filter turns on with one tap and inverts with the next`() {
+    fun `the filter button opens a row of chips, whose menus pick and clear`() {
         val events = mutableListOf<LibraryEvent>()
         var state by mutableStateOf(loaded)
 
@@ -386,15 +368,73 @@ class LibraryContentTest {
             events += event
             state = state.reduce(event).copy(sections = loaded.sections)
         })
+        composeRule.onNodeWithTag(LIBRARY_FILTER_ROW_TAG).assertDoesNotExist()
         composeRule.onNodeWithContentDescription("Filter").performClick()
-        composeRule.onNodeWithText("Unread").performClick()
-        composeRule.onNodeWithText("Unread").performClick()
-        composeRule.onNodeWithText("Read").performClick()
+
+        composeRule.onNodeWithText("Reading status").performClick()
+        composeRule.onNode(hasText("Unread") and inFilterMenu).performClick()
+        // The chip has the name of what was picked.
+        composeRule.onNode(hasText("Unread") and hasClickAction()).performClick()
+        composeRule.onNode(hasText("In progress") and inFilterMenu).performClick()
+        composeRule.onNode(hasText("In progress") and hasClickAction()).performClick()
+        composeRule.onNode(hasText("Any") and inFilterMenu).performClick()
+        composeRule.onNodeWithText("Downloads").performClick()
+        composeRule.onNode(hasText("Downloaded") and inFilterMenu).performClick()
+        composeRule.onNodeWithContentDescription("Clear filters").assertIsDisplayed().performClick()
 
         assertEquals(
-            listOf(UnreadFilter.INCLUDE, UnreadFilter.EXCLUDE, UnreadFilter.IGNORE),
+            listOf(UnreadFilter.INCLUDE, UnreadFilter.UNREAD_AND_STARTED, UnreadFilter.IGNORE, UnreadFilter.IGNORE),
             events.filterIsInstance<LibraryEvent.FilterChanged>().map { event -> event.filter.unread },
         )
+        assertEquals(LibraryEvent.FilterReset, events.last())
+    }
+
+    @Test
+    fun `every group of another kind shows with one category at a time picked`() {
+        val groups =
+            listOf("Action", "Drama").map { tag ->
+                LibrarySection(key = LibraryGroupKey.Tag(tag), entries = listOf(entry("$tag work", unread = 1)))
+            }
+
+        show(
+            loaded.copy(
+                sections = groups,
+                grouping = LibraryGrouping.TAG,
+                display =
+                    LibraryDisplaySettings(isAllCategoriesShown = false, categoryJump = LibraryCategoryJump.NONE),
+            ),
+        )
+
+        composeRule.onNode(hasText("Action") and isHeading()).assertExists()
+        composeRule.onNode(hasText("Drama") and isHeading()).assertExists()
+    }
+
+    @Test
+    fun `an ungrouped library keeps the header with its sort`() {
+        show(
+            loaded.copy(
+                sections = listOf(LibrarySection(key = LibraryGroupKey.All, entries = loaded.sections[0].entries)),
+                grouping = LibraryGrouping.UNGROUPED,
+            ),
+        )
+
+        composeRule.onNodeWithContentDescription("Title, Ascending").performClick()
+        composeRule.onNodeWithTag(LIBRARY_SORT_MENU_TAG).assertExists()
+    }
+
+    @Test
+    fun `the update of a group shows its name`() {
+        val entries = listOf(entry("Work", unread = 1))
+
+        show(
+            loaded.copy(
+                sections = listOf(LibrarySection(key = LibraryGroupKey.Tag("Action"), entries = entries)),
+                grouping = LibraryGrouping.TAG,
+                runningUpdate = LibraryUpdateRequest(keys = entries.mapTo(mutableSetOf()) { it.key }),
+            ),
+        )
+
+        composeRule.onNodeWithText("Updating Action").assertExists()
     }
 
     @Test
@@ -529,10 +569,44 @@ class LibraryContentTest {
     }
 
     @Test
-    fun libraryFoldedAsRow() {
+    fun libraryFolded() {
         val folded = loaded.sections.map { section -> section.copy(isCollapsed = section.collapseKey == "4") }
 
         show(loaded.copy(sections = folded))
+        composeRule.onRoot().captureRoboImage()
+    }
+
+    @Test
+    fun libraryFilterRow() {
+        show(
+            loaded.copy(
+                filter = LibraryFilter(unread = UnreadFilter.INCLUDE),
+                display = LibraryDisplaySettings(categoryJump = LibraryCategoryJump.ROW),
+            ),
+        )
+        composeRule.onNodeWithContentDescription("Filter").performSemanticsAction(SemanticsActions.OnClick)
+        composeRule.onRoot().captureRoboImage()
+    }
+
+    @Test
+    @Config(qualifiers = "pt-rBR-w452dp-h985dp-450dpi", fontScale = 0.85f)
+    fun libraryGroupedByTag() {
+        val works = loaded.sections.flatMap { section -> section.entries }
+        val groups =
+            listOf("Ação" to works.take(2), "Drama" to works.drop(2), null to works.take(1)).map { (tag, entries) ->
+                LibrarySection(key = LibraryGroupKey.Tag(tag), entries = entries, collapseKey = "tag-${tag.orEmpty()}")
+            }
+
+        show(loaded.copy(sections = groups, grouping = LibraryGrouping.TAG))
+        composeRule.onNodeWithContentDescription("Filtrar").performSemanticsAction(SemanticsActions.OnClick)
+        composeRule.onRoot().captureRoboImage()
+    }
+
+    @Test
+    fun libraryUngrouped() {
+        val all = LibrarySection(key = LibraryGroupKey.All, entries = loaded.sections.flatMap { it.entries })
+
+        show(loaded.copy(sections = listOf(all), grouping = LibraryGrouping.UNGROUPED))
         composeRule.onRoot().captureRoboImage()
     }
 

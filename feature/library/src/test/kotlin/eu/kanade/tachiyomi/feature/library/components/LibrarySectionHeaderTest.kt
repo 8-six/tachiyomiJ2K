@@ -77,22 +77,22 @@ class LibrarySectionHeaderTest {
     }
 
     @Test
-    fun `long pressing the header opens its menu without folding the section`() {
+    fun `long pressing the header updates the section without folding it`() {
         var toggles = 0
-        var opened = 0
+        var updates = 0
 
         show {
             LibrarySectionHeader(
                 section = reading,
                 onToggleCollapse = { toggles++ },
-                onTitleLongClick = { opened++ },
+                onUpdate = { updates++ },
             )
         }
 
         composeRule.onNode(isHeading()).performTouchInput { longClick() }
 
         assertEquals(0, toggles)
-        assertEquals(1, opened)
+        assertEquals(1, updates)
     }
 
     @Test

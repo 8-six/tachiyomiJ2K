@@ -15,8 +15,8 @@ import eu.kanade.tachiyomi.ui.navigation.ReaderTransition
 import eu.kanade.tachiyomi.ui.navigation.readerRoute
 
 /**
- * The reader at a work's next unread chapter, as J2K's `getNextUnreadChapter`: a series shortcut and the library's
- * play button open it. Null when every chapter is read or the work is gone, so the caller opens the details.
+ * The reader at a work's next unread chapter, as J2K's `getNextUnreadChapter`: a series shortcut opens it. Null when
+ * every chapter is read or the work is gone, so the caller opens the details.
  */
 @Inject
 class NextChapterRoutes(

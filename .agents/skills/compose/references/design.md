@@ -47,8 +47,8 @@ and accessibility.
 - **Menu**: an action has an icon before it. What is on or off has a checkbox at the end, and the menu stays open for
   the next one. One choice of many shows the chosen one in `primary`. What few people use waits in a page behind "More",
   which takes the menu's place: `TachiMenuPages`, with `TachiMenuTitle` to go back.
-- **Long press**: on a cover or on the title of a category it opens the menu of that work or category, which starts the
-  selection. On the filter button it clears the filters.
+- **Long press**: on a cover it starts the selection, and on the header of a category it updates that category. On the
+  filter button it clears the filters.
 - **Selecting works or chapters**: the top bar becomes `TachiSelectionTopBar`, with close, the count, and select all and
   invert, which the library keeps in a menu. `TachiSelectionActions` takes the bottom, over the tabs, with the rest
   under "More".

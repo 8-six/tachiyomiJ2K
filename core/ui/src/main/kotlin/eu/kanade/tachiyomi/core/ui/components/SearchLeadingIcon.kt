@@ -1,14 +1,8 @@
 package eu.kanade.tachiyomi.core.ui.components
 
-import androidx.compose.animation.AnimatedContent
-import androidx.compose.animation.ContentTransform
-import androidx.compose.animation.EnterTransition
-import androidx.compose.animation.ExitTransition
-import androidx.compose.animation.core.tween
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.scaleIn
-import androidx.compose.animation.togetherWith
+import androidx.compose.animation.core.FiniteAnimationSpec
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.snap
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
@@ -17,85 +11,100 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.State
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import eu.kanade.tachiyomi.core.designsystem.theme.LocalReduceMotion
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
 import eu.kanade.tachiyomi.core.ui.R
 
+private const val QUARTER_TURN = 90f
+private const val HIDDEN_SCALE = 0.5f
+
 /**
  * What opens and leaves the search of a main tab: the magnifier, and the back arrow in its place while the search
- * [isActive]. The two swap with a short fade and a small scale.
+ * [isActive]. It is one button, and the two icons turn into each other: one turns away as the other turns in.
  */
 @Composable
 fun SearchLeadingIcon(
     isActive: Boolean,
     onClose: () -> Unit,
     onOpen: () -> Unit,
+    modifier: Modifier = Modifier,
     onLongClick: (() -> Unit)? = null,
 ) {
-    val isReduced = LocalReduceMotion.current
+    val label = stringResource(if (isActive) R.string.ui_close_search else R.string.ui_search)
+    val longClick = onLongClick.takeUnless { isActive }
+    val motion = MaterialTheme.motionScheme
+    val turn = iconProgress(isActive = isActive, spec = motion.defaultSpatialSpec())
+    val fade = iconProgress(isActive = isActive, spec = motion.defaultEffectsSpec())
 
-    AnimatedContent(
-        targetState = isActive,
-        transitionSpec = { searchIconSwap(isReduced) },
-        label = "search icon",
-    ) { isSearching ->
-        if (isSearching) {
-            TachiIconButton(
-                icon = Icons.AutoMirrored.Filled.ArrowBack,
-                contentDescription = stringResource(R.string.ui_close_search),
-                onClick = onClose,
-            )
-        } else {
-            SearchIconButton(onClick = onOpen, onLongClick = onLongClick)
-        }
-    }
-}
-
-@Composable
-private fun SearchIconButton(
-    onClick: () -> Unit,
-    onLongClick: (() -> Unit)?,
-) {
-    val label = stringResource(R.string.ui_search)
-
-    TachiTooltip(label = label, isEnabled = onLongClick == null) {
+    TachiTooltip(label = label, modifier = modifier, isEnabled = longClick == null) {
         Box(
             modifier =
                 Modifier
+                    .semantics { contentDescription = label }
                     .size(TachiTokens.TouchTarget)
                     .clip(CircleShape)
                     .combinedClickable(
-                        onClick = onClick,
-                        onLongClick = onLongClick,
+                        onClick = if (isActive) onClose else onOpen,
+                        onLongClick = longClick,
                         role = Role.Button,
                         onClickLabel = label,
                     ),
             contentAlignment = Alignment.Center,
         ) {
-            Icon(
-                imageVector = Icons.Default.Search,
-                contentDescription = label,
-                modifier = Modifier.size(TachiTokens.Icon),
+            TurningIcon(icon = Icons.Default.Search, angle = QUARTER_TURN, turn = { turn.value }, fade = { fade.value })
+            TurningIcon(
+                icon = Icons.AutoMirrored.Filled.ArrowBack,
+                angle = -QUARTER_TURN,
+                turn = { 1f - turn.value },
+                fade = { 1f - fade.value },
             )
         }
     }
 }
 
-private const val SEARCH_ICON_SCALE = 0.85f
-private const val SWAP_MILLIS = 150
+// 0 with the magnifier on screen and 1 with the arrow.
+@Composable
+private fun iconProgress(
+    isActive: Boolean,
+    spec: FiniteAnimationSpec<Float>,
+): State<Float> =
+    animateFloatAsState(
+        targetValue = if (isActive) 1f else 0f,
+        animationSpec = if (LocalReduceMotion.current) snap() else spec,
+        label = "search icon",
+    )
 
-// Fade through with a light scale: the old icon leaves in 90 ms, the new one settles in as it fades in.
-private fun searchIconSwap(isReduced: Boolean): ContentTransform {
-    if (isReduced) return EnterTransition.None togetherWith ExitTransition.None
+// At 0 the icon is whole; on the way to 1 it turns by [angle], shrinks and fades.
+@Composable
+private fun TurningIcon(
+    icon: ImageVector,
+    angle: Float,
+    turn: () -> Float,
+    fade: () -> Float,
+) {
+    Icon(
+        imageVector = icon,
+        contentDescription = null,
+        modifier =
+            Modifier.size(TachiTokens.Icon).graphicsLayer {
+                val scale = 1f - (1f - HIDDEN_SCALE) * turn()
 
-    val settle = tween<Float>(durationMillis = SWAP_MILLIS, delayMillis = 60)
-    val enter = fadeIn(settle) + scaleIn(animationSpec = settle, initialScale = SEARCH_ICON_SCALE)
-
-    return enter togetherWith fadeOut(tween(durationMillis = 90))
+                rotationZ = angle * turn()
+                scaleX = scale
+                scaleY = scale
+                alpha = (1f - fade()).coerceIn(minimumValue = 0f, maximumValue = 1f)
+            },
+    )
 }

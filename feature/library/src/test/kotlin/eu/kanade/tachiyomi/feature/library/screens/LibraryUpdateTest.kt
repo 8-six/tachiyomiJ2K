@@ -1,12 +1,13 @@
 package eu.kanade.tachiyomi.feature.library.screens
 
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isHeading
 import androidx.compose.ui.test.junit4.v2.createComposeRule
-import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.longClick
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
-import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeDown
 import com.github.takahirom.roborazzi.captureRoboImage
@@ -78,17 +79,18 @@ class LibraryUpdateTest {
         composeRule.onNodeWithTag(LIBRARY_GRID_TAG).performTouchInput { swipeDown() }
         composeRule.waitForIdle()
 
-        assertTrue(LibraryEvent.UpdateRequested !in events)
-        composeRule.onNodeWithContentDescription("Update Reading").assertDoesNotExist()
+        composeRule.onNodeWithText("Reading").performTouchInput { longClick() }
+
+        assertTrue(events.none { event -> event is LibraryEvent.UpdateEvent })
     }
 
     @Test
-    fun `a header's refresh updates that section by the name it shows`() {
+    fun `a long press on a header updates that section by the name it shows`() {
         val events = mutableListOf<LibraryEvent>()
 
         show(loaded, onEvent = { events += it })
-        composeRule.onNodeWithContentDescription("Update Reading").performClick()
-        composeRule.onNodeWithContentDescription("Update Default").performClick()
+        composeRule.onNode(hasText("Reading") and isHeading()).performTouchInput { longClick() }
+        composeRule.onNode(hasText("Default") and isHeading()).performTouchInput { longClick() }
 
         assertEquals(
             listOf(
@@ -100,10 +102,13 @@ class LibraryUpdateTest {
     }
 
     @Test
-    fun `a lone section has no refresh button`() {
-        show(loaded.copy(sections = loaded.sections.take(1)))
+    fun `a lone section updates with a long press too`() {
+        val events = mutableListOf<LibraryEvent>()
 
-        composeRule.onNodeWithContentDescription("Update Reading").assertDoesNotExist()
+        show(loaded.copy(sections = loaded.sections.take(1)), onEvent = { events += it })
+        composeRule.onNode(hasText("Reading") and isHeading()).performTouchInput { longClick() }
+
+        assertEquals(listOf(LibraryEvent.SectionUpdateRequested(section = reading, name = "Reading")), events)
     }
 
     @Test

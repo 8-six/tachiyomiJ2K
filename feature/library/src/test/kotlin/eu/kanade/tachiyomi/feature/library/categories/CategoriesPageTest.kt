@@ -2,9 +2,6 @@ package eu.kanade.tachiyomi.feature.library.categories
 
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.Surface
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
@@ -18,11 +15,13 @@ import androidx.compose.ui.test.hasAnyDescendant
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isDialog
+import androidx.compose.ui.test.isSelectable
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.longClick
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.performTouchInput
 import eu.kanade.tachiyomi.core.data.CategoryDetails
@@ -69,7 +68,7 @@ class CategoriesPageTest {
     fun `new asks for a name and refuses a taken one`() {
         show(loaded)
 
-        pickInHeader("New")
+        composeRule.onNodeWithText("New").performClick()
         composeRule.onNode(hasText("Create") and hasAnyAncestor(isDialog())).assertIsNotEnabled()
         composeRule.onNode(nameField).performTextReplacement("later")
         composeRule.onNode(hasText("Create") and hasAnyAncestor(isDialog())).assertIsNotEnabled()
@@ -146,14 +145,13 @@ class CategoriesPageTest {
     }
 
     @Test
-    fun `the header chooses where the library opens and where new works go`() {
+    fun `the rows under the list choose where the library opens and where new works go`() {
         show(loaded.copy(hiddenIds = setOf(3L)))
 
-        pickInHeader("Open on")
-        composeRule.onNodeWithText("Last viewed").assertExists()
-        composeRule.onNode(hasText("Later") and hasClick and inMenu).performClick()
-        pickInHeader("New works in")
-        composeRule.onNodeWithText("Default").performClick()
+        composeRule.onNodeWithText("Last viewed").performScrollTo().performClick()
+        composeRule.onNode(hasText("Later") and isSelectable()).performScrollTo().performClick()
+        composeRule.onNodeWithText("New works in").performScrollTo().performClick()
+        composeRule.onNode(hasText("Default") and isSelectable()).performScrollTo().performClick()
 
         assertEquals(listOf(CategoriesEvent.OpeningPicked(2), CategoriesEvent.NewWorksPicked(0)), events)
     }
@@ -164,8 +162,8 @@ class CategoriesPageTest {
 
         select(first = "Reading", second = "Later")
         composeRule.onNodeWithText("2 selected").assertExists()
-        pickInHeader("Update")
-        pickInHeader("Mark as read")
+        composeRule.onNodeWithContentDescription("Update").performClick()
+        composeRule.onNodeWithContentDescription("Mark as read").performClick()
 
         assertEquals(
             listOf(
@@ -175,11 +173,11 @@ class CategoriesPageTest {
             libraryActions,
         )
 
-        pickInHeader("Hide")
+        composeRule.onNodeWithContentDescription("Hide").performClick()
         composeRule.onNodeWithText("Your categories").assertExists()
 
         select(first = "Later", second = "Done")
-        pickInHeader("Delete")
+        composeRule.onNodeWithContentDescription("Delete").performClick()
         composeRule.onNode(hasText("Delete") and hasAnyAncestor(isDialog())).performClick()
 
         assertEquals(
@@ -230,26 +228,6 @@ class CategoriesPageTest {
         composeRule.waitForIdle()
 
         assertEquals(listOf(CategoriesEvent.DeleteUndone(7L)), events)
-    }
-
-    @Test
-    fun `the category to edit opens its menu once, wherever it is in the list`() {
-        val rows = (1L..12L).map { id -> CategoryRow(id = id, name = "Category $id", ids = setOf(id, id + 100L)) }
-        var editor by mutableStateOf(CategoriesEditor(state = loaded.copy(categories = CategoryRows(rows))))
-
-        show { editor }
-        editor = editor.copy(editedId = 111L, onEdited = { editor = editor.copy(editedId = null) })
-        composeRule.onNode(hasText("Hide") and inMenu).assertExists()
-        composeRule.onNodeWithText("Category 11").assertExists()
-        composeRule.onNodeWithText("Show more").assertDoesNotExist()
-        composeRule.onNode(hasText("Hide") and inMenu).performClick()
-        composeRule.onNode(hasText("Hide") and inMenu).assertDoesNotExist()
-        assertEquals(null, editor.editedId)
-    }
-
-    private fun pickInHeader(item: String) {
-        composeRule.onNodeWithContentDescription("More options").performClick()
-        composeRule.onNode(hasText(item) and inMenu).performClick()
     }
 
     private fun pick(

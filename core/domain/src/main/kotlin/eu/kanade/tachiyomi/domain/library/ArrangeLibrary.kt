@@ -30,6 +30,34 @@ private fun LibraryQuery.sortEntries(
     random: Random,
     categoryManualOrder: Map<Long, Map<WorkKey, Int>>,
 ): List<LibraryEntry> {
+    val defaultManualOrder = defaultOrder.manualOrder.ifEmpty { manualOrder }
+
+    return when {
+        grouping == LibraryGrouping.CATEGORY -> {
+            sortedInCategories(
+                entries = entries,
+                manualOrder = manualOrder,
+                random = random,
+                categoryManualOrder = categoryManualOrder,
+            )
+        }
+
+        sorting.sort == LibrarySort.DRAG_AND_DROP -> {
+            entries.sortedByCategory(defaultManualOrder, categoryManualOrder)
+        }
+
+        else -> {
+            sorting.sorted(entries, manualOrder, random)
+        }
+    }
+}
+
+private fun LibraryQuery.sortedInCategories(
+    entries: List<LibraryEntry>,
+    manualOrder: Map<WorkKey, Int>,
+    random: Random,
+    categoryManualOrder: Map<Long, Map<WorkKey, Int>>,
+): List<LibraryEntry> {
     val defaultSorting = defaultOrder.sorting(sorting)
     val defaultManualOrder = defaultOrder.manualOrder.ifEmpty { manualOrder }
 
@@ -61,6 +89,20 @@ private fun LibraryQuery.sortEntries(
             effectiveSorting.sorted(categoryEntries, effectiveOrder, random)
         }
 }
+
+// Outside the categories, J2K's sort by hand is the order of the categories, with what was arranged in each.
+private fun List<LibraryEntry>.sortedByCategory(
+    defaultManualOrder: Map<WorkKey, Int>,
+    categoryManualOrder: Map<Long, Map<WorkKey, Int>>,
+): List<LibraryEntry> =
+    groupBy { entry -> entry.details.category }
+        .entries
+        .sortedWith { first, second -> compareCategories(first = first.key, second = second.key) }
+        .flatMap { (category, entries) ->
+            val order = if (category == null) defaultManualOrder else categoryManualOrder[category.id].orEmpty()
+
+            LibrarySorting(sort = LibrarySort.DRAG_AND_DROP).sorted(entries, order)
+        }
 
 private fun compareCategories(
     first: LibraryCategory?,

@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.itemsIndexed
@@ -14,7 +15,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -33,6 +33,7 @@ import eu.kanade.tachiyomi.core.ui.components.tachiItemColors
 import eu.kanade.tachiyomi.core.ui.components.tachiRowMotion
 import eu.kanade.tachiyomi.feature.library.R
 import eu.kanade.tachiyomi.feature.library.components.LibraryNoResult
+import eu.kanade.tachiyomi.feature.library.components.format
 import eu.kanade.tachiyomi.feature.library.state.LibraryEvent
 import eu.kanade.tachiyomi.feature.library.state.LibraryUiState
 import eu.kanade.tachiyomi.feature.library.state.categorySectionId
@@ -100,7 +101,17 @@ internal fun CategoriesPage(
                         onDelete = { deletingIds = setOf(row.id) },
                     )
                 },
-                footer = settings,
+                footer = {
+                    if (rows.isNotEmpty()) {
+                        CategoryStarts(
+                            state = state,
+                            onEvent = editor.onEvent,
+                            modifier = Modifier.padding(top = LocalTachiSpacing.current.medium),
+                        )
+                    }
+
+                    settings()
+                },
                 modifier = Modifier.weight(1f),
             )
         }
@@ -136,7 +147,7 @@ private fun CategoriesPageHeader(
     onDelete: () -> Unit,
     onClose: () -> Unit,
 ) {
-    if (selected.isEmpty()) return CategoriesHeader(state = state, onCreate = onCreate, onEvent = onEvent)
+    if (selected.isEmpty()) return CategoriesHeader(onCreate = onCreate)
 
     val isHidden = selected.all { row -> row.id in state.hiddenIds }
     val ids = selected.mapTo(mutableSetOf()) { row -> row.id }
@@ -162,7 +173,7 @@ private fun LibraryUiState.settingsOf(
     state: CategoriesUiState,
 ): CategorySettings =
     CategorySettings(
-        layout = display.layoutFor(categorySectionId(row.id)),
+        format = display.layoutFor(categorySectionId(row.id)).format,
         flags = state.rules.flagsFor(row.ids),
         parents = state.categories.parentOptions(row),
         isHidden = row.id in state.hiddenIds,
@@ -178,7 +189,9 @@ private fun CategoryRow.menuActions(
     val isHidden = id in editor.state.hiddenIds
 
     return CategoryMenuActions(
-        onLayoutPick = { layout ->
+        onFormatPick = { format ->
+            val layout = format.layout(shared = library.display.layout)
+
             onLibraryEvent(
                 LibraryEvent.DisplaySettingsChanged(library.display.withLayout(layout, categorySectionId(id))),
             )
@@ -217,16 +230,6 @@ private fun CategoriesList(
     val isCut = !isWhole && order.rows.size > SHORT_LIST + 1
     val shown = if (isCut) order.rows.take(SHORT_LIST) else order.rows
     var menuId by remember { mutableStateOf<Long?>(null) }
-    val editedIndex = state.categories.items.indexOfFirst { row -> editor.editedId in row.ids }
-
-    LaunchedEffect(editedIndex) {
-        if (editedIndex >= 0) {
-            isWhole = isWhole || editedIndex >= SHORT_LIST
-            listState.scrollToItem(editedIndex)
-            menuId = state.categories.items[editedIndex].id
-            editor.onEdited()
-        }
-    }
 
     LazyColumn(
         state = listState,

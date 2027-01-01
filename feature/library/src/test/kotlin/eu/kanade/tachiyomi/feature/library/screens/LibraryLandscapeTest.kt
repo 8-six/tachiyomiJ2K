@@ -21,7 +21,6 @@ import eu.kanade.tachiyomi.feature.library.state.LibraryLayout
 import eu.kanade.tachiyomi.feature.library.state.LibrarySection
 import eu.kanade.tachiyomi.feature.library.state.LibraryUiState
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -38,13 +37,14 @@ class LibraryLandscapeTest {
     val composeRule = createComposeRule()
 
     @Test
-    fun `a row holds five covers`() {
+    fun `a row holds three covers`() {
         show(LibraryLayout.COMFORTABLE_GRID)
 
-        val tops = Titles.take(ROW + 1).map(::topOf)
+        val tops = (0 until ROW).map { index -> topOf(Titles[index]) }
 
-        assertEquals(1, tops.take(ROW).distinct().size)
-        assertTrue("$tops", tops.last() > tops.first())
+        assertEquals(1, tops.distinct().size)
+        // The next row starts below the screen.
+        composeRule.onNodeWithContentDescription("${Titles[ROW]},", substring = true).assertDoesNotExist()
     }
 
     @Test
@@ -94,7 +94,7 @@ class LibraryLandscapeTest {
     }
 
     private companion object {
-        const val ROW = 5
+        const val ROW = 3
         const val COVER_COLOR = 0xFF3F6FB5.toInt()
         val Titles = (1..12).map { number -> "Blue Period $number" }
     }

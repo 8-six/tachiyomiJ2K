@@ -43,7 +43,7 @@ class LibraryGroupingTest {
     }
 
     @Test
-    fun `tag grouping puts an entry in every tag and blank tags in the null group`() {
+    fun `tag grouping joins the spellings of a tag and puts blank tags in the null group`() {
         val multi =
             entry(
                 key = workKey("/multi"),
@@ -58,15 +58,14 @@ class LibraryGroupingTest {
         assertEquals(
             listOf(
                 LibraryGroupKey.Tag("Action"),
-                LibraryGroupKey.Tag("action"),
                 LibraryGroupKey.Tag("Comedy"),
                 LibraryGroupKey.Tag(null),
             ),
             groups.map { it.key },
         )
         assertEquals(listOf(multi), groups[0].entries)
-        assertEquals(listOf(multi), groups[2].entries)
-        assertEquals(listOf(blank), groups[3].entries)
+        assertEquals(listOf(multi), groups[1].entries)
+        assertEquals(listOf(blank), groups[2].entries)
     }
 
     @Test
@@ -92,7 +91,7 @@ class LibraryGroupingTest {
     }
 
     @Test
-    fun `status grouping sorts by publication status name`() {
+    fun `status grouping goes from ongoing to the unknown last`() {
         val ongoing =
             entry(
                 key = workKey("/ongoing"),
@@ -105,14 +104,16 @@ class LibraryGroupingTest {
                 title = "Completed",
                 details = LibraryDetails(publication = LibraryPublication(status = PublicationStatus.COMPLETED)),
             )
-        val entries = listOf(ongoing, completed)
+        val unknown = entry(workKey("/unknown"), "Unknown")
+        val entries = listOf(unknown, completed, ongoing)
 
         val groups = LibraryGrouping.STATUS.grouped(entries)
 
         assertEquals(
             listOf(
-                LibraryGroupKey.Publication(PublicationStatus.COMPLETED),
                 LibraryGroupKey.Publication(PublicationStatus.ONGOING),
+                LibraryGroupKey.Publication(PublicationStatus.COMPLETED),
+                LibraryGroupKey.Publication(PublicationStatus.UNKNOWN),
             ),
             groups.map { it.key },
         )
@@ -177,6 +178,37 @@ class LibraryGroupingTest {
         )
         assertEquals(listOf(credited), groups[2].entries)
         assertEquals(listOf(missing), groups[3].entries)
+    }
+
+    @Test
+    fun `author grouping joins a name written in either order`() {
+        fun work(
+            path: String,
+            author: String,
+        ) = entry(workKey(path), path, details = LibraryDetails(credits = LibraryCredits(author = author)))
+
+        val entries =
+            listOf(
+                work(path = "/1", author = "ODA Eiichiro"),
+                work(path = "/2", author = "Eiichiro Oda"),
+                work(path = "/3", author = "Eiichiro Oda"),
+            )
+
+        val groups = LibraryGrouping.AUTHOR.grouped(entries)
+
+        assertEquals(listOf(LibraryGroupKey.Author("Eiichiro Oda")), groups.map { it.key })
+        assertEquals(entries, groups.single().entries)
+    }
+
+    @Test
+    fun `language grouping follows the names of the languages`() {
+        fun work(tag: String) =
+            entry(workKey("/$tag"), tag, details = LibraryDetails(source = LibrarySource(languageTag = tag)))
+
+        val groups = LibraryGrouping.LANGUAGE.grouped(listOf(work("es"), work("ja"), work("de")))
+
+        // German, Japanese, Spanish.
+        assertEquals(listOf("de", "ja", "es"), groups.map { (it.key as LibraryGroupKey.Language).languageTag })
     }
 
     @Test

@@ -1,7 +1,11 @@
 package eu.kanade.tachiyomi.feature.library.components
 
 import androidx.compose.material3.Surface
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isToggleable
@@ -9,7 +13,11 @@ import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performSemanticsAction
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.swipeLeft
+import androidx.compose.ui.test.swipeRight
 import com.github.takahirom.roborazzi.captureRoboImage
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
 import eu.kanade.tachiyomi.domain.library.LibraryBadgeSettings
@@ -62,8 +70,7 @@ class LibraryPanelTest {
         show(LibraryPanelPage.DISPLAY)
 
         composeRule.onNodeWithText("Compact").performClick()
-        composeRule.onNodeWithText("Badges").performClick()
-        composeRule.onNodeWithText("Dot").performClick()
+        composeRule.onNodeWithText("Dot").performScrollTo().performClick()
         composeRule.onNodeWithText("Categories").performClick()
         composeRule.onNodeWithText("Button").performClick()
 
@@ -76,6 +83,36 @@ class LibraryPanelTest {
             LibraryCategoryJump.BUTTON,
             (events[2] as LibraryEvent.DisplaySettingsChanged).settings.categoryJump,
         )
+    }
+
+    @Test
+    fun `a swipe goes to the other page`() {
+        show(LibraryPanelPage.DISPLAY)
+
+        composeRule.onNodeWithTag(LIBRARY_PANEL_TAG).performTouchInput { swipeLeft() }
+        composeRule.onNodeWithText("Lendo").assertIsDisplayed()
+
+        composeRule.onNodeWithTag(LIBRARY_PANEL_TAG).performTouchInput { swipeRight() }
+        composeRule.onNodeWithText("Columns").assertIsDisplayed()
+    }
+
+    @Test
+    fun `the compact grid hides its titles and shows them again`() {
+        var shown by mutableStateOf(state.copy(display = LibraryDisplaySettings(layout = LibraryLayout.COMPACT_GRID)))
+
+        show(LibraryPanelPage.DISPLAY, shownState = { shown }) { event ->
+            shown = shown.copy(display = (event as LibraryEvent.DisplaySettingsChanged).settings)
+        }
+
+        composeRule.onNodeWithText("Show titles").performScrollTo().performClick()
+        assertEquals(LibraryLayout.COVER_ONLY_GRID, shown.display.layout)
+
+        // It is the format in use, so it keeps its titles hidden.
+        composeRule.onNodeWithText("Compact").performScrollTo().performClick()
+        assertEquals(LibraryLayout.COVER_ONLY_GRID, shown.display.layout)
+
+        composeRule.onNodeWithText("Show titles").performScrollTo().performClick()
+        assertEquals(LibraryLayout.COMPACT_GRID, shown.display.layout)
     }
 
     @Test
@@ -100,13 +137,22 @@ class LibraryPanelTest {
 
     @Test
     @Config(qualifiers = "+night", fontScale = 0.85f)
-    fun panelBadgesDark() {
+    fun panelDisplayDark() {
         show(
-            page = LibraryPanelPage.BADGES,
+            page = LibraryPanelPage.DISPLAY,
             shown =
                 state.copy(
                     badgeSettings = LibraryBadgeSettings(isLanguageBadgeShown = true, isDownloadBadgeShown = true),
-                    display = LibraryDisplaySettings(isSourceBadgeShown = true),
+                    display =
+                        LibraryDisplaySettings(
+                            layout = LibraryLayout.COMPACT_GRID,
+                            gridSize = 1f,
+                            isUniformGrid = false,
+                            isStaggeredGrid = true,
+                            isOutlineOnCovers = false,
+                            isCompactGridAuthors = true,
+                            isSourceBadgeShown = true,
+                        ),
                 ),
         )
         composeRule.onNodeWithTag(LIBRARY_PANEL_TAG).captureRoboImage()
@@ -127,7 +173,9 @@ class LibraryPanelTest {
     @Test
     @Config(qualifiers = "pt-rBR-w360dp-h740dp-450dpi", fontScale = 1.3f)
     fun panelBadgesLargeFont() {
-        capture(LibraryPanelPage.BADGES)
+        show(LibraryPanelPage.DISPLAY)
+        composeRule.onNodeWithText("Fonte").performScrollTo()
+        composeRule.onNodeWithTag(LIBRARY_PANEL_TAG).captureRoboImage()
     }
 
     @Test
@@ -158,13 +206,15 @@ class LibraryPanelTest {
         page: LibraryPanelPage,
         shown: LibraryUiState = state,
         categories: CategoriesUiState = this.categories,
+        shownState: () -> LibraryUiState = { shown },
+        onEvent: (LibraryEvent) -> Unit = { event -> events += event },
     ) {
         composeRule.setContent {
             TachiTheme(dynamicColor = false) {
                 Surface {
                     LibraryPanelContent(
-                        state = shown,
-                        onEvent = { event -> events += event },
+                        state = shownState(),
+                        onEvent = onEvent,
                         editor = CategoriesEditor(state = categories),
                         initialPage = page,
                     )

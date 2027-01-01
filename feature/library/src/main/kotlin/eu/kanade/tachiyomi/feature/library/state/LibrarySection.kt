@@ -3,7 +3,6 @@ package eu.kanade.tachiyomi.feature.library.state
 import androidx.compose.runtime.Immutable
 import eu.kanade.tachiyomi.domain.library.LibraryGroupKey
 import eu.kanade.tachiyomi.domain.library.LibrarySorting
-import eu.kanade.tachiyomi.domain.library.update.LibraryUpdateRequest
 
 @Immutable
 data class LibrarySection(
@@ -36,16 +35,4 @@ fun LibrarySection.collapseEvent(): LibraryEvent.CollapseEvent? {
             null
         }
     }
-}
-
-/** True while [request] updates this section: the whole library, its category or a set that holds its works. */
-fun LibrarySection.isUpdatedBy(request: LibraryUpdateRequest?): Boolean {
-    if (request == null) return false
-
-    val categoryIds = (key as? LibraryGroupKey.Category)?.category?.ids.orEmpty()
-    val isWholeLibrary = request.categoryIds.isEmpty() && request.keys.isEmpty()
-
-    val isCategory = categoryIds.any { id -> id in request.categoryIds }
-
-    return isWholeLibrary || isCategory || entries.any { entry -> entry.key in request.keys }
 }

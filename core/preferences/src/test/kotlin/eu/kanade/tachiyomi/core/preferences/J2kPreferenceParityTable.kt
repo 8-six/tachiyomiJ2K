@@ -203,7 +203,8 @@ fun j2kParityEntries(expectedThemeDefault: String): List<ParityEntry> =
             defaultValue = emptySet<String>(),
         ) { it.libraryUpdateCategoriesExclude() },
         ParityEntry("pref_display_library_layout", ParityType.INT, 2) { it.libraryLayout() },
-        ParityEntry("grid_size_float", ParityType.FLOAT, 1f) { it.gridSize() },
+        // J2K starts with 1. Tachi shows larger covers.
+        ParityEntry("grid_size_float", ParityType.FLOAT, 2f) { it.gridSize() },
         ParityEntry("uniform_grid", ParityType.BOOLEAN, true) { it.uniformGrid() },
         ParityEntry("outline_on_covers", ParityType.BOOLEAN, true) { it.outlineOnCovers() },
         ParityEntry("include_subcategory_manga", ParityType.BOOLEAN, false) { it.includeSubcategoryManga() },

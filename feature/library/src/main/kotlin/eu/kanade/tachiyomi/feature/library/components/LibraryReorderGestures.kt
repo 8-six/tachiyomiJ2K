@@ -16,7 +16,7 @@ import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.AwaitPointerEventScope
 import androidx.compose.ui.input.pointer.PointerEventPass
-import androidx.compose.ui.input.pointer.PointerId
+import androidx.compose.ui.input.pointer.PointerInputChange
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
@@ -31,8 +31,8 @@ private val AutoScrollEdge = 64.dp
 /**
  * A long press on an entry the [state] knows starts a drag; letting go sends the new order. The
  * drag takes every pointer change first, so the entry's click and the grid's scroll stay out. The
- * same press opens the entry's menu, which a real move closes; while entries are picked a long press only picks, with
- * no drag.
+ * same press picks the entry when it lifts without a move; while entries are picked a long press only picks, with no
+ * drag.
  */
 internal fun Modifier.libraryReorderGestures(
     state: LibraryReorderState,
@@ -41,16 +41,23 @@ internal fun Modifier.libraryReorderGestures(
     pointerInput(state, onDrop) {
         awaitEachGesture {
             val down = awaitFirstDown(requireUnconsumed = false)
-            val longPress = awaitLongPressOrCancellation(down.id)
 
-            if (longPress != null && !state.isSelecting && state.start(longPress.position)) {
-                longPress.consume()
+            state.isPressed = true
 
-                if (followDrag(state = state, pointerId = longPress.id)) {
-                    state.drop()?.let(onDrop)
-                } else {
-                    state.cancel()
+            try {
+                val longPress = awaitLongPressOrCancellation(down.id)
+
+                if (longPress != null && !state.isSelecting && state.start(longPress.position)) {
+                    longPress.consume()
+
+                    when (followDrag(state = state, press = longPress, slop = viewConfiguration.touchSlop)) {
+                        LibraryDragEnd.DROPPED -> state.drop()?.let(onDrop)
+                        LibraryDragEnd.HELD -> state.pick()?.let(onDrop)
+                        LibraryDragEnd.CANCELED -> state.cancel()
+                    }
                 }
+            } finally {
+                state.isPressed = false
             }
         }
     }
@@ -108,22 +115,36 @@ internal fun LibraryReorderAutoScroll(
     }
 }
 
-// True when the finger lifted, false when the gesture was taken away.
+// The entry goes back to its place and is picked.
+private fun LibraryReorderState.pick(): LibraryEvent? {
+    val key = draggedKey
+
+    cancel()
+
+    return key?.let(LibraryEvent::EntrySelectionToggled)
+}
+
+// Follows the finger from [press]. Until it goes past the [slop] the entry stays in its place.
 private suspend fun AwaitPointerEventScope.followDrag(
     state: LibraryReorderState,
-    pointerId: PointerId,
-): Boolean {
+    press: PointerInputChange,
+    slop: Float,
+): LibraryDragEnd {
+    var isMoving = false
+
     while (true) {
         val change =
             awaitPointerEvent(PointerEventPass.Initial)
                 .changes
-                .firstOrNull { change -> change.id == pointerId }
-                ?: return false
+                .firstOrNull { change -> change.id == press.id }
+                ?: return LibraryDragEnd.CANCELED
 
         change.consume()
 
-        if (!change.pressed) return true
+        if (!change.pressed) return if (isMoving) LibraryDragEnd.DROPPED else LibraryDragEnd.HELD
 
-        state.move(change.position)
+        isMoving = isMoving || (change.position - press.position).getDistance() > slop
+
+        if (isMoving) state.move(change.position)
     }
 }

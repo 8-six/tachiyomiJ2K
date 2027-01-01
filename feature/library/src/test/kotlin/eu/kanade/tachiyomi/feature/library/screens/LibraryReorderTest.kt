@@ -36,6 +36,7 @@ import eu.kanade.tachiyomi.domain.library.LibraryUnreadBadge
 import eu.kanade.tachiyomi.domain.library.UnreadFilter
 import eu.kanade.tachiyomi.feature.library.components.LIBRARY_GRID_TAG
 import eu.kanade.tachiyomi.feature.library.state.LibraryCategoryTab
+import eu.kanade.tachiyomi.feature.library.state.LibraryDisplaySettings
 import eu.kanade.tachiyomi.feature.library.state.LibraryEntryItem
 import eu.kanade.tachiyomi.feature.library.state.LibraryEvent
 import eu.kanade.tachiyomi.feature.library.state.LibraryLayout
@@ -67,6 +68,8 @@ class LibraryReorderTest {
         LibraryUiState(
             isLoading = false,
             grouping = LibraryGrouping.CATEGORY,
+            // Small enough for both categories to be on screen.
+            display = LibraryDisplaySettings(gridSize = 1f),
             sections =
                 listOf(
                     LibrarySection(
@@ -125,15 +128,14 @@ class LibraryReorderTest {
     }
 
     @Test
-    fun `a long press without moving opens the entry's menu and saves no order`() {
+    fun `a long press without moving picks the entry and saves no order`() {
         val events = mutableListOf<LibraryEvent>()
         val opened = mutableListOf<WorkKey>()
 
         show(state = loaded, onEvent = events::add, onEntryClick = opened::add)
         drag(from = "Frieren", to = "Frieren")
 
-        composeRule.onNodeWithText("Categories").assertExists()
-        assertEquals(emptyList<LibraryEvent>(), events)
+        assertEquals(listOf<LibraryEvent>(LibraryEvent.EntrySelectionToggled(key("Frieren"))), events)
         assertEquals(emptyList<WorkKey>(), opened)
     }
 
@@ -159,7 +161,8 @@ class LibraryReorderTest {
         show(state = loaded.copy(sections = sorted), onEvent = events::add)
         drag(from = "Blue Period", to = "Dandadan")
 
-        assertEquals(emptyList<LibraryEvent>(), events)
+        // The press picks the entry and drags nothing.
+        assertEquals(listOf<LibraryEvent>(LibraryEvent.EntrySelectionToggled(key("Blue Period"))), events)
     }
 
     @Test
@@ -169,7 +172,8 @@ class LibraryReorderTest {
         show(state = loaded.copy(filter = LibraryFilter(unread = UnreadFilter.INCLUDE)), onEvent = events::add)
         drag(from = "Blue Period", to = "Dandadan")
 
-        assertEquals(emptyList<LibraryEvent>(), events)
+        // The press picks the entry and drags nothing.
+        assertEquals(listOf<LibraryEvent>(LibraryEvent.EntrySelectionToggled(key("Blue Period"))), events)
     }
 
     @Test

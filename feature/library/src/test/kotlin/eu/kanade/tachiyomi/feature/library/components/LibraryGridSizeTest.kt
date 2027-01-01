@@ -189,7 +189,6 @@ class LibraryGridSizeTest {
                                 sections = sections,
                                 display = display,
                                 coverRatios = emptyMap(),
-                                isHeaderShown = false,
                             ),
                         actions = LibraryGridActions(),
                         scroller = scroller,

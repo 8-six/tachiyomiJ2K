@@ -20,6 +20,7 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
 import eu.kanade.tachiyomi.core.ui.components.TachiAlertDialog
+import eu.kanade.tachiyomi.core.ui.components.TachiSettingRow
 import eu.kanade.tachiyomi.core.ui.components.TachiTextButton
 import eu.kanade.tachiyomi.core.ui.components.TachiTextField
 import eu.kanade.tachiyomi.feature.settings.R
@@ -28,7 +29,6 @@ import eu.kanade.tachiyomi.feature.settings.components.SettingsActionRow
 import eu.kanade.tachiyomi.feature.settings.components.SettingsCategory
 import eu.kanade.tachiyomi.feature.settings.components.SettingsChoiceRow
 import eu.kanade.tachiyomi.feature.settings.components.SettingsHighlight
-import eu.kanade.tachiyomi.feature.settings.components.SettingsListItem
 import eu.kanade.tachiyomi.feature.settings.components.SettingsMarks
 import eu.kanade.tachiyomi.feature.settings.components.SettingsTitle
 import eu.kanade.tachiyomi.feature.settings.state.SETTINGS_DOH_DISABLED
@@ -99,7 +99,7 @@ private fun UserAgentRow(
     var isDialogOpen by rememberSaveable { mutableStateOf(false) }
 
     SettingsHighlight(isHighlighted = userAgentItem.key == marks.highlightKey) {
-        SettingsListItem(
+        TachiSettingRow(
             supportingContent = { Text(text = state.userAgent) },
             trailingContent =
                 if (state.isUserAgentModified) {

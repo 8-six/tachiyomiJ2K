@@ -16,6 +16,8 @@ import androidx.compose.ui.tooling.preview.Preview
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
 import eu.kanade.tachiyomi.core.ui.components.TachiCardGroups
 import eu.kanade.tachiyomi.core.ui.components.TachiChoiceButtons
+import eu.kanade.tachiyomi.core.ui.components.onlyBottom
+import eu.kanade.tachiyomi.core.ui.components.withoutBottom
 import eu.kanade.tachiyomi.feature.settings.R
 import eu.kanade.tachiyomi.feature.settings.components.SettingsCategory
 import eu.kanade.tachiyomi.feature.settings.components.SettingsInfoText
@@ -59,12 +61,13 @@ fun SettingsReaderContent(
         titleRes = R.string.settings_reading,
         onBack = onBack,
         modifier = modifier,
+        isBarTinted = false,
     ) { padding ->
         Column(
             modifier =
                 Modifier
                     .fillMaxSize()
-                    .padding(padding),
+                    .padding(padding.withoutBottom()),
         ) {
             TachiChoiceButtons(
                 options = SettingsReaderTab.entries.map { entry -> stringResource(entry.titleRes) },
@@ -75,7 +78,13 @@ fun SettingsReaderContent(
             // Each reader keeps its own scroll position, as J2K's pager does.
             when (tab) {
                 SettingsReaderTab.MANGA -> {
-                    TachiCardGroups(modifier = Modifier.weight(1f).verticalScroll(rememberScrollState())) {
+                    TachiCardGroups(
+                        modifier =
+                            Modifier
+                                .weight(1f)
+                                .verticalScroll(rememberScrollState())
+                                .padding(padding.onlyBottom()),
+                    ) {
                         ModeAndButtonsSection(reader = reader, onEvent = onEvent, marks = marks)
                         DisplaySection(reader = reader, onEvent = onEvent, marks = marks)
                         EInkSection(reader = reader, onEvent = onEvent, marks = marks)
@@ -92,6 +101,7 @@ fun SettingsReaderContent(
                         novel = state.novel,
                         onEvent = onEvent,
                         marks = marks,
+                        padding = padding.onlyBottom(),
                         modifier = Modifier.weight(1f),
                     )
                 }

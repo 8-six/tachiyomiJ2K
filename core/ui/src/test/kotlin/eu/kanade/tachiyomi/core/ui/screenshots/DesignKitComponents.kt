@@ -115,6 +115,8 @@ import eu.kanade.tachiyomi.core.ui.components.TachiSelectionBar
 import eu.kanade.tachiyomi.core.ui.components.TachiSelectionCount
 import eu.kanade.tachiyomi.core.ui.components.TachiSelectionMark
 import eu.kanade.tachiyomi.core.ui.components.TachiSelectionTopBar
+import eu.kanade.tachiyomi.core.ui.components.TachiSettingInfo
+import eu.kanade.tachiyomi.core.ui.components.TachiSettingRow
 import eu.kanade.tachiyomi.core.ui.components.TachiSettingsGroup
 import eu.kanade.tachiyomi.core.ui.components.TachiSettingsItem
 import eu.kanade.tachiyomi.core.ui.components.TachiSheetHeader
@@ -380,6 +382,20 @@ internal fun RowSection() {
                 TachiGroupBreak()
                 TachiGroupTitle(title = "Group inside the cards")
                 TachiListItem(headlineContent = { Text("Another group") }, colors = tachiItemColors())
+            }
+        }
+
+        Specimen("TachiSettingRow, TachiSettingInfo") {
+            TachiCardGroups {
+                TachiSettingRow(
+                    leadingContent = { Icon(imageVector = Icons.Default.Star, contentDescription = null) },
+                    supportingContent = { Text("What it does") },
+                    trailingContent = { TachiSwitch(checked = true) },
+                ) {
+                    Text("A setting")
+                }
+
+                TachiSettingInfo(text = "A note about the settings over it")
             }
         }
 

@@ -22,8 +22,10 @@ import eu.kanade.tachiyomi.core.ui.components.DelayedLoadingState
 import eu.kanade.tachiyomi.core.ui.components.EmptyState
 import eu.kanade.tachiyomi.core.ui.components.TachiScaffold
 import eu.kanade.tachiyomi.core.ui.components.TachiSnackbarHost
+import eu.kanade.tachiyomi.core.ui.components.onlyBottom
 import eu.kanade.tachiyomi.core.ui.components.tachiCardRow
 import eu.kanade.tachiyomi.core.ui.components.tachiRowMotion
+import eu.kanade.tachiyomi.core.ui.components.withoutBottom
 import eu.kanade.tachiyomi.domain.browse.SourceSettingItem
 import eu.kanade.tachiyomi.domain.browse.SourceSettingOption
 import eu.kanade.tachiyomi.feature.browse.R
@@ -107,7 +109,10 @@ fun SourceSettingsContent(
             }
 
             else -> {
-                LazyColumn(modifier = Modifier.padding(padding).fillMaxSize()) {
+                LazyColumn(
+                    modifier = Modifier.padding(padding.withoutBottom()).fillMaxSize(),
+                    contentPadding = padding.onlyBottom(),
+                ) {
                     itemsIndexed(items = state.items, key = { _, item -> item.key }) { index, item ->
                         SourceSettingRow(
                             item = item,

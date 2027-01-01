@@ -21,6 +21,8 @@ import eu.kanade.tachiyomi.core.ui.components.TachiCardGroups
 import eu.kanade.tachiyomi.core.ui.components.TachiLargeScaffold
 import eu.kanade.tachiyomi.core.ui.components.TachiLoadingIndicator
 import eu.kanade.tachiyomi.core.ui.components.TachiSnackbarHost
+import eu.kanade.tachiyomi.core.ui.components.onlyBottom
+import eu.kanade.tachiyomi.core.ui.components.withoutBottom
 import eu.kanade.tachiyomi.feature.more.MoreLinks
 import eu.kanade.tachiyomi.feature.more.R
 import eu.kanade.tachiyomi.feature.more.components.AboutLinksRow
@@ -57,7 +59,10 @@ fun AboutContent(
         modifier = modifier.fillMaxSize(),
         snackbarHost = { TachiSnackbarHost(snackbars) },
     ) { padding ->
-        LazyColumn(modifier = Modifier.fillMaxSize().padding(padding)) {
+        LazyColumn(
+            modifier = Modifier.padding(padding.withoutBottom()).fillMaxSize(),
+            contentPadding = padding.onlyBottom(),
+        ) {
             item {
                 TachiCardGroups {
                     BuildItems(

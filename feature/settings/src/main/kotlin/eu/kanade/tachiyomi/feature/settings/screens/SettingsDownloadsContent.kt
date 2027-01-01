@@ -1,9 +1,5 @@
 package eu.kanade.tachiyomi.feature.settings.screens
 
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalResources
@@ -11,6 +7,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
 import eu.kanade.tachiyomi.core.ui.components.TachiCardGroups
+import eu.kanade.tachiyomi.core.ui.components.tachiPageScroll
 import eu.kanade.tachiyomi.feature.settings.R
 import eu.kanade.tachiyomi.feature.settings.components.SettingsCategory
 import eu.kanade.tachiyomi.feature.settings.components.SettingsCategoryUpdatesRow
@@ -55,7 +52,7 @@ fun SettingsDownloadsContent(
 
     SettingsScaffold(titleRes = R.string.downloads, onBack = onBack, modifier = modifier) { padding ->
         TachiCardGroups(
-            modifier = Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState()),
+            modifier = Modifier.tachiPageScroll(padding),
         ) {
             DownloadFormatRows(downloads = downloads, onEvent = onEvent, marks = marks)
             RemoveSection(downloads = downloads, library = library, onEvent = onEvent, marks = marks)

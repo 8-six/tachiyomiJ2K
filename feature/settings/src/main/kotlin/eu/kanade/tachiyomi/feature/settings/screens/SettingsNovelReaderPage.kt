@@ -1,5 +1,7 @@
 package eu.kanade.tachiyomi.feature.settings.screens
 
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
@@ -33,9 +35,10 @@ internal fun SettingsNovelReaderPage(
     novel: SettingsNovelState,
     onEvent: (SettingsEvent) -> Unit,
     marks: SettingsMarks,
+    padding: PaddingValues,
     modifier: Modifier = Modifier,
 ) {
-    TachiCardGroups(modifier = modifier.verticalScroll(rememberScrollState())) {
+    TachiCardGroups(modifier = modifier.verticalScroll(rememberScrollState()).padding(padding)) {
         NovelModeSection(novel = novel, onEvent = onEvent, marks = marks)
         NovelThemeSection(novel = novel, onEvent = onEvent, marks = marks)
         NovelTextSection(novel = novel, onEvent = onEvent, marks = marks)

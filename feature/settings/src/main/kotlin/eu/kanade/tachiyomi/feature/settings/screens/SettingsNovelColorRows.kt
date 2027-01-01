@@ -29,10 +29,10 @@ import eu.kanade.tachiyomi.core.designsystem.theme.NovelPapers
 import eu.kanade.tachiyomi.core.designsystem.theme.toHex
 import eu.kanade.tachiyomi.core.ui.components.NovelColorDialog
 import eu.kanade.tachiyomi.core.ui.components.NovelLowContrastText
+import eu.kanade.tachiyomi.core.ui.components.TachiSettingRow
 import eu.kanade.tachiyomi.feature.settings.R
 import eu.kanade.tachiyomi.feature.settings.components.RestoreButton
 import eu.kanade.tachiyomi.feature.settings.components.SettingsHighlight
-import eu.kanade.tachiyomi.feature.settings.components.SettingsListItem
 import eu.kanade.tachiyomi.feature.settings.components.SettingsMarks
 import eu.kanade.tachiyomi.feature.settings.components.SettingsTitle
 import eu.kanade.tachiyomi.feature.settings.state.SettingsEvent
@@ -111,7 +111,7 @@ private fun NovelColorRow(
     var isDialogOpen by rememberSaveable { mutableStateOf(false) }
 
     SettingsHighlight(isHighlighted = color.item.key == marks.highlightKey) {
-        SettingsListItem(
+        TachiSettingRow(
             supportingContent = {
                 Column {
                     Text(text = value, color = MaterialTheme.colorScheme.primary)

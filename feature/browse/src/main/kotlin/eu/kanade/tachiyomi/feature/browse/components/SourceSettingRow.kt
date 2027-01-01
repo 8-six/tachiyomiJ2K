@@ -2,17 +2,18 @@ package eu.kanade.tachiyomi.feature.browse.components
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.selection.toggleable
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.tooling.preview.Preview
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
 import eu.kanade.tachiyomi.core.ui.components.TachiCheckbox
-import eu.kanade.tachiyomi.core.ui.components.TachiListItem
+import eu.kanade.tachiyomi.core.ui.components.TachiSettingRow
 import eu.kanade.tachiyomi.core.ui.components.TachiSwitch
-import eu.kanade.tachiyomi.core.ui.components.tachiItemColors
 import eu.kanade.tachiyomi.domain.browse.SourceSettingChange
 import eu.kanade.tachiyomi.domain.browse.SourceSettingItem
 import eu.kanade.tachiyomi.domain.browse.SourceSettingOption
@@ -32,13 +33,22 @@ internal fun SourceSettingRow(
         modifier
             .settingAction(item = item, onEvent = onEvent)
             .alpha(if (item.isEnabled) 1f else DISABLED_ALPHA)
-    val supporting = supportingText(item)
+    val value = chosenLabel(item)?.takeIf(String::isNotBlank)
+    val supporting = item.summary?.takeIf(String::isNotBlank) ?: value
 
-    TachiListItem(
+    TachiSettingRow(
         modifier = rowModifier,
-        colors = tachiItemColors(),
-        supportingContent = supporting?.let { text -> { Text(text = text) } },
+        supportingContent =
+            supporting?.let { text ->
+                {
+                    Text(
+                        text = text,
+                        color = if (text == value) MaterialTheme.colorScheme.primary else Color.Unspecified,
+                    )
+                }
+            },
         trailingContent = { SettingControl(item) },
+        isOnCard = true,
     ) {
         Text(text = item.title)
     }
@@ -100,23 +110,19 @@ private fun SettingControl(item: SourceSettingItem) {
     }
 }
 
-// The source's own summary, else the chosen labels. Typed text is never shown: it is often a password or token.
-private fun supportingText(item: SourceSettingItem): String? {
-    val value =
-        when (item) {
-            is SourceSettingItem.Select -> item.options.firstOrNull { option -> option.value == item.value }?.label
+// Typed text is never shown: it is often a password or token.
+private fun chosenLabel(item: SourceSettingItem): String? =
+    when (item) {
+        is SourceSettingItem.Select -> item.options.firstOrNull { option -> option.value == item.value }?.label
 
-            is SourceSettingItem.MultiSelect -> selectedLabels(item)
+        is SourceSettingItem.MultiSelect -> selectedLabels(item)
 
-            is SourceSettingItem.Text,
-            is SourceSettingItem.EditText,
-            is SourceSettingItem.Switch,
-            is SourceSettingItem.Checkbox,
-            -> null
-        }
-
-    return item.summary?.takeIf(String::isNotBlank) ?: value?.takeIf(String::isNotBlank)
-}
+        is SourceSettingItem.Text,
+        is SourceSettingItem.EditText,
+        is SourceSettingItem.Switch,
+        is SourceSettingItem.Checkbox,
+        -> null
+    }
 
 private fun selectedLabels(item: SourceSettingItem.MultiSelect): String =
     item.options

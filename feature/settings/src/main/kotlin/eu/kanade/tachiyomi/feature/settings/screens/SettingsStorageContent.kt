@@ -1,10 +1,6 @@
 package eu.kanade.tachiyomi.feature.settings.screens
 
 import android.text.format.Formatter
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ReadOnlyComposable
@@ -17,6 +13,7 @@ import androidx.lifecycle.compose.LifecycleResumeEffect
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
 import eu.kanade.tachiyomi.core.ui.components.TachiCardGroups
 import eu.kanade.tachiyomi.core.ui.components.TachiSnackbarHost
+import eu.kanade.tachiyomi.core.ui.components.tachiPageScroll
 import eu.kanade.tachiyomi.feature.settings.R
 import eu.kanade.tachiyomi.feature.settings.components.SettingsActionRow
 import eu.kanade.tachiyomi.feature.settings.components.SettingsAdvancedResultEffects
@@ -66,7 +63,7 @@ fun SettingsStorageContent(
         snackbarHost = { TachiSnackbarHost(snackbars) },
     ) { padding ->
         TachiCardGroups(
-            modifier = Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState()),
+            modifier = Modifier.tachiPageScroll(padding),
         ) {
             DownloadRows(
                 downloads = state.downloads,
@@ -91,7 +88,7 @@ private fun DownloadRows(
         item = SettingsStorageItems.downloadLocation,
         onClick = { onEvent(SettingsEvent.DownloadLocationRequested) },
         marks = marks,
-        summary = downloads.location.ifEmpty { stringResource(R.string.download_location_app) },
+        value = downloads.location.ifEmpty { stringResource(R.string.download_location_app) },
     )
     SettingsActionRow(
         item = SettingsStorageItems.storageUsage,

@@ -28,6 +28,7 @@ import eu.kanade.tachiyomi.core.ui.components.TachiFilledButton
 import eu.kanade.tachiyomi.core.ui.components.TachiListItem
 import eu.kanade.tachiyomi.core.ui.components.TachiRadioButton
 import eu.kanade.tachiyomi.core.ui.components.TachiSectionTitle
+import eu.kanade.tachiyomi.core.ui.components.TachiSettingRow
 import eu.kanade.tachiyomi.core.ui.components.TachiSwitch
 import eu.kanade.tachiyomi.core.ui.components.TachiTextField
 import eu.kanade.tachiyomi.core.ui.components.tachiCardRow
@@ -269,11 +270,11 @@ private fun SkipItem(
     onChange: (Boolean) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    TachiListItem(
-        colors = tachiItemColors(),
+    TachiSettingRow(
         modifier = modifier.toggleable(value = checked, onValueChange = onChange, role = Role.Switch),
         supportingContent = { Text(stringResource(R.string.migration_skip_next_time_supporting)) },
         trailingContent = { TachiSwitch(checked = checked) },
+        isOnCard = true,
     ) {
         Text(stringResource(R.string.migration_skip_next_time))
     }

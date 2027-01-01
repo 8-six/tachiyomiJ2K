@@ -63,6 +63,9 @@ const val SOURCE_SCREEN_TAG = "source_screen"
 // Room under the results for J2K's floating Popular, Latest and Filter buttons.
 private val ToolbarRoom = 88.dp
 
+// A snackbar brings 12 dp of its own.
+private val SnackbarOverToolbar = 76.dp
+
 /**
  * J2K's BrowseSourceController: one source's Popular, Latest and search, with filters and the search history.
  * [onWebViewClick] opens the source's site; a failed page loads again once when the screen shows after it.
@@ -134,12 +137,17 @@ fun SourceContent(
         topBar = {
             SourceTopBar(state = state, onEvent = onEvent, onBack = onBack, onSettingsClick = onSettingsClick)
         },
-        snackbarHost = { TachiSnackbarHost(snackbar) },
+        snackbarHost = {
+            TachiSnackbarHost(
+                hostState = snackbar,
+                modifier = Modifier.padding(bottom = if (state.hasToolbar) SnackbarOverToolbar else 0.dp),
+            )
+        },
     ) { padding ->
         Box(modifier = Modifier.fillMaxSize()) {
             SourceBody(state = state, onEvent = onEvent, padding = padding)
 
-            if (!state.isOpening && !state.isUnavailable && !state.isHistoryShown) {
+            if (state.hasToolbar) {
                 ModeToolbar(state = state, onEvent = onEvent)
             }
         }
@@ -147,6 +155,8 @@ fun SourceContent(
 
     SourceOverlays(state = state, onEvent = onEvent)
 }
+
+private val SourceUiState.hasToolbar: Boolean get() = !isOpening && !isUnavailable && !isHistoryShown
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable

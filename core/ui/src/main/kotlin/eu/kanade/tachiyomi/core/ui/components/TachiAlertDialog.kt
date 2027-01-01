@@ -1,10 +1,15 @@
 package eu.kanade.tachiyomi.core.ui.components
 
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalWindowInfo
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogProperties
+
+private val DialogMargin = 24.dp
 
 /**
  * The app's alert dialog, the one place for its shape: the theme's largest corner. Material lays out the padding and
@@ -22,10 +27,13 @@ fun TachiAlertDialog(
     dismissButton: @Composable (() -> Unit)? = null,
     properties: DialogProperties = DialogProperties(),
 ) {
+    // Some phones, such as those on One UI, let a dialog take the whole width of the window.
+    val widest = LocalWindowInfo.current.containerDpSize.width - DialogMargin * 2
+
     AlertDialog(
         onDismissRequest = onDismissRequest,
         confirmButton = confirmButton,
-        modifier = modifier,
+        modifier = modifier.widthIn(max = widest),
         dismissButton = dismissButton,
         title = title,
         text = text?.let { slot -> { TopCardDepth(content = slot) } },

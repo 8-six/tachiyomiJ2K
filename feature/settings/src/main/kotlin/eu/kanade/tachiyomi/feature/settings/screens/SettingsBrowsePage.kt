@@ -1,7 +1,5 @@
 package eu.kanade.tachiyomi.feature.settings.screens
 
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarResult
@@ -53,7 +51,7 @@ internal fun SettingsBrowsePage(
     modifier: Modifier = Modifier,
     sourceCategories: SettingsSourceCategories = SettingsSourceCategories(),
 ) {
-    TachiCardGroups(modifier = modifier.verticalScroll(rememberScrollState())) {
+    TachiCardGroups(modifier = modifier) {
         ExtensionsSection(state = state, onEvent = onEvent, marks = marks)
         SettingsCategory(titleRes = R.string.nsfw_sources)
         BrowseToggleRow(toggle = SettingsBrowseToggle.SHOW_NSFW, state = state, onEvent = onEvent, marks = marks)
@@ -93,7 +91,7 @@ private fun ExtensionsSection(
         item = SettingsBrowseItems.extensionRepos,
         onClick = { onEvent(SettingsEvent.ExtensionReposRequested) },
         marks = marks,
-        summary = state.extensionStoresSummary(LocalResources.current),
+        value = state.extensionStoresSummary(LocalResources.current),
     )
 
     // J2K offers automatic updates only while it checks for them and the installer can update without a prompt.
@@ -153,7 +151,7 @@ private fun SourceCategoryRows(
         item = SettingsBrowseItems.globalSearchSourceCategory,
         onClick = categories.onPick,
         marks = marks,
-        summary = categories.active.ifBlank { stringResource(R.string.none) },
+        value = categories.active.ifBlank { stringResource(R.string.none) },
     )
 }
 

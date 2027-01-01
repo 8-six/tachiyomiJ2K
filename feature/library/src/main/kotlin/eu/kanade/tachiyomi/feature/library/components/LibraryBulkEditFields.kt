@@ -17,6 +17,7 @@ import androidx.compose.material3.ExposedDropdownMenuBox
 import androidx.compose.material3.ExposedDropdownMenuDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.InputChipDefaults
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -51,19 +52,22 @@ internal fun LibraryBulkStatusField(
     onPick: (LibraryBulkPick<Int>) -> Unit,
 ) {
     PickField(label = R.string.library_edit_status, value = statusPickLabel(pick)) { close ->
-        PickItem(label = R.string.library_edit_unchanged) {
+        PickItem(label = R.string.library_edit_unchanged, isPicked = pick == LibraryBulkPick.Unchanged) {
             close()
             onPick(LibraryBulkPick.Unchanged)
         }
 
         PublicationStatus.entries.forEach { status ->
-            PickItem(label = publicationStatusName(status)) {
+            PickItem(
+                label = publicationStatusName(status),
+                isPicked = pick == LibraryBulkPick.Value(status.ordinal),
+            ) {
                 close()
                 onPick(LibraryBulkPick.Value(status.ordinal))
             }
         }
 
-        PickItem(label = R.string.library_edit_source_default) {
+        PickItem(label = R.string.library_edit_source_default, isPicked = pick == LibraryBulkPick.Source) {
             close()
             onPick(LibraryBulkPick.Source)
         }
@@ -84,19 +88,19 @@ internal fun LibraryBulkSeriesTypeField(
         }
 
     PickField(label = R.string.library_edit_series_type, value = value) { close ->
-        PickItem(label = R.string.library_edit_unchanged) {
+        PickItem(label = R.string.library_edit_unchanged, isPicked = pick == LibraryBulkPick.Unchanged) {
             close()
             onPick(LibraryBulkPick.Unchanged)
         }
 
         SeriesType.entries.forEach { type ->
-            PickItem(label = seriesTypeLabel(type)) {
+            PickItem(label = seriesTypeLabel(type), isPicked = pick == LibraryBulkPick.Value(type)) {
                 close()
                 onPick(LibraryBulkPick.Value(type))
             }
         }
 
-        PickItem(label = R.string.library_edit_source_default) {
+        PickItem(label = R.string.library_edit_source_default, isPicked = pick == LibraryBulkPick.Source) {
             close()
             onPick(LibraryBulkPick.Source)
         }
@@ -186,7 +190,11 @@ private fun PickField(
                     .fillMaxWidth()
                     .menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable),
         )
-        ExposedDropdownMenu(expanded = isExpanded, onDismissRequest = { isExpanded = false }) {
+        ExposedDropdownMenu(
+            expanded = isExpanded,
+            onDismissRequest = { isExpanded = false },
+            shape = MaterialTheme.shapes.large,
+        ) {
             options { isExpanded = false }
         }
     }
@@ -195,11 +203,13 @@ private fun PickField(
 @Composable
 private fun PickItem(
     @StringRes label: Int,
+    isPicked: Boolean,
     onClick: () -> Unit,
 ) {
     TachiMenuItem(
         text = { Text(stringResource(label)) },
         onClick = onClick,
+        isSelected = isPicked,
         contentPadding = ExposedDropdownMenuDefaults.ItemContentPadding,
     )
 }

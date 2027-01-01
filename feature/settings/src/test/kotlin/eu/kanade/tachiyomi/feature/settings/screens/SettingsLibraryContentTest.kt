@@ -58,6 +58,22 @@ class SettingsLibraryContentTest {
     }
 
     @Test
+    fun `the categories row counts manga and novels apart`() {
+        show(
+            SettingsLibraryState(
+                categories =
+                    listOf(
+                        SettingsLibraryCategory(id = 1, name = "Reading"),
+                        SettingsLibraryCategory(id = 2, name = "Weekend shelf"),
+                        SettingsLibraryCategory(id = 3, name = "Web", isNovel = true),
+                    ),
+            ),
+        )
+
+        composeRule.onNodeWithText("2 categories, 1 category (Novels)").assertExists()
+    }
+
+    @Test
     fun `a tap cycles a category through included, excluded and not set`() {
         show(SettingsLibraryState(categories = listOf(SettingsLibraryCategory(id = 7, name = "Reading"))))
 

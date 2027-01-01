@@ -127,8 +127,18 @@ internal fun SettingsLibraryState.updateCategories(resources: Resources): Settin
 internal fun SettingsLibraryState.editCategoriesTitle(resources: Resources): String =
     resources.getString(if (categories.isEmpty()) R.string.add_categories else R.string.edit_categories)
 
-internal fun SettingsLibraryState.categoryCount(resources: Resources): String? =
-    categories.size
+/** How many categories there are. Manga and novels have their own, so each is counted apart. */
+internal fun SettingsLibraryState.categoryCount(resources: Resources): String? {
+    val (novels, manga) = categories.partition { category -> category.isNovel }
+
+    return listOfNotNull(
+        manga.countLabel(resources),
+        novels.countLabel(resources)?.let { count -> resources.getString(R.string.category_novel_, count) },
+    ).joinToString().ifEmpty { null }
+}
+
+private fun List<SettingsLibraryCategory>.countLabel(resources: Resources): String? =
+    size
         .takeIf { count -> count > 0 }
         ?.let { count -> resources.getQuantityString(R.plurals.category_plural, count, count) }
 

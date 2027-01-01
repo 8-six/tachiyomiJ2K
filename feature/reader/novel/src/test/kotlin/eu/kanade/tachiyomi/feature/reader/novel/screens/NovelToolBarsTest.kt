@@ -10,12 +10,17 @@ import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.unit.Dp
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
 import eu.kanade.tachiyomi.feature.reader.novel.components.NOVEL_SEARCH_FIELD_TAG
 import eu.kanade.tachiyomi.feature.reader.novel.state.NovelChapterText
+import eu.kanade.tachiyomi.feature.reader.novel.state.NovelReaderSettings
 import eu.kanade.tachiyomi.feature.reader.novel.state.NovelReaderToolEvent
 import eu.kanade.tachiyomi.feature.reader.novel.state.NovelReaderUiState
+import eu.kanade.tachiyomi.feature.reader.novel.state.NovelReadingMode
 import eu.kanade.tachiyomi.feature.reader.novel.state.reduce
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -74,6 +79,38 @@ class NovelToolBarsTest {
         assertNull(state.tools.selection)
         composeRule.onNodeWithContentDescription("Green highlight").assertDoesNotExist()
     }
+
+    @Test
+    fun `a match at the top of the scrolled text shows under the search bar`() {
+        state = state.copy(settings = NovelReaderSettings(seriesReadingMode = NovelReadingMode.CHAPTER))
+
+        assertMatchShows()
+    }
+
+    @Test
+    fun `a match at the top of a page shows under the search bar`() {
+        state = state.copy(settings = NovelReaderSettings(seriesReadingMode = NovelReadingMode.PAGED))
+
+        assertMatchShows()
+    }
+
+    // The chapter's first line has the match, so the text itself has to stand under the bar.
+    private fun assertMatchShows() {
+        show()
+
+        val restTop = textTop()
+
+        send(NovelReaderToolEvent.SearchVisibilityChanged(isOpen = true))
+        send(NovelReaderToolEvent.SearchQueryChanged("rain"))
+        assertTrue(textTop() >= searchBottom())
+
+        send(NovelReaderToolEvent.SearchVisibilityChanged(isOpen = false))
+        assertEquals(restTop, textTop())
+    }
+
+    private fun textTop(): Dp = composeRule.onNodeWithText("The rain", substring = true).getUnclippedBoundsInRoot().top
+
+    private fun searchBottom(): Dp = composeRule.onNodeWithTag(NOVEL_SEARCH_FIELD_TAG).getUnclippedBoundsInRoot().bottom
 
     private fun searchTop(): Float =
         composeRule

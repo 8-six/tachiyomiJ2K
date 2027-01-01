@@ -26,6 +26,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.ClipEntry
 import androidx.compose.ui.platform.LocalClipboard
 import androidx.compose.ui.platform.LocalContext
@@ -63,8 +64,9 @@ private const val MARKDOWN_MIME = "text/markdown"
 internal fun BoxScope.NovelTextToolsLayer(
     state: NovelReaderUiState,
     onEvent: (NovelReaderEvent) -> Unit,
+    onSearchBarResize: (height: Int) -> Unit,
 ) {
-    SearchLayer(state = state, onEvent = onEvent)
+    SearchLayer(state = state, onEvent = onEvent, onResize = onSearchBarResize)
     SelectionLayer(state = state, onEvent = onEvent)
     HighlightEditor(state = state, onEvent = onEvent)
     ToolSheet(state = state, onEvent = onEvent)
@@ -126,6 +128,7 @@ private fun NovelReaderUiState.selectedText(selection: NovelTextSelection): Stri
 private fun BoxScope.SearchLayer(
     state: NovelReaderUiState,
     onEvent: (NovelReaderEvent) -> Unit,
+    onResize: (height: Int) -> Unit,
 ) {
     val enter = readerBarEnter(ReaderBarEdge.TOP)
     val exit = readerBarExit(ReaderBarEdge.TOP)
@@ -153,7 +156,7 @@ private fun BoxScope.SearchLayer(
                         ?.text
                         .orEmpty(),
                 onEvent = onEvent,
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier.fillMaxWidth().onSizeChanged { size -> onResize(size.height) },
             )
         }
     }

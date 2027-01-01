@@ -47,11 +47,12 @@ private const val END_KEY = "end"
 @Composable
 internal fun NovelPager(
     state: NovelReaderUiState,
-    chapter: NovelChapterText,
     paged: PagedLayout,
     appearance: PagedAppearance,
     onEvent: (NovelReaderEvent) -> Unit,
+    clear: IntRange,
 ) {
+    val chapter = state.currentChapter ?: return
     val pages = paged.pages
     val end = state.pagedEnd
     val pageCount by rememberUpdatedState(pages.size + if (end == null) 0 else 1)
@@ -70,8 +71,6 @@ internal fun NovelPager(
 
     NovelPagerMotion(pagerState = pagerState, state = state, onEvent = onEvent)
 
-    val swipe = rememberPagerSwipe(state = state, onEvent = onEvent)
-
     // J2K's pager never mirrors: a swipe to the left turns forward. The page's words keep the system's direction.
     val textDirection = LocalLayoutDirection.current
 
@@ -81,16 +80,15 @@ internal fun NovelPager(
             modifier =
                 Modifier
                     .fillMaxSize()
+                    .keepingMatchInView(state = state, paged = paged, pagerState = pagerState, clear = clear)
                     .tapsDuringTurn(pagerState = pagerState, state = state, onEvent = onEvent)
-                    .nestedScroll(swipe)
+                    .nestedScroll(rememberPagerSwipe(state = state, onEvent = onEvent))
                     .testTag(NOVEL_READER_PAGER_TAG)
-                    .pointerInput(pages) {
-                        detectTapGestures { position ->
-                            val offset = currentLayout.offsetOnPage(pages.getOrNull(pagerState.currentPage), position)
-                            val event = tapEvent(state = currentState, chapter = currentChapter, offset = offset)
+                    .tapsOnPages(pages) { position, width ->
+                        val offset = currentLayout.offsetOnPage(pages.getOrNull(pagerState.currentPage), position)
+                        val event = tapEvent(state = currentState, chapter = currentChapter, offset = offset)
 
-                            currentOnEvent(currentState.pageTapEvent(x = position.x / size.width, event = event))
-                        }
+                        currentOnEvent(currentState.pageTapEvent(x = position.x / width, event = event))
                     },
             key = { index -> pages.getOrNull(index)?.let { page -> "${page.start}:${page.top.toBits()}" } ?: END_KEY },
         ) { index ->
@@ -119,6 +117,11 @@ internal fun NovelPager(
         }
     }
 }
+
+private fun Modifier.tapsOnPages(
+    pages: List<NovelPage>,
+    onTap: (position: Offset, width: Int) -> Unit,
+): Modifier = pointerInput(pages) { detectTapGestures { position -> onTap(position, size.width) } }
 
 // Moves the pager to a jump's offset, keeps the shown offset on a new layout, and reports each settled page.
 @Composable

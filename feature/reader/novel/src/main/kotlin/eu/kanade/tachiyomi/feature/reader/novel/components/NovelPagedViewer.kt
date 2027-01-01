@@ -50,11 +50,11 @@ internal fun NovelPagedViewer(
     style: TextStyle,
     layouts: NovelPagedLayouts,
     onEvent: (NovelReaderEvent) -> Unit,
-    modifier: Modifier = Modifier,
+    cover: NovelPageCover,
 ) {
     val chapter = state.currentChapter ?: return
 
-    BoxWithConstraints(modifier = modifier) {
+    BoxWithConstraints {
         val blocks =
             rememberPagedBlocks(
                 chapter = chapter,
@@ -76,10 +76,10 @@ internal fun NovelPagedViewer(
 
         NovelPager(
             state = state,
-            chapter = chapter,
             paged = paged,
             appearance = appearance,
             onEvent = onEvent,
+            clear = cover.clearOf(height = constraints.maxHeight),
         )
     }
 }

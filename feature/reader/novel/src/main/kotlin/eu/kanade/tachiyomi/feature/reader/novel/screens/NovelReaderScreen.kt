@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.displayCutout
+import androidx.compose.foundation.layout.exclude
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBars
@@ -30,8 +31,10 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -47,6 +50,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -54,7 +58,6 @@ import eu.kanade.tachiyomi.core.designsystem.theme.LocalTachiSpacing
 import eu.kanade.tachiyomi.core.designsystem.theme.NovelPaper
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
 import eu.kanade.tachiyomi.core.ui.components.DelayedLoadingState
-import eu.kanade.tachiyomi.feature.reader.novel.components.NovelPagedLayouts
 import eu.kanade.tachiyomi.feature.reader.novel.components.NovelPagedViewer
 import eu.kanade.tachiyomi.feature.reader.novel.components.NovelPositionPill
 import eu.kanade.tachiyomi.feature.reader.novel.components.NovelReaderBottomBar
@@ -70,6 +73,7 @@ import eu.kanade.tachiyomi.feature.reader.novel.components.textStyle
 import eu.kanade.tachiyomi.feature.reader.novel.overlays.NovelReaderSettingsSheet
 import eu.kanade.tachiyomi.feature.reader.novel.state.NovelChapterText
 import eu.kanade.tachiyomi.feature.reader.novel.state.NovelReaderEvent
+import eu.kanade.tachiyomi.feature.reader.novel.state.NovelReaderSettings
 import eu.kanade.tachiyomi.feature.reader.novel.state.NovelReaderUiState
 import eu.kanade.tachiyomi.feature.reader.novel.state.NovelReaderViewModel
 import eu.kanade.tachiyomi.feature.reader.novel.state.NovelReadingMode
@@ -107,10 +111,10 @@ fun NovelReaderScreen(
         onPauseOrDispose { viewModel.onEvent(NovelReaderEvent.PauseRequested) }
     }
 
-    // The bars come back with the menu, as in the manga reader.
+    // The bars come back with the menu, as in the manga reader, and with the search.
     ReaderSystemWindowEffects(
         isKeepScreenOn = settings.isKeepScreenOn,
-        isSystemBarsHidden = settings.isFullscreen && !state.isChromeVisible,
+        isSystemBarsHidden = settings.isFullscreen && !state.isSystemBarShown,
         orientation = settings.orientation,
     )
     ReaderBrightnessEffect(windowBrightness = settings.brightness.window)
@@ -151,10 +155,10 @@ fun NovelReaderContent(
     val paper = remember(state.settings, app) { state.settings.paper(app) }
     val style = rememberNovelTextStyle(state = state, paper = paper)
 
-    val pagedLayouts = remember { novelPagedLayouts() }
     val focusRequester = remember { FocusRequester() }
     val currentState by rememberUpdatedState(state)
     val currentOnEvent by rememberUpdatedState(onEvent)
+    var searchBarHeight by remember { mutableIntStateOf(0) }
 
     // Focus can only move to the reader once it is laid out, a frame after it enters the composition.
     LaunchedEffect(focusRequester) {
@@ -162,7 +166,7 @@ fun NovelReaderContent(
         focusRequester.requestFocus()
     }
 
-    ReaderBarIconsEffect(background = paper.background.takeUnless { state.isChromeVisible })
+    ReaderBarIconsEffect(background = paper.background.takeUnless { state.isSystemBarShown })
 
     val textState = state.forText()
 
@@ -187,9 +191,9 @@ fun NovelReaderContent(
                 NovelReaderBody(
                     state = textState,
                     style = style,
-                    layouts = pagedLayouts,
                     onEvent = onEvent,
                     onOpenInWebView = onOpenInWebView,
+                    searchBarHeight = searchBarHeight,
                 )
             }
         }
@@ -200,7 +204,13 @@ fun NovelReaderContent(
             NovelReaderSettingsSheet(settings = state.settings, fonts = state.fonts, onEvent = onEvent)
         }
 
-        if (state.isReady) NovelTextToolsLayer(state = textState, onEvent = onEvent)
+        if (state.isReady) {
+            NovelTextToolsLayer(
+                state = textState,
+                onEvent = onEvent,
+                onSearchBarResize = { height -> searchBarHeight = height },
+            )
+        }
     }
 }
 
@@ -324,10 +334,11 @@ private fun Modifier.stopAutoScrollOnTouch(
 private fun NovelReaderBody(
     state: NovelReaderUiState,
     style: TextStyle,
-    layouts: NovelPagedLayouts,
     onEvent: (NovelReaderEvent) -> Unit,
     onOpenInWebView: (() -> Unit)?,
+    searchBarHeight: Int,
 ) {
+    val pagedLayouts = remember { novelPagedLayouts() }
     val error = state.error
     val mode = state.settings.readingMode
 
@@ -351,26 +362,31 @@ private fun NovelReaderBody(
         else -> {
             val (reserved, scrolledUnder) = viewerInsets(mode = mode, isFullscreen = state.settings.isFullscreen)
             val viewerModifier = Modifier.fillMaxSize().windowInsetsPadding(reserved)
+            val searchRoom = searchInsets(isOpen = state.tools.search.isOpen, barHeight = searchBarHeight)
+            val covered = searchRoom.exclude(reserved)
 
             val paper = state.settings.paper(appPaper())
             val pillRoom = if (state.settings.isPageNumberShown) positionPillRoom() else 0.dp
+            val marginBelow = maxOf(a = state.settings.verticalMargin.dp, b = pillRoom)
 
             // A new mode starts a fresh viewer, which opens at the jump the mode change asked for.
             key(mode) {
                 if (mode == NovelReadingMode.PAGED) {
-                    Box(modifier = Modifier.fillMaxSize().readerFadeIn().tapsAroundPage(state.isMenuVisible, onEvent)) {
+                    Box(
+                        modifier =
+                            Modifier
+                                .fillMaxSize()
+                                .readerFadeIn()
+                                .tapsAroundPage(state.isMenuVisible, onEvent)
+                                .then(viewerModifier)
+                                .pageMargins(settings = state.settings, below = marginBelow),
+                    ) {
                         NovelPagedViewer(
                             state = state,
                             style = style,
-                            layouts = layouts,
+                            layouts = pagedLayouts,
                             onEvent = onEvent,
-                            modifier =
-                                viewerModifier.padding(
-                                    start = state.settings.horizontalMargin.dp,
-                                    top = state.settings.verticalMargin.dp,
-                                    end = state.settings.horizontalMargin.dp,
-                                    bottom = maxOf(a = state.settings.verticalMargin.dp, b = pillRoom),
-                                ),
+                            cover = covered.overPage(above = state.settings.verticalMargin.dp, below = marginBelow),
                         )
                     }
                 } else {
@@ -379,13 +395,24 @@ private fun NovelReaderBody(
                         style = style,
                         onEvent = onEvent,
                         modifier = viewerModifier.drawnAbove(room = pillRoom, paper = paper.background),
-                        insets = scrolledUnder.asPaddingValues().withRoomBelow(pillRoom),
+                        insets = scrolledUnder.union(covered).asPaddingValues().withRoomBelow(pillRoom),
                     )
                 }
             }
         }
     }
 }
+
+private fun Modifier.pageMargins(
+    settings: NovelReaderSettings,
+    below: Dp,
+): Modifier =
+    padding(
+        start = settings.horizontalMargin.dp,
+        top = settings.verticalMargin.dp,
+        end = settings.horizontalMargin.dp,
+        bottom = below,
+    )
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable

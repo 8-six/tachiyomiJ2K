@@ -56,6 +56,10 @@ data class NovelReaderUiState(
     val isChromeVisible: Boolean
         get() = isMenuVisible || error != null
 
+    /** The system bars come with the toolbars and with the search, whose bar runs under the status bar. */
+    val isSystemBarShown: Boolean
+        get() = isChromeVisible || tools.search.isOpen
+
     /** Whether the open chapter is bookmarked, for the toolbar's menu. */
     val isChapterBookmarked: Boolean
         get() = tools.contents.any { entry -> entry.chapterPath == currentChapterPath && entry.isBookmarked }

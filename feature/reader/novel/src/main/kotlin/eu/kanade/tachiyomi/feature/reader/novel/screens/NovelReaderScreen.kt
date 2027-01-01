@@ -76,6 +76,7 @@ import eu.kanade.tachiyomi.feature.reader.novel.state.NovelReadingMode
 import eu.kanade.tachiyomi.feature.reader.novel.state.NovelVolumeKey
 import eu.kanade.tachiyomi.feature.reader.novel.state.forText
 import eu.kanade.tachiyomi.feature.reader.novel.state.importedFont
+import eu.kanade.tachiyomi.feature.reader.shared.ReaderBarIconsEffect
 import eu.kanade.tachiyomi.feature.reader.shared.ReaderDestination
 import eu.kanade.tachiyomi.feature.reader.shared.ReaderErrorContent
 import eu.kanade.tachiyomi.feature.reader.shared.ReaderSystemWindowEffects
@@ -160,6 +161,8 @@ fun NovelReaderContent(
         withFrameNanos {}
         focusRequester.requestFocus()
     }
+
+    ReaderBarIconsEffect(background = paper.background.takeUnless { state.isChromeVisible })
 
     val textState = state.forText()
 

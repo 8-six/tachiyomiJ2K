@@ -44,10 +44,10 @@ and accessibility.
 - **Search**: a `TachiSearchBar` under the title, which stays in place while it is used. On the main tabs its icon
   becomes an arrow that leaves the search (`hasBackArrow`). Other pages have their arrow at the top. The X only clears
   the text.
-- **Menu**: three rows cover it, `TachiMenuAction` with its icon, `TachiMenuCheck` for what is on or off, which leaves the
-  menu open, and `TachiMenuChoice` for one of many, with the chosen one in `primary`. The order is what acts on the page,
-  how the page looks, where it leads, and last what removes, in `error`, with a `TachiMenuDivider` between groups. An
-  item lives in one menu of a page, and a selection is the exception. What few people use waits in a page behind
+- **Menu**: three rows cover it, `TachiMenuAction` with its icon, `TachiMenuCheck` for what is on or off, which leaves
+  the menu open, and `TachiMenuChoice` for one of many, with the chosen one in `primary`. The order is what acts on the
+  page, how the page looks, where it leads, and last what removes, in `error`, with a `TachiMenuDivider` between groups.
+  An item lives in one menu of a page, and a selection is the exception. What few people use waits in a page behind
   "More": `TachiMenuPages`, with `TachiMenuTitle` to go back.
 - **Long press**: on a cover it starts the selection, and on the header of a category it updates that category. On the
   filter button it clears the filters.

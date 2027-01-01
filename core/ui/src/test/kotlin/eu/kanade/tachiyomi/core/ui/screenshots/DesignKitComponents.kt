@@ -120,6 +120,7 @@ import eu.kanade.tachiyomi.core.ui.components.TachiSettingRow
 import eu.kanade.tachiyomi.core.ui.components.TachiSettingsGroup
 import eu.kanade.tachiyomi.core.ui.components.TachiSettingsItem
 import eu.kanade.tachiyomi.core.ui.components.TachiSheetHeader
+import eu.kanade.tachiyomi.core.ui.components.TachiSheetPages
 import eu.kanade.tachiyomi.core.ui.components.TachiSlider
 import eu.kanade.tachiyomi.core.ui.components.TachiSnackbarHost
 import eu.kanade.tachiyomi.core.ui.components.TachiSourceIcon
@@ -637,10 +638,14 @@ internal fun FieldSection() {
 @Composable
 internal fun TabSection() {
     KitSection("Tabs") {
-        Specimen("TachiTabRow with TachiTab") {
+        Specimen("TachiTabRow with TachiTab, TachiSheetPages") {
             TachiTabRow(selectedTabIndex = 0) {
                 TachiTab(selected = true, onClick = {}, label = "Filter")
                 TachiTab(selected = false, onClick = {}, label = "Sort")
+            }
+
+            TachiSheetPages(state = "Filter", pageOf = { page -> page }) { page ->
+                Text(text = "The $page page", modifier = Modifier.padding(CardPadding))
             }
         }
     }

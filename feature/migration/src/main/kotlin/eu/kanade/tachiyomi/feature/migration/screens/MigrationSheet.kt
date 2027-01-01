@@ -1,22 +1,12 @@
 package eu.kanade.tachiyomi.feature.migration.screens
 
 import androidx.activity.compose.BackHandler
-import androidx.compose.animation.AnimatedContent
-import androidx.compose.animation.SizeTransform
-import androidx.compose.animation.animateContentSize
-import androidx.compose.animation.core.snap
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.togetherWith
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxHeight
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SheetValue
 import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
@@ -25,12 +15,10 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.IntSize
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
@@ -40,6 +28,7 @@ import eu.kanade.tachiyomi.core.ui.components.LoadingState
 import eu.kanade.tachiyomi.core.ui.components.TachiIconButton
 import eu.kanade.tachiyomi.core.ui.components.TachiModalBottomSheet
 import eu.kanade.tachiyomi.core.ui.components.TachiSheetHeader
+import eu.kanade.tachiyomi.core.ui.components.TachiSheetPages
 import eu.kanade.tachiyomi.feature.migration.R
 import eu.kanade.tachiyomi.feature.migration.overlays.MigrationSourceMatchMenu
 import eu.kanade.tachiyomi.feature.migration.state.MigrationEvent
@@ -110,9 +99,6 @@ fun MigrationSheetContent(
     onEvent: (MigrationEvent) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val sizeSpec = MaterialTheme.motionScheme.defaultSpatialSpec<IntSize>()
-    val fade = MaterialTheme.motionScheme.defaultEffectsSpec<Float>()
-
     BackHandler(enabled = state.page != MigrationPage.WORKS) {
         val previous =
             if (state.page == MigrationPage.SOURCES) MigrationPage.DESTINATIONS else MigrationPage.WORKS
@@ -120,18 +106,12 @@ fun MigrationSheetContent(
         onEvent(MigrationEvent.PageOpened(previous))
     }
 
-    // The sheet slides to the height of what it shows: the pages swap in place and only this box grows.
-    Box(modifier = modifier.fillMaxWidth().animateContentSize(sizeSpec).testTag(MIGRATION_SHEET_TAG)) {
-        AnimatedContent(
-            targetState = state,
-            contentKey = { shown -> shown.page },
-            transitionSpec = {
-                fadeIn(fade) togetherWith fadeOut(fade) using SizeTransform(clip = false) { _, _ -> snap() }
-            },
-            label = "migration page",
-        ) { shown ->
-            SheetPage(state = shown, onEvent = onEvent)
-        }
+    TachiSheetPages(
+        state = state,
+        pageOf = { shown -> shown.page },
+        modifier = modifier.testTag(MIGRATION_SHEET_TAG),
+    ) { shown ->
+        SheetPage(state = shown, onEvent = onEvent)
     }
 
     MigrationConfirmDialog(state = state, onEvent = onEvent)

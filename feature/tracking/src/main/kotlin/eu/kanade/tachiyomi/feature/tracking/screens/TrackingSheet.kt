@@ -1,13 +1,6 @@
 package eu.kanade.tachiyomi.feature.tracking.screens
 
 import androidx.activity.compose.BackHandler
-import androidx.compose.animation.AnimatedContent
-import androidx.compose.animation.SizeTransform
-import androidx.compose.animation.animateContentSize
-import androidx.compose.animation.core.snap
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -15,7 +8,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -28,7 +20,6 @@ import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
@@ -38,6 +29,7 @@ import eu.kanade.tachiyomi.core.ui.components.TachiIconButton
 import eu.kanade.tachiyomi.core.ui.components.TachiLoadingIndicator
 import eu.kanade.tachiyomi.core.ui.components.TachiModalBottomSheet
 import eu.kanade.tachiyomi.core.ui.components.TachiSheetHeader
+import eu.kanade.tachiyomi.core.ui.components.TachiSheetPages
 import eu.kanade.tachiyomi.core.ui.components.TachiSnackbarHost
 import eu.kanade.tachiyomi.core.ui.components.rememberLinkHandler
 import eu.kanade.tachiyomi.feature.tracking.R
@@ -114,19 +106,8 @@ fun TrackingSheetContent(
         }
     }
 
-    val sizeSpec = MaterialTheme.motionScheme.defaultSpatialSpec<IntSize>()
-    val fade = MaterialTheme.motionScheme.defaultEffectsSpec<Float>()
-
-    // The sheet slides to the height of what it shows: the pages swap in place and only this box grows.
-    Box(modifier = modifier.fillMaxWidth().animateContentSize(sizeSpec).testTag(TRACKING_SHEET_TAG)) {
-        AnimatedContent(
-            targetState = state,
-            contentKey = { shown -> shown.page() },
-            transitionSpec = {
-                fadeIn(fade) togetherWith fadeOut(fade) using SizeTransform(clip = false) { _, _ -> snap() }
-            },
-            label = "tracking page",
-        ) { shown ->
+    Box(modifier = modifier.fillMaxWidth().testTag(TRACKING_SHEET_TAG)) {
+        TachiSheetPages(state = state, pageOf = { shown -> shown.page() }) { shown ->
             SheetPage(state = shown, actions = actions)
         }
 

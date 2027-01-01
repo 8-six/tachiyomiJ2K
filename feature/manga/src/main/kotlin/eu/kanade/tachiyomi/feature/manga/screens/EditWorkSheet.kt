@@ -16,6 +16,7 @@ import androidx.compose.material3.SheetValue
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -36,6 +37,7 @@ import eu.kanade.tachiyomi.core.ui.components.TachiCardGroups
 import eu.kanade.tachiyomi.core.ui.components.TachiIconButton
 import eu.kanade.tachiyomi.core.ui.components.TachiModalBottomSheet
 import eu.kanade.tachiyomi.core.ui.components.TachiSheetHeader
+import eu.kanade.tachiyomi.core.ui.components.TachiSheetPages
 import eu.kanade.tachiyomi.core.ui.components.TachiTextButton
 import eu.kanade.tachiyomi.feature.manga.R
 import eu.kanade.tachiyomi.feature.manga.overlays.PickedCoverFrame
@@ -113,6 +115,13 @@ fun EditWorkSheet(
     }
 }
 
+// Kept together, so the page that leaves still has what it showed.
+@Immutable
+private data class EditSheetContent(
+    val state: WorkEditState,
+    val page: EditSheetPage,
+)
+
 @Composable
 private fun EditSheetPages(
     state: WorkEditState,
@@ -121,6 +130,27 @@ private fun EditSheetPages(
     onEvent: (EntryEditEvent) -> Unit,
     fields: @Composable () -> Unit,
 ) {
+    // A comparison lasts as long as what the services offer.
+    val page = sheet.page.takeUnless { it == EditSheetPage.COMPARE && state.lookup == null } ?: EditSheetPage.FIELDS
+
+    TachiSheetPages(
+        state = EditSheetContent(state = state, page = page),
+        // A picked image is framed before anything else.
+        pageOf = { shown -> shown.state.framing ?: shown.page },
+    ) { shown ->
+        EditSheetPageContent(content = shown, form = form, sheet = sheet, onEvent = onEvent, fields = fields)
+    }
+}
+
+@Composable
+private fun EditSheetPageContent(
+    content: EditSheetContent,
+    form: WorkEditForm,
+    sheet: EditSheetState,
+    onEvent: (EntryEditEvent) -> Unit,
+    fields: @Composable () -> Unit,
+) {
+    val state = content.state
     val framing = state.framing
     val lookup = state.lookup
 
@@ -129,15 +159,15 @@ private fun EditSheetPages(
             PickedCoverFrame(file = framing, onEvent = onEvent)
         }
 
-        sheet.page == EditSheetPage.FRAME -> {
+        content.page == EditSheetPage.FRAME -> {
             ShownCoverFrame(model = state.coverModel, onEvent = onEvent, onClose = sheet::close)
         }
 
-        sheet.page == EditSheetPage.COVERS -> {
+        content.page == EditSheetPage.COVERS -> {
             EditCoverGallery(state = state, sheet = sheet, onEvent = onEvent)
         }
 
-        sheet.page == EditSheetPage.COMPARE && lookup != null -> {
+        content.page == EditSheetPage.COMPARE && lookup != null -> {
             EditWorkCompare(
                 lookup = lookup,
                 current = form.fields,

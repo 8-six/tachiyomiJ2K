@@ -285,6 +285,25 @@ class MangaReaderContentTest {
     }
 
     @Test
+    fun theWebViewIsInTheMenuOnlyWhenTheBarHasNoButtonForIt() {
+        var state by mutableStateOf(loaded.copy(settings = loaded.settings.copy(bottomButtons = emptyList())))
+
+        composeRule.setContent {
+            TachiTheme(dynamicColor = false) {
+                MangaReaderContent(state = state, onEvent = {}, onBack = {}, onOpenInWebView = {})
+            }
+        }
+
+        composeRule.onNodeWithContentDescription("More").performClick()
+        composeRule.onNodeWithText("Open in WebView").assertExists()
+
+        state = state.copy(settings = state.settings.copy(bottomButtons = listOf(ReaderBottomButton.WEBVIEW)))
+
+        composeRule.onNodeWithText("Open in WebView").assertDoesNotExist()
+        composeRule.onNodeWithContentDescription("Open in WebView").assertExists()
+    }
+
+    @Test
     fun hiddenChromeLeavesThePageNumber() {
         show(loaded.copy(isMenuVisible = false))
 

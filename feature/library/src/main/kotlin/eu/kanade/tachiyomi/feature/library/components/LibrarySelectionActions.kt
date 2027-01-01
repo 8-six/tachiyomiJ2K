@@ -232,7 +232,6 @@ private fun LibrarySelectionMenu(
     onDialog: (SelectionDialog) -> Unit,
 ) {
     val isReadMixed = status.hasUnread && status.hasRead
-    val isDownloadMixed = status.hasMissing && status.hasDownloads
     val pick = { event: LibraryEvent ->
         onDismiss()
         onEvent(event)
@@ -250,17 +249,8 @@ private fun LibrarySelectionMenu(
                 icon = R.drawable.ic_eye_off_outline_24dp,
                 onClick = { pick(LibraryEvent.SelectionMarkedRead(isRead = false)) },
             )
+            TachiMenuDivider()
         }
-
-        if (isDownloadMixed) {
-            LibraryMenuItem(
-                label = stringResource(R.string.library_remove_downloads),
-                icon = R.drawable.ic_delete_24dp,
-                onClick = { open(SelectionDialog.DOWNLOADS) },
-            )
-        }
-
-        if (isReadMixed || isDownloadMixed) TachiMenuDivider()
 
         OnlineItems(state = state, onEvent = pick)
         LibraryMenuItem(
@@ -280,6 +270,15 @@ private fun LibrarySelectionMenu(
             isDestructive = true,
             onClick = { open(SelectionDialog.REMOVE) },
         )
+
+        if (status.hasMissing && status.hasDownloads) {
+            TachiMenuAction(
+                label = stringResource(R.string.library_remove_downloads),
+                icon = painterResource(R.drawable.ic_delete_24dp),
+                isDestructive = true,
+                onClick = { open(SelectionDialog.DOWNLOADS) },
+            )
+        }
     }
 }
 

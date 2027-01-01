@@ -4,7 +4,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.Refresh
-import androidx.compose.material.icons.filled.Settings
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -70,7 +69,7 @@ internal fun ExtensionsOverflowMenu(
             )
             TachiMenuAction(
                 label = stringResource(R.string.extensions_settings),
-                icon = rememberVectorPainter(Icons.Default.Settings),
+                icon = painterResource(R.drawable.ic_extensions_outline_24dp),
                 onClick = { pick(onSettingsClick) },
                 modifier = Modifier.testTag(EXTENSIONS_SETTINGS_TAG),
             )

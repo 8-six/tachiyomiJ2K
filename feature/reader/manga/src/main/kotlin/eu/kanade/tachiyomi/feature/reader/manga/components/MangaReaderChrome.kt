@@ -12,6 +12,7 @@ import androidx.compose.ui.res.stringResource
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
 import eu.kanade.tachiyomi.feature.reader.manga.state.MangaReaderEvent
 import eu.kanade.tachiyomi.feature.reader.manga.state.MangaReaderUiState
+import eu.kanade.tachiyomi.feature.reader.manga.state.ReaderBottomButton
 import eu.kanade.tachiyomi.feature.reader.manga.state.currentPageLabel
 import eu.kanade.tachiyomi.feature.reader.manga.state.sliderLayoutDirection
 import eu.kanade.tachiyomi.feature.reader.shared.TransitionSide
@@ -35,6 +36,9 @@ internal fun MangaReaderTopBar(
     modifier: Modifier = Modifier,
     onOpenInWebView: (() -> Unit)? = null,
 ) {
+    // The bottom bar may have the same button, when it is picked in the settings.
+    val isWebViewShortcutShown = ReaderBottomButton.WEBVIEW in state.settings.bottomButtons
+
     ReaderTopBar(
         title = state.title,
         chapterTitle = state.chapterTitle,
@@ -48,7 +52,7 @@ internal fun MangaReaderTopBar(
                         ReaderMenuAction.BOOKMARK,
                         ReaderMenuAction.CHAPTER_START,
                         ReaderMenuAction.RELOAD,
-                        ReaderMenuAction.WEBVIEW.takeIf { onOpenInWebView != null },
+                        ReaderMenuAction.WEBVIEW.takeIf { onOpenInWebView != null && !isWebViewShortcutShown },
                     ),
                 isBookmarked = state.isChapterBookmarked,
                 isReady = state.pages.isNotEmpty(),

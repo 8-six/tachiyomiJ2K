@@ -13,13 +13,15 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.unit.sp
+import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.unit.TextUnit
 import eu.kanade.tachiyomi.core.designsystem.theme.LocalTachiSpacing
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
 import eu.kanade.tachiyomi.core.ui.components.TachiOptionalRows
@@ -59,9 +61,6 @@ private const val ANY_FILE = "*/*"
 
 private const val CHANNEL_MAX = 255
 private val CHANNEL_RANGE = 0..CHANNEL_MAX
-
-// The longest name of a channel, so the four sliders line up.
-private val ChannelLabelWidth = 76.sp
 
 /**
  * J2K's filter tab without the brightness: the preset and the contrast, sharpening and the color LUT where the GPU
@@ -173,10 +172,12 @@ private fun CustomFilterRows(
 ) {
     val color = settings.colorFilterValue
     val isAlphaSet = color.channel(FilterChannel.ALPHA.shift) > 0
+    val labels = FilterChannel.entries.associateWith { channel -> stringResource(channel.nameRes) }
+    val labelWidth = widestOf(labels.values.toList())
 
     for (channel in FilterChannel.entries) {
         ReaderSliderRow(
-            label = stringResource(channel.nameRes),
+            label = labels.getValue(channel),
             value = color.channel(channel.shift),
             range = CHANNEL_RANGE,
             onValueChange = { value ->
@@ -184,7 +185,7 @@ private fun CustomFilterRows(
             },
             // As in J2K, the color channels wait for an opacity above 0.
             isEnabled = channel == FilterChannel.ALPHA || isAlphaSet,
-            labelWidth = ChannelLabelWidth,
+            labelWidth = labelWidth,
         )
     }
 
@@ -195,6 +196,16 @@ private fun CustomFilterRows(
         optionLabel = { option -> stringResource(option.labelRes()) },
         onSelect = { option -> onChange(ColorSettingChange.FilterMode(option)) },
     )
+}
+
+// The sliders start at one place, after the longest name in the app's language.
+@Composable
+private fun widestOf(labels: List<String>): TextUnit {
+    val measurer = rememberTextMeasurer()
+    val style = MaterialTheme.typography.bodyLarge
+    val width = labels.maxOf { label -> measurer.measure(text = label, style = style).size.width }
+
+    return with(LocalDensity.current) { width.toSp() }
 }
 
 // J2K shows the switch once a file was chosen; the file row picks a new one, which turns the LUT on.

@@ -30,6 +30,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
+import eu.kanade.tachiyomi.core.ui.R as UiR
 
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
@@ -165,7 +166,7 @@ class SettingsDownloadsPageTest {
         }
 
         composeRule.onNodeWithText(plural(id = R.plurals.num_sources, count = 1)).assertIsDisplayed()
-        val restore = string(R.string.restore_default_, plural(id = R.plurals.num_sources, count = 5))
+        val restore = string(UiR.string.ui_restore_default_, plural(id = R.plurals.num_sources, count = 5))
 
         composeRule.onNodeWithContentDescription(restore).performClick()
 

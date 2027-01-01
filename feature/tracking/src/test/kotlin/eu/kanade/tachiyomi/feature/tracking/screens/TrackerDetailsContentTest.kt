@@ -1,15 +1,20 @@
 package eu.kanade.tachiyomi.feature.tracking.screens
 
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.hasScrollAction
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithContentDescription
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToNode
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
 import eu.kanade.tachiyomi.core.track.TrackerIds
+import eu.kanade.tachiyomi.core.track.metadata.MetadataApply
 import eu.kanade.tachiyomi.core.ui.components.TACHI_CHOICE_TAG
 import eu.kanade.tachiyomi.feature.tracking.overlays.TRACKER_DETAILS_FIELD_TAG
 import eu.kanade.tachiyomi.feature.tracking.overlays.TRACKER_DETAILS_SAVE_TAG
@@ -41,11 +46,11 @@ class TrackerDetailsContentTest {
     fun `switches and pickers send their events`() {
         show(TrackerDetailsUiState())
         composeRule.onNodeWithTag(TRACKER_DETAILS_ROW_TAG + TrackerDetailsSwitch.AUTO_SYNC.name).performClick()
-        composeRule.onNodeWithTag(TRACKER_DETAILS_ROW_TAG + "fields").performClick()
+        composeRule.onNodeWithTag(TRACKER_DETAILS_ROW_TAG + TrackerDetailsDialog.FIELDS.name).performClick()
         composeRule
             .onNode(hasScrollAction())
-            .performScrollToNode(hasTestTag(TRACKER_DETAILS_ROW_TAG + "min_tag_rank"))
-        composeRule.onNodeWithTag(TRACKER_DETAILS_ROW_TAG + "min_tag_rank").performClick()
+            .performScrollToNode(hasTestTag(TRACKER_DETAILS_ROW_TAG + TrackerDetailsDialog.MIN_TAG_RANK.name))
+        composeRule.onNodeWithTag(TRACKER_DETAILS_ROW_TAG + TrackerDetailsDialog.MIN_TAG_RANK.name).performClick()
 
         assertEquals(
             listOf(
@@ -105,6 +110,49 @@ class TrackerDetailsContentTest {
     }
 
     @Test
+    fun `short choices are picked on the card`() {
+        show(TrackerDetailsUiState())
+        composeRule.onNodeWithText("Keep").performScrollTo().performClick()
+
+        assertEquals(listOf(TrackerDetailsEvent.TagsModePicked(MetadataApply.TAGS_ADD)), events)
+    }
+
+    @Test
+    fun `changed rows go back to their defaults`() {
+        show(
+            TrackerDetailsUiState(
+                settings =
+                    TrackerDetailsSettings(
+                        enabled = TrackerDetailsSettings().enabled + TrackerDetailsSwitch.AUTO_SYNC,
+                        fields = setOf("title"),
+                        tagsMode = MetadataApply.TAGS_ADD,
+                    ),
+            ),
+        )
+        restore("Off")
+        restore("All")
+        restore("Replace")
+
+        assertEquals(
+            listOf(
+                TrackerDetailsEvent.Toggled(TrackerDetailsSwitch.AUTO_SYNC, isEnabled = false),
+                TrackerDetailsEvent.FieldsPicked(emptySet()),
+                TrackerDetailsEvent.TagsModePicked(MetadataApply.TAGS_REPLACE),
+            ),
+            events,
+        )
+    }
+
+    @Test
+    fun `untouched settings show no restore button`() {
+        show(TrackerDetailsUiState())
+
+        composeRule
+            .onAllNodesWithContentDescription("Restore default", substring = true)
+            .assertCountEquals(0)
+    }
+
+    @Test
     fun `the tag relevance picker lists steps of ten percent`() {
         show(TrackerDetailsUiState(dialog = TrackerDetailsDialog.MIN_TAG_RANK))
         composeRule.onNodeWithText("90%").assertExists()
@@ -133,6 +181,13 @@ class TrackerDetailsContentTest {
         composeRule.onNodeWithTag(TRACKERS_DETAILS_TAG).performClick()
 
         assertTrue(isOpened)
+    }
+
+    private fun restore(defaultLabel: String) {
+        composeRule
+            .onNodeWithContentDescription("Restore default: $defaultLabel")
+            .performScrollTo()
+            .performClick()
     }
 
     private fun show(state: TrackerDetailsUiState) {

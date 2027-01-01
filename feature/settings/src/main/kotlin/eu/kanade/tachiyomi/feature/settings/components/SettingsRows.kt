@@ -28,8 +28,8 @@ import eu.kanade.tachiyomi.core.ui.components.TachiSettingRow
 import eu.kanade.tachiyomi.core.ui.components.TachiSwitch
 import eu.kanade.tachiyomi.core.ui.components.settingRow
 import eu.kanade.tachiyomi.core.ui.components.tachiCard
-import eu.kanade.tachiyomi.feature.settings.R
 import eu.kanade.tachiyomi.feature.settings.state.SettingsItem
+import eu.kanade.tachiyomi.core.ui.R as UiR
 
 /** Marks the card of a choice whose options sit on it. */
 internal const val SETTINGS_CHOICE_TAG = "settings_choice"
@@ -153,7 +153,7 @@ internal fun SettingsSwitchRow(
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     if (isModified) {
                         // A changed switch is off its default, so the default is the other position.
-                        val defaultLabel = stringResource(if (checked) R.string.switch_off else R.string.switch_on)
+                        val defaultLabel = stringResource(if (checked) UiR.string.ui_switch_off else UiR.string.ui_switch_on)
 
                         RestoreButton(item = item, defaultLabel = defaultLabel, marks = marks)
                     } else if (keepsRestoreRoom) {

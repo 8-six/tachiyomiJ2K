@@ -294,9 +294,9 @@ class SettingsScreenTest {
         show(section = SettingsSection.APPEARANCE, viewModel = viewModel)
 
         val title = string(R.string.back_to_start)
-        val changed = RuntimeEnvironment.getApplication().getString(R.string.setting_modified_, title)
+        val changed = RuntimeEnvironment.getApplication().getString(UiR.string.ui_setting_modified_, title)
         val restore =
-            RuntimeEnvironment.getApplication().getString(R.string.restore_default_, string(R.string.switch_on))
+            RuntimeEnvironment.getApplication().getString(UiR.string.ui_restore_default_, string(UiR.string.ui_switch_on))
 
         composeRule.onNode(hasContentDescription(changed)).assertDoesNotExist()
         composeRule.onNode(hasContentDescription(restore)).assertDoesNotExist()

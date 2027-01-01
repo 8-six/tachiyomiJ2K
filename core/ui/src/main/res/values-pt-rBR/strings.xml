@@ -60,4 +60,9 @@
     <string name="ui_download_delete">Excluir download</string>
     <string name="ui_decrease">Diminuir: %1$s</string>
     <string name="ui_increase">Aumentar: %1$s</string>
+    <string name="ui_switch_on">Ligado</string>
+    <string name="ui_switch_off">Desligado</string>
+    <string name="ui_restore_default">Restaurar padrão</string>
+    <string name="ui_restore_default_">Restaurar padrão: %1$s</string>
+    <string name="ui_setting_modified_">%1$s, alterado</string>
 </resources>

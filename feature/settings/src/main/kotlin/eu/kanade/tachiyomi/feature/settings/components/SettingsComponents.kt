@@ -30,20 +30,16 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.AnnotatedString
-import androidx.compose.ui.text.SpanStyle
-import androidx.compose.ui.text.buildAnnotatedString
-import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import eu.kanade.tachiyomi.core.designsystem.theme.LocalReduceMotion
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTokens
 import eu.kanade.tachiyomi.core.ui.components.TachiGroupTitle
 import eu.kanade.tachiyomi.core.ui.components.TachiIconButton
+import eu.kanade.tachiyomi.core.ui.components.TachiRestoreButton
 import eu.kanade.tachiyomi.core.ui.components.TachiSettingInfo
 import eu.kanade.tachiyomi.core.ui.components.TachiSettingRow
+import eu.kanade.tachiyomi.core.ui.components.TachiSettingTitle
 import eu.kanade.tachiyomi.core.ui.components.TachiTooltip
-import eu.kanade.tachiyomi.feature.settings.R
 import eu.kanade.tachiyomi.feature.settings.state.SettingsItem
 import eu.kanade.tachiyomi.core.ui.R as UiR
 
@@ -129,30 +125,7 @@ internal fun SettingsTitle(
     isModified: Boolean,
     modifier: Modifier = Modifier,
 ) {
-    SettingsMarkedTitle(title = stringResource(item.titleRes), isModified = isModified, modifier = modifier)
-}
-
-@Composable
-internal fun SettingsMarkedTitle(
-    title: String,
-    isModified: Boolean,
-    modifier: Modifier = Modifier,
-) {
-    if (isModified) {
-        val description = stringResource(R.string.setting_modified_, title)
-        val marker = MaterialTheme.colorScheme.error
-
-        Text(
-            text =
-                buildAnnotatedString {
-                    append(title)
-                    withStyle(SpanStyle(color = marker)) { append("\u00A0*") }
-                },
-            modifier = modifier.semantics { contentDescription = description },
-        )
-    } else {
-        Text(text = AnnotatedString(title), modifier = modifier)
-    }
+    TachiSettingTitle(title = stringResource(item.titleRes), isModified = isModified, modifier = modifier)
 }
 
 @Composable
@@ -162,22 +135,7 @@ internal fun RestoreButton(
     marks: SettingsMarks,
     modifier: Modifier = Modifier,
 ) {
-    val description =
-        if (defaultLabel.isNullOrBlank()) {
-            stringResource(R.string.restore_default)
-        } else {
-            stringResource(R.string.restore_default_, defaultLabel)
-        }
-
-    TachiTooltip(label = description, modifier = modifier) {
-        TachiIconButton(onClick = { marks.onRestore(item.key) }) {
-            Icon(
-                painter = painterResource(R.drawable.ic_restore_default_24dp),
-                contentDescription = description,
-                tint = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        }
-    }
+    TachiRestoreButton(defaultLabel = defaultLabel, onRestore = { marks.onRestore(item.key) }, modifier = modifier)
 }
 
 @Composable

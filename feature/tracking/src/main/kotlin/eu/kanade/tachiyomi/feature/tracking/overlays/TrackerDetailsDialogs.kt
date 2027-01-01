@@ -20,9 +20,6 @@ import eu.kanade.tachiyomi.core.ui.components.TachiChoiceSheet
 import eu.kanade.tachiyomi.core.ui.components.TachiTextButton
 import eu.kanade.tachiyomi.feature.tracking.R
 import eu.kanade.tachiyomi.feature.tracking.components.CoverSelections
-import eu.kanade.tachiyomi.feature.tracking.components.MangaBakaCoverModes
-import eu.kanade.tachiyomi.feature.tracking.components.MangaBakaCoverTypes
-import eu.kanade.tachiyomi.feature.tracking.components.TagsModes
 import eu.kanade.tachiyomi.feature.tracking.components.labelRes
 import eu.kanade.tachiyomi.feature.tracking.state.MangaBakaDetails
 import eu.kanade.tachiyomi.feature.tracking.state.TrackerDetailsDialog
@@ -73,14 +70,11 @@ internal fun TrackerDetailsDialogs(
         }
 
         TrackerDetailsDialog.COVER_SELECTION,
-        TrackerDetailsDialog.TAGS_MODE,
         TrackerDetailsDialog.MIN_TAG_RANK,
         -> {
             ChoicesDialog(dialog = dialog, settings = settings, onEvent = onEvent)
         }
 
-        TrackerDetailsDialog.MANGABAKA_COVER_MODE,
-        TrackerDetailsDialog.MANGABAKA_COVER_TYPE,
         TrackerDetailsDialog.MANGABAKA_TAG_CATEGORIES,
         -> {
             MangaBakaDialog(dialog = dialog, mangaBaka = settings.mangaBaka, onEvent = onEvent)
@@ -98,30 +92,6 @@ private fun MangaBakaDialog(
     val pick = { details: MangaBakaDetails -> onEvent(TrackerDetailsEvent.MangaBakaPicked(details)) }
 
     when (dialog) {
-        TrackerDetailsDialog.MANGABAKA_COVER_MODE -> {
-            TachiChoiceSheet(
-                title = stringResource(R.string.mangabaka_cover),
-                options = MangaBakaCoverModes.map { (_, label) -> stringResource(label) },
-                selected = MangaBakaCoverModes.indexOfFirst { it.first == mangaBaka.coverMode },
-                onSelect = { index ->
-                    pick(mangaBaka.copy(coverMode = MangaBakaCoverModes[index].first))
-                },
-                onDismiss = dismiss,
-            )
-        }
-
-        TrackerDetailsDialog.MANGABAKA_COVER_TYPE -> {
-            TachiChoiceSheet(
-                title = stringResource(R.string.mangabaka_cover_type),
-                options = MangaBakaCoverTypes.map { (_, label) -> stringResource(label) },
-                selected = MangaBakaCoverTypes.indexOfFirst { it.first == mangaBaka.coverType },
-                onSelect = { index ->
-                    pick(mangaBaka.copy(coverType = MangaBakaCoverTypes[index].first))
-                },
-                onDismiss = dismiss,
-            )
-        }
-
         TrackerDetailsDialog.MANGABAKA_TAG_CATEGORIES -> {
             val all = MangaBakaMetadataOptions.TAG_CATEGORIES
 
@@ -141,7 +111,6 @@ private fun MangaBakaDialog(
         TrackerDetailsDialog.TRACKER_ORDER,
         TrackerDetailsDialog.TRACKER_FIELDS,
         TrackerDetailsDialog.COVER_SELECTION,
-        TrackerDetailsDialog.TAGS_MODE,
         TrackerDetailsDialog.TITLE_ORDER,
         TrackerDetailsDialog.MIN_TAG_RANK,
         TrackerDetailsDialog.MANGABAKA_TITLE_ORDER,
@@ -171,16 +140,6 @@ private fun ChoicesDialog(
             )
         }
 
-        TrackerDetailsDialog.TAGS_MODE -> {
-            TachiChoiceSheet(
-                title = stringResource(R.string.tracker_details_tags_mode),
-                options = TagsModes.map { (_, label) -> stringResource(label) },
-                selected = TagsModes.indexOfFirst { it.first == settings.tagsMode },
-                onSelect = { index -> onEvent(TrackerDetailsEvent.TagsModePicked(TagsModes[index].first)) },
-                onDismiss = dismiss,
-            )
-        }
-
         TrackerDetailsDialog.MIN_TAG_RANK -> {
             val ranks =
                 (0..TrackerDetailsPreferences.MAX_TAG_RANK step TrackerDetailsPreferences.TAG_RANK_STEP).toList()
@@ -200,9 +159,7 @@ private fun ChoicesDialog(
         TrackerDetailsDialog.TRACKER_FIELDS,
         TrackerDetailsDialog.TITLE_ORDER,
         TrackerDetailsDialog.MANGABAKA_TITLE_ORDER,
-        TrackerDetailsDialog.MANGABAKA_COVER_MODE,
         TrackerDetailsDialog.MANGABAKA_COVER_LANGUAGES,
-        TrackerDetailsDialog.MANGABAKA_COVER_TYPE,
         TrackerDetailsDialog.MANGABAKA_TAG_CATEGORIES,
         -> {
             // Nothing to show here.

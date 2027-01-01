@@ -105,6 +105,7 @@ import eu.kanade.tachiyomi.core.ui.components.TachiPasswordField
 import eu.kanade.tachiyomi.core.ui.components.TachiProgressRing
 import eu.kanade.tachiyomi.core.ui.components.TachiRadioButton
 import eu.kanade.tachiyomi.core.ui.components.TachiRadioRow
+import eu.kanade.tachiyomi.core.ui.components.TachiRestoreButton
 import eu.kanade.tachiyomi.core.ui.components.TachiScaffold
 import eu.kanade.tachiyomi.core.ui.components.TachiSearchBar
 import eu.kanade.tachiyomi.core.ui.components.TachiSearchCard
@@ -118,6 +119,7 @@ import eu.kanade.tachiyomi.core.ui.components.TachiSelectionPicks
 import eu.kanade.tachiyomi.core.ui.components.TachiSelectionTopBar
 import eu.kanade.tachiyomi.core.ui.components.TachiSettingInfo
 import eu.kanade.tachiyomi.core.ui.components.TachiSettingRow
+import eu.kanade.tachiyomi.core.ui.components.TachiSettingTitle
 import eu.kanade.tachiyomi.core.ui.components.TachiSettingsGroup
 import eu.kanade.tachiyomi.core.ui.components.TachiSettingsItem
 import eu.kanade.tachiyomi.core.ui.components.TachiSheetHeader
@@ -388,7 +390,7 @@ internal fun RowSection() {
             }
         }
 
-        Specimen("TachiSettingRow, TachiSettingInfo") {
+        Specimen("TachiSettingRow, TachiSettingTitle, TachiRestoreButton, TachiSettingInfo") {
             TachiCardGroups {
                 TachiSettingRow(
                     leadingContent = { Icon(imageVector = Icons.Default.Star, contentDescription = null) },
@@ -396,6 +398,13 @@ internal fun RowSection() {
                     trailingContent = { TachiSwitch(checked = true) },
                 ) {
                     Text("A setting")
+                }
+
+                TachiSettingRow(
+                    supportingContent = { Text("The value in use", color = MaterialTheme.colorScheme.primary) },
+                    trailingContent = { TachiRestoreButton(defaultLabel = "On", onRestore = {}) },
+                ) {
+                    TachiSettingTitle(title = "A changed setting", isModified = true)
                 }
 
                 TachiSettingInfo(text = "A note about the settings over it")

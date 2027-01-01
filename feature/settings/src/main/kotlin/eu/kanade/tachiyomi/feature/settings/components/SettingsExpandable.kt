@@ -24,6 +24,7 @@ import eu.kanade.tachiyomi.core.designsystem.theme.tachiFoldExit
 import eu.kanade.tachiyomi.core.designsystem.theme.tachiUnfoldEnter
 import eu.kanade.tachiyomi.core.ui.components.TachiCardDepth
 import eu.kanade.tachiyomi.core.ui.components.TachiSettingRow
+import eu.kanade.tachiyomi.core.ui.components.TachiSettingTitle
 
 private const val HALF_TURN = 180f
 
@@ -68,7 +69,7 @@ internal fun SettingsExpandableHeader(
                     if (isExpanded) collapse(action = toggle) else expand(action = toggle)
                 },
     ) {
-        SettingsMarkedTitle(title = stringResource(titleRes), isModified = isModified)
+        TachiSettingTitle(title = stringResource(titleRes), isModified = isModified)
     }
 }
 

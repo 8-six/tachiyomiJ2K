@@ -68,11 +68,6 @@
     <string name="show_missing_chapters_summary">Mostra um divisor para capítulos faltando na lista de capítulos e um subtítulo ao lado da contagem de capítulos</string>
     <string name="nav_labels">Rótulos da navegação</string>
     <string name="nav_labels_selected">Selecionado</string>
-    <string name="switch_on">Ligado</string>
-    <string name="switch_off">Desligado</string>
-    <string name="restore_default">Restaurar padrão</string>
-    <string name="restore_default_">Restaurar padrão: %1$s</string>
-    <string name="setting_modified_">%1$s, alterado</string>
     <string name="settings_library_summary">Categorias, atualizações globais, página de detalhes</string>
     <string name="sort_by_ignoring_articles">Ordenar ignorando artigos</string>
     <string name="when_sorting_ignore_articles">Ao ordenar em ordem alfabética, ignore artigos (a, an, the) no início dos títulos das séries</string>

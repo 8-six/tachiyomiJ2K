@@ -123,7 +123,7 @@ class OrderedSelectionDialogTest {
         show(TrackerDetailsUiState())
         scrollTo(TrackerDetailsDialog.MANGABAKA_TAG_CATEGORIES)
         composeRule
-            .onNodeWithTag(TRACKER_DETAILS_ROW_TAG + TrackerDetailsDialog.MANGABAKA_COVER_TYPE.name)
+            .onNodeWithTag(TRACKER_DETAILS_ROW_TAG + "mangabaka_cover_type")
             .assertExists()
     }
 
@@ -139,7 +139,7 @@ class OrderedSelectionDialogTest {
         )
         scrollTo(TrackerDetailsDialog.MANGABAKA_TAG_CATEGORIES)
         composeRule
-            .onNodeWithTag(TRACKER_DETAILS_ROW_TAG + TrackerDetailsDialog.MANGABAKA_COVER_TYPE.name)
+            .onNodeWithTag(TRACKER_DETAILS_ROW_TAG + "mangabaka_cover_type")
             .assertDoesNotExist()
         composeRule
             .onNodeWithTag(TRACKER_DETAILS_ROW_TAG + TrackerDetailsDialog.MANGABAKA_TAG_CATEGORIES.name)

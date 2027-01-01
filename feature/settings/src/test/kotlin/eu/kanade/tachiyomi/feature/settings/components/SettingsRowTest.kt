@@ -38,6 +38,7 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
+import eu.kanade.tachiyomi.core.ui.R as UiR
 
 @RunWith(RobolectricTestRunner::class)
 @Config(qualifiers = "w360dp-h800dp-xhdpi")
@@ -155,7 +156,7 @@ class SettingsRowTest {
     @Test
     fun `compact switch rows with restore room keep the compact height and a 48 dp touch target`() {
         val title = string(R.string.pref_manage_notifications)
-        val restore = string(R.string.restore_default_, string(R.string.switch_on))
+        val restore = string(UiR.string.ui_restore_default_, string(UiR.string.ui_switch_on))
         var control: Dp = 0.dp
 
         composeRule.setContent {

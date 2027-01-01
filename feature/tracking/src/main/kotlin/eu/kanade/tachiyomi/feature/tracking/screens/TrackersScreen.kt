@@ -50,6 +50,7 @@ import eu.kanade.tachiyomi.feature.tracking.state.TrackersEvent
 import eu.kanade.tachiyomi.feature.tracking.state.TrackersMessage
 import eu.kanade.tachiyomi.feature.tracking.state.TrackersUiState
 import eu.kanade.tachiyomi.feature.tracking.state.TrackersViewModel
+import eu.kanade.tachiyomi.feature.tracking.state.TrackingProgressSettings
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.withContext
 import eu.kanade.tachiyomi.core.ui.R as UiR
@@ -137,9 +138,10 @@ fun TrackersContent(
         ) {
             item {
                 TachiCardGroups {
-                    ProgressItems(state = state, onEvent = onEvent)
-                    ServiceItems(state = state, onEvent = onEvent, onDetailsClick = onDetailsClick)
+                    ServiceItems(state = state, onEvent = onEvent)
                     EnhancedItems(state = state, onEvent = onEvent)
+                    ProgressItems(state = state, onEvent = onEvent)
+                    DetailsItem(onClick = onDetailsClick)
                 }
             }
         }
@@ -153,16 +155,21 @@ private fun ProgressItems(
     state: TrackersUiState,
     onEvent: (TrackersEvent) -> Unit,
 ) {
+    val defaults = TrackingProgressSettings()
+
     SettingsCategory(R.string.tracking_progress)
     SettingsSwitchRow(
         titleRes = R.string.tracking_update_after_reading,
+        summaryRes = R.string.tracking_update_after_reading_summary,
         isChecked = state.progress.isUpdatedAfterReading,
+        default = defaults.isUpdatedAfterReading,
         onChange = { onEvent(TrackersEvent.UpdateAfterReadingToggled(it)) },
     )
 
     SettingsSwitchRow(
         titleRes = R.string.tracking_update_marked_read,
         isChecked = state.progress.isUpdatedWhenMarkedRead,
+        default = defaults.isUpdatedWhenMarkedRead,
         onChange = { onEvent(TrackersEvent.UpdateWhenMarkedReadToggled(it)) },
     )
 
@@ -170,6 +177,7 @@ private fun ProgressItems(
         titleRes = R.string.tracking_auto_sync,
         summaryRes = R.string.tracking_auto_sync_summary,
         isChecked = state.progress.isAutoSyncedFromTrackers,
+        default = defaults.isAutoSyncedFromTrackers,
         onChange = { onEvent(TrackersEvent.AutoSyncToggled(it)) },
     )
 }
@@ -178,7 +186,6 @@ private fun ProgressItems(
 private fun ServiceItems(
     state: TrackersUiState,
     onEvent: (TrackersEvent) -> Unit,
-    onDetailsClick: () -> Unit,
 ) {
     SettingsCategory(R.string.tracking_services)
 
@@ -194,13 +201,18 @@ private fun ServiceItems(
     }
 
     SettingsInfoText(R.string.tracking_info)
+}
+
+@Suppress("MultipleEmitters", "ComposeMultipleContentEmitters") // Each row is a card of the caller's group.
+@Composable
+private fun DetailsItem(onClick: () -> Unit) {
     SettingsCategory(R.string.tracker_details)
     TachiSettingRow(
         supportingContent = { Text(text = stringResource(R.string.tracker_details_settings_summary)) },
         modifier =
             Modifier
                 .fillMaxWidth()
-                .clickable(role = Role.Button, onClick = onDetailsClick)
+                .clickable(role = Role.Button, onClick = onClick)
                 .testTag(TRACKERS_DETAILS_TAG),
     ) {
         Text(text = stringResource(R.string.tracker_details))

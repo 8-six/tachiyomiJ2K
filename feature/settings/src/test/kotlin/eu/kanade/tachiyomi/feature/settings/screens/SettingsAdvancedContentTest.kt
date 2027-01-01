@@ -144,7 +144,7 @@ class SettingsAdvancedContentTest {
 
         composeRule.onNodeWithText(string(R.string.google)).performScrollTo().assertIsDisplayed()
         composeRule
-            .onNodeWithContentDescription(string(R.string.restore_default_, string(R.string.disabled)))
+            .onNodeWithContentDescription(string(UiR.string.ui_restore_default_, string(R.string.disabled)))
             .performScrollTo()
             .assertTouchHeightIsEqualTo(48.dp)
             .performClick()
@@ -160,7 +160,7 @@ class SettingsAdvancedContentTest {
         composeRule.onNodeWithTag(SETTINGS_USER_AGENT_FIELD_TAG).performTextReplacement("Tachi/2.0")
         composeRule.onNodeWithTag(SETTINGS_USER_AGENT_SAVE_TAG).assertHeightIsAtLeast(48.dp).performClick()
         composeRule
-            .onNodeWithContentDescription(string(R.string.restore_default))
+            .onNodeWithContentDescription(string(UiR.string.ui_restore_default))
             .performScrollTo()
             .performClick()
 
@@ -175,7 +175,7 @@ class SettingsAdvancedContentTest {
         showWithEvents(SettingsAdvancedUiState())
 
         composeRule.onNodeWithText(string(R.string.user_agent_string)).performScrollTo().assertIsDisplayed()
-        composeRule.onNodeWithContentDescription(string(R.string.restore_default)).assertDoesNotExist()
+        composeRule.onNodeWithContentDescription(string(UiR.string.ui_restore_default)).assertDoesNotExist()
     }
 
     @Test

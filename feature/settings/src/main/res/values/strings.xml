@@ -72,11 +72,6 @@
     <string name="show_missing_chapters_summary">Show a divider for missing chapters in the chapter list, and a subtitle beside the chapter count</string>
     <string name="nav_labels">Navigation labels</string>
     <string name="nav_labels_selected">Selected</string>
-    <string name="switch_on">On</string>
-    <string name="switch_off">Off</string>
-    <string name="restore_default">Restore default</string>
-    <string name="restore_default_">Restore default: %1$s</string>
-    <string name="setting_modified_">%1$s, changed</string>
     <string name="settings_library_summary">Categories, global updates, details page</string>
     <string name="sort_by_ignoring_articles">Sort by ignoring articles</string>
     <string name="when_sorting_ignore_articles">When sorting alphabetically, sort ignoring articles (a, an, the) at the start of a series\' title</string>

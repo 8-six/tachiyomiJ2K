@@ -96,7 +96,7 @@ internal fun LibraryTopBar(
     selectionBar: (@Composable () -> Unit)? = null,
     /** The menu beside the big title, or at the end of the card where there is no title. */
     menu: @Composable () -> Unit = {},
-    /** What stands under the search while nothing is picked. */
+    /** What stands under the search; it stays while works are picked, so the list keeps its place. */
     below: (@Composable () -> Unit)? = null,
     actions: @Composable RowScope.(isSearching: Boolean) -> Unit = {},
 ) {
@@ -113,12 +113,11 @@ internal fun LibraryTopBar(
     val isSearchFocused by search.interactionSource.collectIsFocusedAsState()
 
     TitleFold(
-        isFolded = selectionBar != null || isSearchFocused || search.field.text.isNotEmpty(),
+        isFolded = isSearchFocused || search.field.text.isNotEmpty(),
         isLargeToolbar = isLargeToolbar,
         scrollBehavior = scrollBehavior,
     )
 
-    val shownBelow = below.takeIf { selectionBar == null } ?: {}
     val searchRow = @Composable {
         SearchRow(
             search = search,
@@ -131,7 +130,7 @@ internal fun LibraryTopBar(
             },
         )
 
-        shownBelow()
+        below?.invoke()
     }
 
     Column(modifier = modifier.windowInsetsPadding(TopAppBarDefaults.windowInsets).testTag(LIBRARY_TOP_BAR_TAG)) {
@@ -372,7 +371,8 @@ internal fun SearchHint(
     }
 }
 
-// The big title and the toolbar row fold while entries are picked or searched, and come back at the top.
+// The big title and the toolbar row fold while searching, and come back at the top. Picking leaves them alone, so the
+// work under the finger keeps its place.
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun TitleFold(
@@ -397,7 +397,7 @@ private fun TitleFold(
     }
 }
 
-// Where the bar folds to: closed while picking or searching, open again at the top, and left alone when scrolled.
+// Where the bar folds to: closed while searching, open again at the top, and left alone when scrolled.
 @OptIn(ExperimentalMaterial3Api::class)
 private fun titleFoldTarget(
     isFolded: Boolean,

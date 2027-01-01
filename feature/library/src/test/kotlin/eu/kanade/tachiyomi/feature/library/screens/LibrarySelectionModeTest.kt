@@ -2,10 +2,14 @@ package eu.kanade.tachiyomi.feature.library.screens
 
 import android.graphics.Bitmap
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsOn
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
@@ -106,6 +110,19 @@ class LibrarySelectionModeTest {
 
         assertEquals(listOf<LibraryEvent>(LibraryEvent.EntrySelectionToggled(key("Dandadan"))), events)
         assertEquals(emptyList<WorkKey>(), opened)
+    }
+
+    @Test
+    fun `picking a work leaves the grid where it was`() {
+        var state by mutableStateOf(loaded)
+        val cover = composeRule.onNodeWithContentDescription("Blue Period", substring = true)
+
+        show(state = { state })
+        val before = cover.getUnclippedBoundsInRoot().top
+        state = selecting
+        composeRule.waitForIdle()
+
+        assertEquals(before, cover.getUnclippedBoundsInRoot().top)
     }
 
     @Test
@@ -365,6 +382,14 @@ class LibrarySelectionModeTest {
         onOpen: (WorkKey) -> Unit = {},
         isDark: Boolean = false,
         density: ThemeDensity = ThemeDensity.COMFORTABLE,
+    ) = show(state = { state }, onEvent = onEvent, onOpen = onOpen, isDark = isDark, density = density)
+
+    private fun show(
+        state: () -> LibraryUiState,
+        onEvent: (LibraryEvent) -> Unit = {},
+        onOpen: (WorkKey) -> Unit = {},
+        isDark: Boolean = false,
+        density: ThemeDensity = ThemeDensity.COMFORTABLE,
     ) {
         val cover = Bitmap.createBitmap(15, 22, Bitmap.Config.ARGB_8888).apply { eraseColor(COVER_COLOR) }.asImage()
 
@@ -374,7 +399,7 @@ class LibrarySelectionModeTest {
                 LocalAsyncImagePreviewHandler provides AsyncImagePreviewHandler { cover },
             ) {
                 TachiTheme(darkTheme = isDark, dynamicColor = false, density = density) {
-                    LibraryContent(state = state, onEvent = onEvent, onEntryClick = onOpen, onImportClick = {})
+                    LibraryContent(state = state(), onEvent = onEvent, onEntryClick = onOpen, onImportClick = {})
                 }
             }
         }

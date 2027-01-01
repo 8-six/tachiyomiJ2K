@@ -143,7 +143,12 @@ private fun UserAgentDialog(
             TachiTextField(
                 value = value,
                 onValueChange = { text -> value = text },
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri, imeAction = ImeAction.Done),
+                keyboardOptions =
+                    KeyboardOptions(
+                        autoCorrectEnabled = false,
+                        keyboardType = KeyboardType.Uri,
+                        imeAction = ImeAction.Done,
+                    ),
                 modifier = Modifier.fillMaxWidth().testTag(SETTINGS_USER_AGENT_FIELD_TAG),
             )
         },

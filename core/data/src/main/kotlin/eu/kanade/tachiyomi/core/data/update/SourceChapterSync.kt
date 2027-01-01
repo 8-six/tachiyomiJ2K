@@ -9,6 +9,7 @@ import eu.kanade.tachiyomi.domain.library.update.LibraryChapterSync
 import eu.kanade.tachiyomi.domain.library.update.SourceChapter
 import eu.kanade.tachiyomi.domain.library.update.SourceWorkDetails
 import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.withContext
 
 /**
@@ -18,6 +19,7 @@ import kotlinx.coroutines.withContext
 class SourceChapterSync(
     database: TachiDatabase,
     private val ioDispatcher: CoroutineDispatcher,
+    private val downloads: DownloadRenames? = null,
     isDuplicateReadMarked: () -> Boolean = { false },
 ) : LibraryChapterSync {
     private val queries: LibraryQueries = database.libraryQueries
@@ -29,26 +31,16 @@ class SourceChapterSync(
         fetchedAt: Long,
     ): ChapterSyncResult? =
         withContext(ioDispatcher) {
-            queries.transactionWithResult {
-                val work = queries.workByKey(source_id = key.sourceId, path = key.path).executeAsOneOrNull()
-
-                when {
-                    work == null -> {
-                        null
-                    }
-
-                    chapters.isEmpty() -> {
-                        ChapterSyncResult()
-                    }
-
-                    else -> {
-                        writer.write(
-                            work = work,
-                            chapters = chapters.distinctBy { it.path },
-                            fetchedAt = fetchedAt,
-                        )
+            val written =
+                queries.transactionWithResult {
+                    queries.workByKey(source_id = key.sourceId, path = key.path).executeAsOneOrNull()?.let { work ->
+                        work.title to write(work = work, chapters = chapters, fetchedAt = fetchedAt)
                     }
                 }
+
+            written?.let { (title, result) ->
+                downloads.follow(key = key, workTitle = title, result = result)
+                result
             }
         }
 
@@ -58,16 +50,22 @@ class SourceChapterSync(
         refreshCover: Boolean,
     ): Boolean =
         withContext(ioDispatcher) {
-            queries.transactionWithResult {
-                val work = queries.workByKey(source_id = key.sourceId, path = key.path).executeAsOneOrNull()
+            val oldTitle =
+                queries.transactionWithResult {
+                    queries.workByKey(source_id = key.sourceId, path = key.path).executeAsOneOrNull()?.let { work ->
+                        writeDetails(work = work, details = details, refreshCover = refreshCover)
+                        work.title
+                    }
+                }
 
-                if (work == null) {
-                    false
-                } else {
-                    writeDetails(work = work, details = details, refreshCover = refreshCover)
-                    true
+            if (oldTitle != null && details.title.isNotBlank() && details.title != oldTitle) {
+                // The title is stored: stopping now would leave the downloads under the old one.
+                withContext(NonCancellable) {
+                    downloads?.renameWork(key = key, oldTitle = oldTitle, title = details.title)
                 }
             }
+
+            oldTitle != null
         }
 
     override suspend fun updateCover(
@@ -78,6 +76,17 @@ class SourceChapterSync(
             queries
                 .updateWorkThumbnail(thumbnail_url = thumbnailUrl, source_id = key.sourceId, path = key.path)
                 .value > 0L
+        }
+
+    private fun write(
+        work: Work,
+        chapters: List<SourceChapter>,
+        fetchedAt: Long,
+    ): ChapterSyncResult =
+        if (chapters.isEmpty()) {
+            ChapterSyncResult()
+        } else {
+            writer.write(work = work, chapters = chapters.distinctBy { it.path }, fetchedAt = fetchedAt)
         }
 
     private fun writeDetails(
@@ -103,6 +112,7 @@ class SourceChapterSync(
             description = details.description ?: work.description,
             status = details.status.toLong(),
             thumbnail_url = cover,
+            update_strategy = details.updateStrategy.ordinal.toLong(),
             id = work.id,
         )
         details.memo?.let { memo -> queries.updateWorkMemo(memo = memo, source_id = work.source_id, path = work.path) }

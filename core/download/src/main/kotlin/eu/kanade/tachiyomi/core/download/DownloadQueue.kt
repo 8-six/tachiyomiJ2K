@@ -52,6 +52,27 @@ class DownloadQueue {
         return true
     }
 
+    /** A chapter that is downloading starts again, because its files go to the new [target]. */
+    fun retarget(
+        key: DownloadKey,
+        target: DownloadTarget,
+    ): Boolean {
+        val index = entries.indexOfFirst { task -> task.key == key && task.target != target }
+
+        if (index >= 0) {
+            val task = entries[index]
+
+            entries[index] =
+                if (task.status == DownloadStatus.DOWNLOADING) {
+                    DownloadTask(target = target)
+                } else {
+                    task.copy(target = target)
+                }
+        }
+
+        return index >= 0
+    }
+
     fun nextQueued(): DownloadTask? {
         if (isPaused) return null
 

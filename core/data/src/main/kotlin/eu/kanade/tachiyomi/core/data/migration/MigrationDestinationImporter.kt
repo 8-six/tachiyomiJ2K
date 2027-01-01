@@ -87,8 +87,6 @@ internal class MigrationDestinationImporter(
         workId: Long,
         genres: List<String>,
     ) {
-        queries.deleteWorkGenres(workId)
-
         val distinct =
             genres
                 .asSequence()
@@ -96,6 +94,10 @@ internal class MigrationDestinationImporter(
                 .filter { genre -> genre.isNotEmpty() }
                 .distinct()
                 .toList()
+
+        if (distinct.isEmpty()) return
+
+        queries.deleteWorkGenres(workId)
 
         for ((index, genre) in distinct.withIndex()) {
             queries.insertWorkGenre(
@@ -137,6 +139,8 @@ internal class MigrationDestinationImporter(
                             ?: ChapterNumberRecognition.recognize(chapterName = chapter.title, workTitle = workTitle),
                     memo = chapter.memo,
                 )
+            } else if (stored.memo != chapter.memo) {
+                queries.updateChapterMemo(memo = chapter.memo, work_id = workId, path = chapter.path)
             }
         }
     }

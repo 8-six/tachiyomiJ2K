@@ -1,12 +1,17 @@
 package eu.kanade.tachiyomi.core.data.merge
 
+import eu.kanade.tachiyomi.core.data.sourceDetails
 import eu.kanade.tachiyomi.core.data.update.ChapterListWriter
+import eu.kanade.tachiyomi.core.data.update.DownloadRenames
+import eu.kanade.tachiyomi.core.data.update.follow
 import eu.kanade.tachiyomi.core.data.update.numbered
 import eu.kanade.tachiyomi.core.database.LibraryQueries
 import eu.kanade.tachiyomi.core.database.MergedMembers
 import eu.kanade.tachiyomi.core.database.TachiDatabase
 import eu.kanade.tachiyomi.core.database.Work
 import eu.kanade.tachiyomi.core.domain.WorkKey
+import eu.kanade.tachiyomi.domain.library.UpdateStrategy
+import eu.kanade.tachiyomi.domain.library.update.ChapterSyncResult
 import eu.kanade.tachiyomi.domain.library.update.LibraryUpdateSource
 import eu.kanade.tachiyomi.domain.library.update.SourceChapter
 import eu.kanade.tachiyomi.domain.library.update.SourceWorkDetails
@@ -31,6 +36,7 @@ class MergedSource(
     database: TachiDatabase,
     private val sources: LibraryUpdateSource,
     private val ioDispatcher: CoroutineDispatcher,
+    private val downloads: DownloadRenames? = null,
     isDuplicateReadMarked: () -> Boolean = { false },
 ) {
     private val queries: LibraryQueries = database.libraryQueries
@@ -65,11 +71,30 @@ class MergedSource(
         currentCoroutineContext().ensureActive()
 
         return withContext(NonCancellable + ioDispatcher) {
-            queries.transactionWithResult {
-                val merge = queries.workByKey(source_id = mergeKey.sourceId, path = mergeKey.path).executeAsOneOrNull()
+            val written = mutableListOf<Pair<Work, ChapterSyncResult>>()
+            val refresh =
+                queries.transactionWithResult {
+                    val merge =
+                        queries.workByKey(source_id = mergeKey.sourceId, path = mergeKey.path).executeAsOneOrNull()
 
-                merge?.let { work -> writeMerge(work = work, fetch = fetch, fetchedAt = fetchedAt) }
+                    merge?.let { work ->
+                        written += writeMembers(fetch = fetch, fetchedAt = fetchedAt)
+                        val refreshed = writeMerge(work = work, fetch = fetch, fetchedAt = fetchedAt)
+
+                        written += work to refreshed.result
+                        refreshed
+                    }
+                }
+
+            for ((work, result) in written) {
+                downloads.follow(
+                    key = WorkKey(sourceId = work.source_id, path = work.path),
+                    workTitle = work.title,
+                    result = result,
+                )
             }
+
+            refresh
         }
     }
 
@@ -85,7 +110,14 @@ class MergedSource(
 
         val infoKey = WorkKey(sourceId = info.member_source_id, path = info.member_path)
 
-        return fetchDetails(infoKey) ?: withContext(ioDispatcher) { storedDetails(infoKey) }
+        val details =
+            fetchDetails(infoKey)
+                ?: withContext(ioDispatcher) {
+                    checkNotNull(queries.sourceDetails(infoKey)) { "$infoKey is not stored" }
+                }
+
+        // A merged work updates as long as it is in the library: its other members may still release.
+        return details.copy(updateStrategy = UpdateStrategy.ALWAYS_UPDATE)
     }
 
     @Suppress("SwallowedException") // The stored details stand in, as in J2K.
@@ -103,20 +135,6 @@ class MergedSource(
         } else {
             null
         }
-
-    private fun storedDetails(key: WorkKey): SourceWorkDetails {
-        val work = queries.workByKey(source_id = key.sourceId, path = key.path).executeAsOne()
-
-        return SourceWorkDetails(
-            title = work.title,
-            author = work.author,
-            artist = work.artist,
-            description = work.description,
-            genres = queries.genresByWork(work.id).executeAsList(),
-            status = work.status.toInt(),
-            thumbnailUrl = work.thumbnail_url,
-        )
-    }
 
     private fun members(mergeKey: WorkKey): List<MergedMembers>? {
         val merge = queries.workByKey(source_id = mergeKey.sourceId, path = mergeKey.path).executeAsOneOrNull()
@@ -158,20 +176,28 @@ class MergedSource(
             Result.failure(error)
         }
 
+    private fun writeMembers(
+        fetch: MemberFetch,
+        fetchedAt: Long,
+    ): List<Pair<Work, ChapterSyncResult>> =
+        fetch.chapters.mapNotNull { (key, chapters) ->
+            val member = queries.workByKey(source_id = key.sourceId, path = key.path).executeAsOneOrNull()
+
+            // As in the plain update, an empty list leaves the member's chapters alone.
+            if (member != null && chapters.isNotEmpty()) {
+                val distinct = chapters.distinctBy { it.path }
+
+                member to writer.write(work = member, chapters = distinct, fetchedAt = fetchedAt)
+            } else {
+                null
+            }
+        }
+
     private fun writeMerge(
         work: Work,
         fetch: MemberFetch,
         fetchedAt: Long,
     ): MergedRefresh {
-        for ((key, chapters) in fetch.chapters) {
-            val member = queries.workByKey(source_id = key.sourceId, path = key.path).executeAsOneOrNull()
-
-            // As in the plain update, an empty list leaves the member's chapters alone.
-            if (member != null && chapters.isNotEmpty()) {
-                writer.write(work = member, chapters = chapters.distinctBy { it.path }, fetchedAt = fetchedAt)
-            }
-        }
-
         val combined = combineStored(work.id)
 
         if (combined.isEmpty()) {

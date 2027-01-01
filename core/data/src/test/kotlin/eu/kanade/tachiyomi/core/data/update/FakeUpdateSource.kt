@@ -1,6 +1,7 @@
 package eu.kanade.tachiyomi.core.data.update
 
 import eu.kanade.tachiyomi.core.domain.WorkKey
+import eu.kanade.tachiyomi.domain.library.UpdateStrategy
 import eu.kanade.tachiyomi.domain.library.update.LibraryUpdateSource
 import eu.kanade.tachiyomi.domain.library.update.SourceChapter
 import eu.kanade.tachiyomi.domain.library.update.SourceWorkDetails
@@ -26,6 +27,8 @@ internal class FakeUpdateSource(
 
     var isUnmetered = false
 
+    var updateStrategy = UpdateStrategy.ALWAYS_UPDATE
+
     override fun isMetered(sourceId: Long): Boolean = !isUnmetered
 
     override fun isAvailable(sourceId: Long): Boolean = sourceId !in missingSources
@@ -33,7 +36,11 @@ internal class FakeUpdateSource(
     override fun sourceName(sourceId: Long): String? = if (isAvailable(sourceId)) "Source $sourceId" else null
 
     override suspend fun details(key: WorkKey): SourceWorkDetails =
-        SourceWorkDetails(title = "Details ${key.path}", thumbnailUrl = covers[key])
+        SourceWorkDetails(
+            title = "Details ${key.path}",
+            thumbnailUrl = covers[key],
+            updateStrategy = updateStrategy,
+        )
 
     override suspend fun chapters(key: WorkKey): List<SourceChapter> {
         fetched += key

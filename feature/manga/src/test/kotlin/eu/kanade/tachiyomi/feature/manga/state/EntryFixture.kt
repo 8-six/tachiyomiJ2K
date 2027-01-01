@@ -80,6 +80,7 @@ internal class EntryFixture(
             description = description,
             status = 1L,
             thumbnail_url = "cover://blue",
+            update_strategy = 0L,
             id = workId,
         )
     }

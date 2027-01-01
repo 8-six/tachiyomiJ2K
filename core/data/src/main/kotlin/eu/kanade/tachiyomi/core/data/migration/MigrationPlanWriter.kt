@@ -17,6 +17,9 @@ internal class MigrationPlanWriter(
         validate(plan)
         val workId = upsertDestinationWork(plan)
         val chapterCount = writeChapters(workId, plan)
+
+        copyMarks(workId, plan)
+
         val historyCount = writeHistory(workId, plan.history)
         val categoryCount = linkCategories(workId, plan)
         val trackCount = writeTracking(workId, plan.tracking)
@@ -175,6 +178,32 @@ internal class MigrationPlanWriter(
         }
 
         return plan.chapters.size
+    }
+
+    private fun copyMarks(
+        workId: Long,
+        plan: MigrationPlan,
+    ) {
+        val sourceId =
+            queries.workByKey(plan.source.key.sourceId, plan.source.key.path).executeAsOneOrNull()?.id ?: return
+
+        for (chapter in plan.chapters) {
+            val replaced =
+                chapter.sourcePaths.mapNotNull { path -> queries.chapterByKey(sourceId, path).executeAsOneOrNull() }
+
+            if (replaced.isEmpty()) continue
+
+            val stored = queries.chapterByKey(workId, chapter.path).executeAsOne()
+
+            migrationQueries.updateChapterMarks(
+                bookmark_color =
+                    replaced.map { row -> row.bookmark_color }.firstOrNull { it != 0L } ?: stored.bookmark_color,
+                blacklisted = stored.blacklisted || replaced.any { row -> row.blacklisted },
+                date_fetch = replaced.maxOf { row -> row.date_fetch },
+                work_id = workId,
+                path = chapter.path,
+            )
+        }
     }
 
     private fun writeHistory(

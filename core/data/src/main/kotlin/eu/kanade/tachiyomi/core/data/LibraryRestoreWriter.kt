@@ -357,6 +357,7 @@ internal class LibraryRestoreWriter(
         val (kind, restoredContentTypeLocked) =
             resolveRestoredType(existing = existing, metadata = metadata, incomingKind = work.kind)
         val title = existing.title.takeIf { it.isNotBlank() } ?: work.title
+        val state = if (existing.initialized) existing.sourceState() else metadata.sourceState()
         val hasIncomingScanlatorFields =
             metadata.scanlatorPriority != null ||
                 metadata.smartMergeMode != 0 ||
@@ -369,13 +370,13 @@ internal class LibraryRestoreWriter(
             artist = existing.artist ?: metadata.artist,
             author = existing.author ?: metadata.author,
             description = existing.description ?: metadata.description,
-            status = existing.status,
+            status = state.status,
             thumbnail_url = existing.thumbnail_url ?: metadata.thumbnailUrl,
             date_added = metadata.dateAdded,
             chapter_flags = metadata.chapterFlags.toLong(),
             viewer_flags = metadata.viewerFlags.toLong(),
-            last_update = existing.last_update,
-            initialized = existing.initialized,
+            last_update = state.lastUpdate,
+            initialized = existing.initialized || metadata.isInitialized,
             hide_title = existing.hide_title,
             filtered_scanlators =
                 mergeFilteredScanlators(
@@ -400,8 +401,8 @@ internal class LibraryRestoreWriter(
                 } else {
                     existing.preferred_tracker
                 },
-            update_strategy = existing.update_strategy,
-            memo = existing.memo,
+            update_strategy = state.updateStrategy,
+            memo = existing.memo.orMemo(metadata.memo),
             content_type_locked = restoredContentTypeLocked,
             id = existing.id,
         )
@@ -505,7 +506,7 @@ internal class LibraryRestoreWriter(
         details: ChapterRecord?,
     ) {
         val local = mapChapterRecord(stored)
-        val position = maxOf(a = stored.position, b = chapter.position.index)
+        val isLocalFurther = stored.position >= chapter.position.index
         val isRead = stored.read || chapter.isRead || details?.isRead == true
         val isBookmarked = stored.bookmarked || chapter.isBookmarked || details?.isBookmarked == true
         val bookmarkColor =
@@ -520,7 +521,7 @@ internal class LibraryRestoreWriter(
         queries.updateChapterRecord(
             title = local.title,
             source_order = local.sourceOrder,
-            position = position,
+            position = if (isLocalFurther) stored.position else chapter.position.index,
             read = isRead,
             bookmarked = isBookmarked,
             scanlator = local.scanlator,
@@ -528,9 +529,9 @@ internal class LibraryRestoreWriter(
             blacklisted = isBlacklisted,
             date_fetch = local.dateFetch,
             date_upload = local.dateUpload,
-            pages_left = local.pagesLeft,
+            pages_left = if (isLocalFurther) local.pagesLeft else details?.pagesLeft ?: 0L,
             chapter_number = local.chapterNumber,
-            memo = local.memo,
+            memo = local.memo.orMemo(details?.memo),
             work_id = workId,
             path = chapter.path,
         )

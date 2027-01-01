@@ -3,6 +3,7 @@ package eu.kanade.tachiyomi.core.data.update
 import eu.kanade.tachiyomi.core.database.Chapter
 import eu.kanade.tachiyomi.core.database.LibraryQueries
 import eu.kanade.tachiyomi.core.database.Work
+import eu.kanade.tachiyomi.domain.library.update.ChapterRename
 import eu.kanade.tachiyomi.domain.library.update.ChapterSyncResult
 import eu.kanade.tachiyomi.domain.library.update.SourceChapter
 
@@ -36,6 +37,8 @@ internal class ChapterListWriter(
                     ?: false
             }
 
+        val renamed = chapters.mapNotNull { chapter -> stored[chapter.path]?.renameTo(chapter) }
+
         for (row in removed) {
             // J2K's history rows referenced the chapter and went with it.
             queries.deleteHistory(work_id = work.id, chapter_path = row.path)
@@ -60,6 +63,7 @@ internal class ChapterListWriter(
             added = news.map { it.path },
             updated = updated,
             removed = removed.map { it.path },
+            renamed = renamed,
         )
     }
 
@@ -154,6 +158,19 @@ internal class ChapterListWriter(
         }
     }
 }
+
+private fun Chapter.renameTo(chapter: SourceChapter): ChapterRename? =
+    if (title == chapter.title && scanlator == chapter.scanlator) {
+        null
+    } else {
+        ChapterRename(
+            path = path,
+            oldTitle = title,
+            oldScanlator = scanlator,
+            title = chapter.title,
+            scanlator = chapter.scanlator,
+        )
+    }
 
 // Only recognized numbers: an unknown one is null or negative, and says nothing about the chapter.
 private fun Collection<Chapter>.readNumbers(): Set<Double> =

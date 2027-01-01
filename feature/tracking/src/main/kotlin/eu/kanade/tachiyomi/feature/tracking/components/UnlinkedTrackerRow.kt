@@ -25,6 +25,13 @@ import eu.kanade.tachiyomi.feature.tracking.state.TrackingSheetEvent
 const val TRACKER_ADD_TAG = "tracker_add_"
 const val TRACKER_LOGIN_TAG = "tracker_login_"
 
+/** What picking a tracker the work is not on does: adds it, or logs in to it first. */
+internal val TrackerItem.addEvent: TrackingSheetEvent
+    get() = if (isLogged) TrackingSheetEvent.AddClicked(syncId) else TrackingSheetEvent.LoginClicked(syncId)
+
+internal val TrackerItem.addTag: String
+    get() = (if (isLogged) TRACKER_ADD_TAG else TRACKER_LOGIN_TAG) + syncId
+
 /** A tracker that does not link the work yet: the whole row adds it, or logs in to it first. */
 @Composable
 internal fun UnlinkedTrackerRow(
@@ -45,21 +52,13 @@ internal fun UnlinkedTrackerRow(
             enabled = !isBusy,
             onClickLabel = stringResource(if (item.isLogged) R.string.tracking_add else R.string.tracking_log_in),
             role = Role.Button,
-            onClick = {
-                onEvent(
-                    if (item.isLogged) {
-                        TrackingSheetEvent.AddClicked(item.syncId)
-                    } else {
-                        TrackingSheetEvent.LoginClicked(item.syncId)
-                    },
-                )
-            },
+            onClick = { onEvent(item.addEvent) },
         )
 
     Row(
         modifier =
             modifier
-                .testTag((if (item.isLogged) TRACKER_ADD_TAG else TRACKER_LOGIN_TAG) + item.syncId)
+                .testTag(item.addTag)
                 .then(click)
                 .padding(end = LocalTachiSpacing.current.scaled(TrackerRowEdge)),
         verticalAlignment = Alignment.CenterVertically,

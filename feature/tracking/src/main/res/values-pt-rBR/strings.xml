@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="tracking_title">Rastreamento</string>
-    <string name="tracking_also_track_on">Rastrear também em</string>
+    <string name="tracking_add_tracker">Adicionar tracker</string>
     <string name="tracking_track_on">Rastrear em</string>
     <string name="tracking_track_on_service">Rastrear no %1$s</string>
     <string name="tracking_title_on_service">%1$s, no %2$s</string>

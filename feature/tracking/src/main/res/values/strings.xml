@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="tracking_title">Tracking</string>
-    <string name="tracking_also_track_on">Also track on</string>
+    <string name="tracking_add_tracker">Add tracker</string>
     <string name="tracking_track_on">Track on</string>
     <string name="tracking_track_on_service">Track on %1$s</string>
     <string name="tracking_title_on_service">%1$s, on %2$s</string>

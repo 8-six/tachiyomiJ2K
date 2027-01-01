@@ -33,6 +33,7 @@ import eu.kanade.tachiyomi.core.ui.components.TachiSheetPages
 import eu.kanade.tachiyomi.core.ui.components.TachiSnackbarHost
 import eu.kanade.tachiyomi.core.ui.components.rememberLinkHandler
 import eu.kanade.tachiyomi.feature.tracking.R
+import eu.kanade.tachiyomi.feature.tracking.components.AddTrackerMenu
 import eu.kanade.tachiyomi.feature.tracking.components.TrackSearchPanel
 import eu.kanade.tachiyomi.feature.tracking.components.TrackerList
 import eu.kanade.tachiyomi.feature.tracking.components.TrackingSheetActions
@@ -171,6 +172,10 @@ private fun SheetHeader(
 ) {
     TachiSheetHeader(title = stringResource(R.string.tracking_title)) {
         if (state.linkedCount > 0) {
+            if (state.offered.isNotEmpty()) {
+                AddTrackerMenu(offered = state.offered, busy = state.busy, onEvent = actions.onEvent)
+            }
+
             TachiIconButton(
                 icon = Icons.Filled.Refresh,
                 contentDescription = stringResource(R.string.tracking_refresh),

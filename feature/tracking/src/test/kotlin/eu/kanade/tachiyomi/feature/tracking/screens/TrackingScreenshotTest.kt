@@ -14,6 +14,7 @@ import com.github.takahirom.roborazzi.captureRoboImage
 import com.github.takahirom.roborazzi.captureScreenRoboImage
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
 import eu.kanade.tachiyomi.core.track.TrackerIds
+import eu.kanade.tachiyomi.feature.tracking.components.TRACKERS_ADD_TAG
 import eu.kanade.tachiyomi.feature.tracking.components.TRACKER_DATE_TAG
 import eu.kanade.tachiyomi.feature.tracking.components.TRACKER_MENU_TAG
 import eu.kanade.tachiyomi.feature.tracking.state.TrackDate
@@ -123,6 +124,12 @@ class TrackingScreenshotTest {
     @Test
     fun trackingMenu() {
         menu(TRACKER_MENU_TAG + TrackerIds.ANILIST)
+    }
+
+    @Test
+    @Config(qualifiers = "pt-rBR-w452dp-h985dp-450dpi", fontScale = 0.85f)
+    fun trackingAddMenuPtBr() {
+        menu(TRACKERS_ADD_TAG)
     }
 
     @Test

@@ -30,10 +30,9 @@ import eu.kanade.tachiyomi.feature.tracking.state.TrackingSheetUiState
 private const val OFFERED_TITLE_KEY = "offered"
 
 private val CardGap = 12.dp
-private val TitleTop = 20.dp
 private val ListEnd = 16.dp
 
-/** A card for each tracker that follows the work, over the others it could be added to. */
+/** A card for each tracker that follows the work; on none yet, the ones it could be added to. */
 @Composable
 internal fun TrackerList(
     state: TrackingSheetUiState,
@@ -57,7 +56,7 @@ internal fun TrackerList(
             onOpenBrowser = { syncId -> openedInBrowser = syncId },
         )
 
-        if (state.offered.isNotEmpty()) offeredTrackers(state = state, actions = actions)
+        if (state.linked.isEmpty() && state.offered.isNotEmpty()) offeredTrackers(state = state, actions = actions)
     }
 }
 
@@ -82,19 +81,11 @@ private fun LazyListScope.offeredTrackers(
     actions: TrackingSheetActions,
 ) {
     val offered = state.offered
-    val hasLinked = state.linked.isNotEmpty()
 
     item(key = OFFERED_TITLE_KEY) {
         TachiGroupTitle(
-            title =
-                stringResource(
-                    if (hasLinked) R.string.tracking_also_track_on else R.string.tracking_track_on,
-                ),
-            modifier =
-                Modifier
-                    .placedIn(this)
-                    .padding(horizontal = TachiTokens.CardMargin)
-                    .padding(top = if (hasLinked) scaled(TitleTop) else 0.dp),
+            title = stringResource(R.string.tracking_track_on),
+            modifier = Modifier.placedIn(this).padding(horizontal = TachiTokens.CardMargin),
         )
     }
 

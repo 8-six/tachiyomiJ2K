@@ -19,6 +19,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import eu.kanade.tachiyomi.core.track.TrackerIds
 import eu.kanade.tachiyomi.core.ui.components.TACHI_CHOICE_TAG
+import eu.kanade.tachiyomi.feature.tracking.components.TRACKERS_ADD_TAG
 import eu.kanade.tachiyomi.feature.tracking.components.TRACKER_ADD_TAG
 import eu.kanade.tachiyomi.feature.tracking.components.TRACKER_CARD_TAG
 import eu.kanade.tachiyomi.feature.tracking.components.TRACKER_CHAPTERS_TAG
@@ -69,6 +70,7 @@ class TrackingSheetContentTest {
         composeRule.onNodeWithTag(TRACKER_CHAPTERS_TAG + TrackerIds.ANILIST).performClick()
         composeRule.onNodeWithTag(TRACKER_SCORE_TAG + TrackerIds.ANILIST).performClick()
         composeRule.onNodeWithTag(TRACKER_DATE_TAG + TrackDate.FINISHED.name + "_" + TrackerIds.ANILIST).performClick()
+        composeRule.onNodeWithTag(TRACKERS_ADD_TAG).performClick()
         composeRule.onNodeWithTag(TRACKER_ADD_TAG + TrackerIds.MYANIMELIST).performClick()
 
         assertEquals(
@@ -99,11 +101,13 @@ class TrackingSheetContentTest {
     }
 
     @Test
-    fun `the other trackers are always in sight and each one adds or logs in`() {
+    fun `the other trackers are behind the add button and each one adds or logs in`() {
         show(sheetState)
-        composeRule.onNodeWithText("Also track on").assertIsDisplayed()
+        composeRule.onNodeWithText("Not logged in").assertDoesNotExist()
+        composeRule.onNodeWithTag(TRACKERS_ADD_TAG).performClick()
         composeRule.onNodeWithText("Not logged in").assertIsDisplayed()
         composeRule.onNodeWithTag(TRACKER_LOGIN_TAG + TrackerIds.KITSU).performClick()
+        composeRule.onNodeWithTag(TRACKERS_ADD_TAG).performClick()
         composeRule.onNodeWithTag(TRACKER_ADD_TAG + TrackerIds.MYANIMELIST).performClick()
 
         assertEquals(

@@ -121,8 +121,31 @@ fun MangaReaderUiState.navigationTarget(action: ReaderAction): NavigationTarget 
     }
 }
 
+/** The side of the screen the page turn of [action] comes from: -1 left, 1 right, 0 when it turns no page. */
+fun MangaReaderUiState.turnSide(action: ReaderAction): Int {
+    val next = if (readingMode == ReadingMode.RIGHT_TO_LEFT) -1 else 1
+
+    return when (action) {
+        ReaderAction.NEXT -> next
+
+        ReaderAction.PREVIOUS -> -next
+
+        ReaderAction.LEFT -> -1
+
+        ReaderAction.RIGHT -> 1
+
+        ReaderAction.TOGGLE_MENU,
+        ReaderAction.NEXT_CHAPTER,
+        ReaderAction.PREVIOUS_CHAPTER,
+        ReaderAction.LEFT_CHAPTER,
+        ReaderAction.RIGHT_CHAPTER,
+        -> 0
+    }
+}
+
 private fun MangaReaderUiState.pageStep(step: Int): NavigationTarget {
-    val target = currentItem + step
+    // A turn asked for while another still runs goes on from where that one is heading, as in J2K.
+    val target = (turningTo ?: currentItem) + step
 
     return when {
         pages.isEmpty() -> NavigationTarget.None
@@ -146,7 +169,7 @@ fun MangaReaderUiState.itemShownEvent(item: Int): MangaReaderEvent =
     when {
         item <= 0 -> MangaReaderEvent.TransitionShown(TransitionSide.PREVIOUS)
         item >= lastItem -> MangaReaderEvent.TransitionShown(TransitionSide.NEXT)
-        else -> MangaReaderEvent.PageShown(viewerPages.getOrNull(item - 1)?.page ?: item - 1)
+        else -> viewerPages[item - 1].let { shown -> MangaReaderEvent.PageShown(index = shown.page, side = shown.side) }
     }
 
 /** The pages a long strip shows between [firstItem] and [lastItem], or null when it shows only transitions. */

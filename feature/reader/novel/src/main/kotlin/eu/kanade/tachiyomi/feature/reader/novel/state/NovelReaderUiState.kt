@@ -151,6 +151,7 @@ private fun NovelReaderUiState.failed(event: NovelReaderEvent.LoadFailed): Novel
         errorDetail = event.detail,
         title = event.title ?: title,
         failedChapterTitle = event.chapterTitle.orEmpty(),
+        currentChapterPath = event.chapterPath ?: currentChapterPath,
         chapters = emptyList(),
         hasPreviousChapter = event.hasPreviousChapter,
         hasNextChapter = event.hasNextChapter,

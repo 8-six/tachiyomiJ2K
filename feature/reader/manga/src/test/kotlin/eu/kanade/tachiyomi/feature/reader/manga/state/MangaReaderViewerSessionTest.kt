@@ -403,6 +403,29 @@ class MangaReaderViewerSessionTest {
             assertEquals(listOf("/c1"), downloads.opened)
         }
 
+    @Test
+    fun `a bookmark set in the reader stays in the chapter list after changing chapters`() =
+        session(
+            chapters =
+                listOf(
+                    Seed(path = "/c1", title = "Chapter 1", number = 1.0),
+                    Seed(path = "/c2", title = "Chapter 2", number = 2.0),
+                ),
+        ) { fixture ->
+            val viewModel = fixture.open("/c1")
+
+            viewModel.onEvent(MangaReaderEvent.ChapterBookmarkToggled("/c1"))
+            advanceUntilIdle()
+            viewModel.onEvent(MangaReaderEvent.NextChapterRequested)
+            advanceUntilIdle()
+
+            assertEquals(
+                listOf("/c1" to true, "/c2" to false),
+                viewModel.state.value.chapterList
+                    .map { chapter -> chapter.path to chapter.isBookmarked },
+            )
+        }
+
     private fun lut(): ReaderLut = ReaderLut(size = 2, texture = ImageBitmap(width = 4, height = 2))
 
     private data class Seed(

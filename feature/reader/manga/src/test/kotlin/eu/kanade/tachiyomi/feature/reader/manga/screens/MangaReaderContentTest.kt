@@ -25,8 +25,10 @@ import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipe
+import androidx.compose.ui.test.swipeDown
 import androidx.compose.ui.test.swipeLeft
 import androidx.compose.ui.test.swipeRight
+import androidx.compose.ui.test.swipeUp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.core.graphics.Insets
@@ -745,6 +747,23 @@ class MangaReaderContentTest {
         composeRule.waitForIdle()
 
         assertEquals(1, events.count { event -> event == MangaReaderEvent.NextChapterRequested })
+    }
+
+    @Test
+    fun aShortStripOpensTheNextChapterOnASwipeUpOnly() {
+        val events = mutableListOf<MangaReaderEvent>()
+        val strip = transition.copy(pages = listOf("1"), viewerFlags = ReadingMode.WEBTOON.flagValue)
+
+        show(strip.copy(pageImages = mapOf(0 to ImageBitmap(width = 200, height = 20))), onEvent = { events += it })
+        composeRule.onNodeWithTag(MANGA_READER_STRIP_TAG).performTouchInput { swipeDown() }
+        composeRule.waitForIdle()
+
+        assertTrue(MangaReaderEvent.NextChapterRequested !in events)
+
+        composeRule.onNodeWithTag(MANGA_READER_STRIP_TAG).performTouchInput { swipeUp() }
+        composeRule.waitForIdle()
+
+        assertTrue(MangaReaderEvent.NextChapterRequested in events)
     }
 
     private fun swipeRightToLeftLayout(

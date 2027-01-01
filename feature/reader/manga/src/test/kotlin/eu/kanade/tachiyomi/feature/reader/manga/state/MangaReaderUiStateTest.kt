@@ -114,8 +114,8 @@ class MangaReaderUiStateTest {
         val tapped = slid.reduce(MangaReaderEvent.ActionRequested(ReaderAction.NEXT))
         val still = loaded.copy(settings = MangaReaderSettings(isPageTransitionAnimated = false))
 
-        assertEquals(ReaderMove.ToItem(id = 1L, item = 1, isAnimated = false), slid.move)
-        assertEquals(ReaderMove.ToItem(id = 2L, item = 3, isAnimated = true), tapped.move)
+        assertEquals(ReaderMove.ToItem(id = 1L, item = 1, isAnimated = false, isMenuKept = true), slid.move)
+        assertEquals(ReaderMove.ToItem(id = 2L, item = 2, isAnimated = true), tapped.move)
         assertEquals(
             ReaderMove.ToItem(id = 1L, item = 3, isAnimated = false),
             still.reduce(MangaReaderEvent.ActionRequested(ReaderAction.NEXT)).move,

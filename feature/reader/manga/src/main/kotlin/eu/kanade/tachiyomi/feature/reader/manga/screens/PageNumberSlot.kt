@@ -1,8 +1,12 @@
 package eu.kanade.tachiyomi.feature.reader.manga.screens
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.SideEffect
 import androidx.compose.ui.Alignment
@@ -21,12 +25,16 @@ internal fun BoxScope.PageNumberSlot(
 ) {
     SideEffect { if (!isVisible) bars.numberHeight = 0 }
 
-    if (isVisible) {
+    AnimatedVisibility(
+        visible = isVisible,
+        modifier = Modifier.align(Alignment.BottomCenter),
+        enter = fadeIn(MaterialTheme.motionScheme.defaultEffectsSpec()),
+        exit = fadeOut(MaterialTheme.motionScheme.defaultEffectsSpec()),
+    ) {
         PageNumberLabel(
             state = state,
             modifier =
                 Modifier
-                    .align(Alignment.BottomCenter)
                     .onSizeChanged { size -> bars.numberHeight = size.height }
                     .windowInsetsPadding(pageNumberInsets(state))
                     .padding(LocalTachiSpacing.current.small),

@@ -2,6 +2,8 @@ package eu.kanade.tachiyomi.feature.reader.novel.screens
 
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.updateTransition
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.background
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.gestures.awaitEachGesture
@@ -22,6 +24,7 @@ import androidx.compose.foundation.layout.systemBarsIgnoringVisibility
 import androidx.compose.foundation.layout.union
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.material3.LocalContentColor
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
@@ -80,6 +83,7 @@ import eu.kanade.tachiyomi.feature.reader.shared.components.ReaderBarEdge
 import eu.kanade.tachiyomi.feature.reader.shared.components.ReaderBrightnessEffect
 import eu.kanade.tachiyomi.feature.reader.shared.components.readerBarEnter
 import eu.kanade.tachiyomi.feature.reader.shared.components.readerBarExit
+import eu.kanade.tachiyomi.feature.reader.shared.components.readerFadeIn
 import eu.kanade.tachiyomi.feature.reader.shared.readerDim
 import android.view.KeyEvent as AndroidKeyEvent
 import eu.kanade.tachiyomi.feature.reader.shared.R as SharedR
@@ -229,7 +233,12 @@ private fun BoxScope.NovelReaderChrome(
         NovelReaderBottomBar(state = state, onEvent = onEvent)
     }
 
-    if (isPlaceVisible) {
+    AnimatedVisibility(
+        visible = isPlaceVisible,
+        modifier = Modifier.align(Alignment.BottomCenter),
+        enter = fadeIn(MaterialTheme.motionScheme.defaultEffectsSpec()),
+        exit = fadeOut(MaterialTheme.motionScheme.defaultEffectsSpec()),
+    ) {
         // Under the middle of the text, which stands beside the cutout.
         val (reserved) = viewerInsets(mode = state.settings.readingMode, isFullscreen = state.settings.isFullscreen)
         val sides = reserved.only(WindowInsetsSides.Horizontal)
@@ -238,7 +247,6 @@ private fun BoxScope.NovelReaderChrome(
             state = state,
             modifier =
                 Modifier
-                    .align(Alignment.BottomCenter)
                     .windowInsetsPadding(WindowInsets.navigationBars.union(sides))
                     .padding(LocalTachiSpacing.current.small),
         )
@@ -331,6 +339,7 @@ private fun NovelReaderBody(
             ReaderErrorContent(
                 error = error,
                 onRetry = { onEvent(NovelReaderEvent.RetryRequested) },
+                modifier = Modifier.readerFadeIn(),
                 onOpenInWebView = onOpenInWebView,
                 detail = state.errorDetail,
             )
@@ -346,7 +355,7 @@ private fun NovelReaderBody(
             // A new mode starts a fresh viewer, which opens at the jump the mode change asked for.
             key(mode) {
                 if (mode == NovelReadingMode.PAGED) {
-                    Box(modifier = Modifier.fillMaxSize().tapsAroundPage(state.isMenuVisible, onEvent)) {
+                    Box(modifier = Modifier.fillMaxSize().readerFadeIn().tapsAroundPage(state.isMenuVisible, onEvent)) {
                         NovelPagedViewer(
                             state = state,
                             style = style,

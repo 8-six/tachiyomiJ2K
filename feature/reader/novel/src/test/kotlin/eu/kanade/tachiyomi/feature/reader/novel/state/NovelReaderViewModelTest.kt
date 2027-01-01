@@ -206,6 +206,7 @@ class NovelReaderViewModelTest {
 
                 advanceUntilIdle()
                 assertEquals(ReaderError.CONTENT_EMPTY, viewModel.state.value.error)
+                assertEquals("/c1", viewModel.state.value.currentChapterPath)
 
                 viewModel.onEvent(NovelReaderEvent.NextChapterRequested)
                 advanceUntilIdle()

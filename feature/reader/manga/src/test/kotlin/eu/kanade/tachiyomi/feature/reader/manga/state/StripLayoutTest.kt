@@ -41,7 +41,7 @@ class StripLayoutTest {
     @Test
     fun `strip items report the page they show`() {
         assertEquals(5, strip.viewerPages.size)
-        assertEquals(MangaReaderEvent.PageShown(1), strip.itemShownEvent(3))
+        assertEquals(MangaReaderEvent.PageShown(index = 1, side = PageSide.RIGHT), strip.itemShownEvent(3))
         assertEquals(MangaReaderEvent.PageShown(2), strip.itemShownEvent(4))
         assertEquals(
             MangaReaderEvent.VisiblePagesChanged(first = 1, last = 3),

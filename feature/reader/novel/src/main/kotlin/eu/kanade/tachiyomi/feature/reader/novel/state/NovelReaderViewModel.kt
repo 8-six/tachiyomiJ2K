@@ -16,6 +16,7 @@ import eu.kanade.tachiyomi.domain.session.movedToNext
 import eu.kanade.tachiyomi.domain.session.movedToPrevious
 import eu.kanade.tachiyomi.domain.session.openReadingSession
 import eu.kanade.tachiyomi.domain.session.resumePosition
+import eu.kanade.tachiyomi.domain.session.withBookmark
 import eu.kanade.tachiyomi.domain.session.withSavedProgress
 import eu.kanade.tachiyomi.feature.reader.shared.ChapterContentResult
 import eu.kanade.tachiyomi.feature.reader.shared.NextChapterPreloader
@@ -337,6 +338,11 @@ class NovelReaderViewModel(
         val isBookmarked = event.color != null || !entry.isBookmarked
         val color = event.color ?: entry.bookmarkColor
 
+        // Shown before it is stored, so a second tap right after the first one undoes it.
+        session?.let { current ->
+            showSession(current.withBookmark(chapterPath = event.path, isBookmarked = isBookmarked, color = color))
+        }
+
         viewModelScope.launch {
             services.chapters.setChapterBookmark(
                 key = key,
@@ -344,21 +350,13 @@ class NovelReaderViewModel(
                 isBookmarked = isBookmarked,
                 bookmarkColor = color,
             )
-            _state.update { state ->
-                state.withTools {
-                    copy(
-                        contents =
-                            contents.map { item ->
-                                if (item.chapterPath == event.path) {
-                                    item.copy(isBookmarked = isBookmarked, bookmarkColor = color)
-                                } else {
-                                    item
-                                }
-                            },
-                    )
-                }
-            }
         }
+    }
+
+    // The contents list follows the chapters read and bookmarked while the reader is open.
+    private fun showSession(updated: ReadingSession) {
+        session = updated
+        onEvent(NovelReaderToolEvent.ContentsLoaded(updated.contents()))
     }
 
     private fun openSession() {
@@ -387,8 +385,7 @@ class NovelReaderViewModel(
                     }
 
                     is ReadingSessionResult.Ready -> {
-                        session = opened.session
-                        onEvent(NovelReaderToolEvent.ContentsLoaded(opened.session.contents()))
+                        showSession(opened.session)
                         loadCurrentChapter()
                     }
                 }
@@ -495,7 +492,7 @@ class NovelReaderViewModel(
             isEnd = isForward,
             next = moved.currentChapter,
             nextOffset = offset,
-        ) { stored -> session = session?.withSavedProgress(stored) }
+        ) { stored -> session?.let { open -> showSession(open.withSavedProgress(stored)) } }
 
         session = moved
         preloader.reset()
@@ -522,6 +519,7 @@ class NovelReaderViewModel(
             detail = detail,
             title = workTitle,
             chapterTitle = current.currentChapter.title,
+            chapterPath = current.currentChapterPath,
             hasPreviousChapter = current.previousChapter != null,
             hasNextChapter = current.nextChapter != null,
         ),
@@ -555,14 +553,14 @@ class NovelReaderViewModel(
 
                 when (val moved = target(updated)) {
                     is ReadingSessionResult.Ready -> {
-                        session = moved.session
+                        showSession(moved.session)
                         openingOffset = offset
                         openingAnchor = anchor
                         loadCurrentChapter()
                     }
 
                     is ReadingSessionResult.Failed -> {
-                        onEvent(NovelReaderEvent.LoadFailed(moved.failure.toReaderError()))
+                        failChapter(current = updated, error = moved.failure.toReaderError())
                     }
                 }
             }

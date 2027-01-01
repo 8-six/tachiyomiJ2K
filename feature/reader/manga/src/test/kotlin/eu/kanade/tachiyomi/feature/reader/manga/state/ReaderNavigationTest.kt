@@ -144,4 +144,32 @@ class ReaderNavigationTest {
         )
         assertNull(state.visiblePagesEvent(firstItem = 4, lastItem = 4))
     }
+
+    @Test
+    fun `both halves of a split page are steps of their own in each direction`() {
+        val split =
+            state.inMode(ReadingMode.LEFT_TO_RIGHT).copy(
+                settings = MangaReaderSettings(isWidePageSplit = true),
+                widePages = setOf(1),
+            )
+        val firstHalf = split.reduce(split.itemShownEvent(2))
+        val secondHalf = split.reduce(split.itemShownEvent(3))
+
+        assertEquals(2, firstHalf.currentItem)
+        assertEquals(NavigationTarget.Item(3), firstHalf.navigationTarget(ReaderAction.NEXT))
+        assertEquals(3, secondHalf.currentItem)
+        assertEquals(1, secondHalf.currentPage)
+        assertEquals(NavigationTarget.Item(4), secondHalf.navigationTarget(ReaderAction.NEXT))
+        assertEquals(NavigationTarget.Item(2), secondHalf.navigationTarget(ReaderAction.PREVIOUS))
+    }
+
+    @Test
+    fun `a viewer item keeps its key when a page before it splits`() {
+        val before =
+            state.inMode(ReadingMode.LEFT_TO_RIGHT).copy(settings = MangaReaderSettings(isWidePageSplit = true))
+        val after = before.copy(widePages = setOf(0))
+
+        assertEquals(before.viewerPages.itemKey(2), after.viewerPages.itemKey(3))
+        assertEquals(before.viewerPages.itemKey(before.lastItem), after.viewerPages.itemKey(after.lastItem))
+    }
 }

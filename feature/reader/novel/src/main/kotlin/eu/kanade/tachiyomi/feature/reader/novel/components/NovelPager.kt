@@ -5,7 +5,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.PagerState
-import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -13,7 +12,6 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -37,10 +35,9 @@ import eu.kanade.tachiyomi.feature.reader.shared.ChapterTransition
 import eu.kanade.tachiyomi.feature.reader.shared.TransitionSide
 import eu.kanade.tachiyomi.feature.reader.shared.components.ChapterTransitionPage
 import eu.kanade.tachiyomi.feature.reader.shared.components.rememberSwipeThrough
-import kotlinx.coroutines.CoroutineScope
+import eu.kanade.tachiyomi.feature.reader.shared.components.tapsDuringScroll
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filterNotNull
-import kotlinx.coroutines.launch
 
 const val NOVEL_READER_PAGER_TAG = "novel_reader_pager"
 
@@ -57,8 +54,11 @@ internal fun NovelPager(
 ) {
     val pages = paged.pages
     val end = state.pagedEnd
-    val pagerState = rememberPagerState { pages.size + if (end == null) 0 else 1 }
-    val scope = rememberCoroutineScope()
+    val pageCount by rememberUpdatedState(pages.size + if (end == null) 0 else 1)
+    // Opens where the reading is, so the first page does not flash by on the way there.
+    val pagerState =
+        remember { PagerState(currentPage = NovelPaginator.pageOf(pages, state.offset)) { pageCount } }
+
     val currentOnEvent by rememberUpdatedState(onEvent)
     val currentState by rememberUpdatedState(state)
     val currentChapter by rememberUpdatedState(chapter)
@@ -70,6 +70,8 @@ internal fun NovelPager(
 
     NovelPagerMotion(pagerState = pagerState, state = state, onEvent = onEvent)
 
+    val swipe = rememberPagerSwipe(state = state, onEvent = onEvent)
+
     // J2K's pager never mirrors: a swipe to the left turns forward. The page's words keep the system's direction.
     val textDirection = LocalLayoutDirection.current
 
@@ -79,19 +81,15 @@ internal fun NovelPager(
             modifier =
                 Modifier
                     .fillMaxSize()
-                    .nestedScroll(rememberPagerSwipe(state = state, onEvent = onEvent))
+                    .tapsDuringTurn(pagerState = pagerState, state = state, onEvent = onEvent)
+                    .nestedScroll(swipe)
                     .testTag(NOVEL_READER_PAGER_TAG)
                     .pointerInput(pages) {
                         detectTapGestures { position ->
                             val offset = currentLayout.offsetOnPage(pages.getOrNull(pagerState.currentPage), position)
+                            val event = tapEvent(state = currentState, chapter = currentChapter, offset = offset)
 
-                            pagerState.onTap(
-                                x = position.x / size.width,
-                                event = tapEvent(state = currentState, chapter = currentChapter, offset = offset),
-                                state = currentState,
-                                scope = scope,
-                                onEvent = currentOnEvent,
-                            )
+                            currentOnEvent(currentState.pageTapEvent(x = position.x / size.width, event = event))
                         }
                     },
             key = { index -> pages.getOrNull(index)?.let { page -> "${page.start}:${page.top.toBits()}" } ?: END_KEY },
@@ -193,20 +191,28 @@ private fun onPageShown(
     }
 }
 
+// A page on the move has no text to tap, only the side thirds and the menu.
+@Composable
+private fun Modifier.tapsDuringTurn(
+    pagerState: PagerState,
+    state: NovelReaderUiState,
+    onEvent: (NovelReaderEvent) -> Unit,
+): Modifier =
+    tapsDuringScroll(pagerState) { x, _ ->
+        onEvent(state.pageTapEvent(x = x, event = NovelReaderEvent.MenuToggled))
+    }
+
 // The text tools take a tap first (a highlight opens, a selection closes), then the side thirds turn pages.
-private fun PagerState.onTap(
+private fun NovelReaderUiState.pageTapEvent(
     x: Float,
     event: NovelReaderEvent,
-    state: NovelReaderUiState,
-    scope: CoroutineScope,
-    onEvent: (NovelReaderEvent) -> Unit,
-) {
-    val step = tapStep(x = x, isMenuVisible = state.isMenuVisible)
+): NovelReaderEvent {
+    val step = tapStep(x = x, isMenuVisible = isMenuVisible)
 
-    when {
-        event != NovelReaderEvent.MenuToggled -> onEvent(event)
-        step == 0 -> onEvent(NovelReaderEvent.MenuToggled)
-        else -> scope.launch { turn(step = step, state = state, onEvent = onEvent) }
+    return if (event == NovelReaderEvent.MenuToggled && step != 0) {
+        NovelReaderEvent.PageTurnRequested(isForward = step > 0)
+    } else {
+        event
     }
 }
 
@@ -250,20 +256,4 @@ private fun NovelReaderUiState.sideOf(drag: Offset): TransitionSide? =
 internal fun ((NovelReaderEvent) -> Unit).openNextChapter() {
     this(NovelReaderEvent.EndReached)
     this(NovelReaderEvent.NextChapterRequested)
-}
-
-/** Moves [step] pages, past either end to the chapter there. */
-internal suspend fun PagerState.turn(
-    step: Int,
-    state: NovelReaderUiState,
-    onEvent: (NovelReaderEvent) -> Unit,
-) {
-    val target = currentPage + step
-
-    when {
-        target < 0 -> if (state.hasPreviousChapter) onEvent(NovelReaderEvent.PreviousChapterEndRequested)
-        target >= pageCount -> if (state.hasNextChapter) onEvent.openNextChapter()
-        state.settings.isPageMotionOn -> animateScrollToPage(target)
-        else -> scrollToPage(target)
-    }
 }

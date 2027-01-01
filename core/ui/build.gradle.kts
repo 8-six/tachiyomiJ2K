@@ -21,3 +21,6 @@ dependencies {
 
     testImplementation(libs.kotlinx.coroutines.test)
 }
+
+// The whole design kit is one tall picture, held twice to compare it.
+tasks.withType<Test>().configureEach { maxHeapSize = "1g" }

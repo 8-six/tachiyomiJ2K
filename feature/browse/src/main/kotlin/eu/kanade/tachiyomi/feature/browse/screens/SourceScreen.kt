@@ -1,5 +1,12 @@
 package eu.kanade.tachiyomi.feature.browse.screens
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.ExitTransition
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.PaddingValues
@@ -7,12 +14,12 @@ import androidx.compose.foundation.layout.calculateEndPadding
 import androidx.compose.foundation.layout.calculateStartPadding
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.navigationBarsPadding
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.FloatingToolbarDefaults
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -26,15 +33,19 @@ import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import eu.kanade.tachiyomi.core.designsystem.theme.LocalReduceMotion
 import eu.kanade.tachiyomi.core.designsystem.theme.TachiTheme
+import eu.kanade.tachiyomi.core.designsystem.theme.scaled
 import eu.kanade.tachiyomi.core.domain.MediaKind
 import eu.kanade.tachiyomi.core.domain.WorkKey
 import eu.kanade.tachiyomi.core.ui.components.EmptyState
 import eu.kanade.tachiyomi.core.ui.components.LoadingState
-import eu.kanade.tachiyomi.core.ui.components.TachiScaffold
+import eu.kanade.tachiyomi.core.ui.components.TachiIconButton
+import eu.kanade.tachiyomi.core.ui.components.TachiSearchPageScaffold
 import eu.kanade.tachiyomi.core.ui.components.TachiSnackbarHost
 import eu.kanade.tachiyomi.domain.catalog.CatalogEntry
 import eu.kanade.tachiyomi.domain.catalog.CatalogItem
@@ -52,16 +63,19 @@ import eu.kanade.tachiyomi.feature.browse.components.SourceNoticeEffect
 import eu.kanade.tachiyomi.feature.browse.components.SourceRemoveDialog
 import eu.kanade.tachiyomi.feature.browse.components.SourceResults
 import eu.kanade.tachiyomi.feature.browse.components.SourceSaveSearchDialog
-import eu.kanade.tachiyomi.feature.browse.components.SourceTopBar
+import eu.kanade.tachiyomi.feature.browse.components.SourceSearch
+import eu.kanade.tachiyomi.feature.browse.components.SourceTitleActions
 import eu.kanade.tachiyomi.feature.browse.state.SourceEvent
 import eu.kanade.tachiyomi.feature.browse.state.SourceUiState
 import eu.kanade.tachiyomi.feature.browse.state.SourceViewModel
 import kotlinx.coroutines.flow.mapNotNull
+import eu.kanade.tachiyomi.core.ui.R as UiR
 
 const val SOURCE_SCREEN_TAG = "source_screen"
 
-// Room under the results for J2K's floating Popular, Latest and Filter buttons.
+// Room under the results for the floating switch of lists.
 private val ToolbarRoom = 88.dp
+private val ToolbarMargin = 16.dp
 
 // A snackbar brings 12 dp of its own.
 private val SnackbarOverToolbar = 76.dp
@@ -132,11 +146,20 @@ fun SourceContent(
         )
     }
 
-    TachiScaffold(
-        modifier = modifier.testTag(SOURCE_SCREEN_TAG),
-        topBar = {
-            SourceTopBar(state = state, onEvent = onEvent, onBack = onBack, onSettingsClick = onSettingsClick)
+    TachiSearchPageScaffold(
+        title = state.title,
+        navigationIcon = {
+            TachiIconButton(
+                icon = Icons.AutoMirrored.Filled.ArrowBack,
+                contentDescription = stringResource(UiR.string.ui_back),
+                onClick = onBack,
+            )
         },
+        card = { place ->
+            if (!state.isUnavailable) SourceSearch(state = state, onEvent = onEvent, modifier = place)
+        },
+        modifier = modifier.testTag(SOURCE_SCREEN_TAG),
+        actions = { SourceTitleActions(state = state, onEvent = onEvent, onSettingsClick = onSettingsClick) },
         snackbarHost = {
             TachiSnackbarHost(
                 hostState = snackbar,
@@ -146,17 +169,16 @@ fun SourceContent(
     ) { padding ->
         Box(modifier = Modifier.fillMaxSize()) {
             SourceBody(state = state, onEvent = onEvent, padding = padding)
-
-            if (state.hasToolbar) {
-                ModeToolbar(state = state, onEvent = onEvent)
-            }
+            ModeToolbar(state = state, onEvent = onEvent)
         }
     }
 
     SourceOverlays(state = state, onEvent = onEvent)
 }
 
-private val SourceUiState.hasToolbar: Boolean get() = !isOpening && !isUnavailable && !isHistoryShown
+// A source with one list has nothing to switch.
+private val SourceUiState.hasToolbar: Boolean
+    get() = hasLatest && !isOpening && !isUnavailable && !isHistoryShown
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
@@ -164,15 +186,24 @@ private fun BoxScope.ModeToolbar(
     state: SourceUiState,
     onEvent: (SourceEvent) -> Unit,
 ) {
-    SourceModeToolbar(
-        state = state,
-        onEvent = onEvent,
-        modifier =
-            Modifier
-                .align(Alignment.BottomCenter)
-                .navigationBarsPadding()
-                .offset(y = -FloatingToolbarDefaults.ScreenOffset),
-    )
+    val isReduced = LocalReduceMotion.current
+    val fade = MaterialTheme.motionScheme.defaultEffectsSpec<Float>()
+    val slide = MaterialTheme.motionScheme.defaultSpatialSpec<IntOffset>()
+
+    AnimatedVisibility(
+        visible = state.hasToolbar,
+        modifier = Modifier.align(Alignment.BottomCenter),
+        enter =
+            fadeIn(fade) + if (isReduced) EnterTransition.None else slideInVertically(slide) { height -> height },
+        exit = fadeOut(fade) + if (isReduced) ExitTransition.None else slideOutVertically(slide) { height -> height },
+    ) {
+        SourceModeToolbar(
+            state = state,
+            onEvent = onEvent,
+            // The room keeps the bar's shadow whole while it slides.
+            modifier = Modifier.navigationBarsPadding().padding(scaled(ToolbarMargin)),
+        )
+    }
 }
 
 @Composable
@@ -216,7 +247,11 @@ private fun SourceBody(
         }
 
         hasResults -> {
-            SourceResults(state = state, onEvent = onEvent, contentPadding = padding.withToolbarRoom())
+            SourceResults(
+                state = state,
+                onEvent = onEvent,
+                contentPadding = if (state.hasLatest) padding.withToolbarRoom() else padding,
+            )
         }
 
         load is CatalogLoad.Failed -> {

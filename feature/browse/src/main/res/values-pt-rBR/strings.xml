@@ -90,6 +90,8 @@
     <string name="source_remove_title">Remover da biblioteca?</string>
     <string name="source_some_filters">Alguns filtros não puderam ser aplicados</string>
     <string name="source_no_filters">Nenhum dos filtros salvos existe nesta fonte</string>
+    <string name="source_filters">Filtros</string>
+    <string name="source_filters_active">Filtros ativos</string>
     <string name="source_filter_save">Salvar pesquisa</string>
     <string name="source_sort_ascending">%1$s, crescente</string>
     <string name="source_sort_descending">%1$s, decrescente</string>

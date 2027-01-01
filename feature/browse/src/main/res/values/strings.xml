@@ -87,6 +87,8 @@
     <string name="source_remove_title">Remove from library?</string>
     <string name="source_some_filters">Some filters could not be applied</string>
     <string name="source_no_filters">None of the saved filters exist in this source</string>
+    <string name="source_filters">Filters</string>
+    <string name="source_filters_active">Filters on</string>
     <string name="source_filter_save">Save search</string>
     <string name="source_sort_ascending">%1$s, ascending</string>
     <string name="source_sort_descending">%1$s, descending</string>

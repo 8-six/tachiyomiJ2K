@@ -19,6 +19,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Refresh
@@ -86,6 +87,7 @@ import eu.kanade.tachiyomi.core.ui.components.TachiDrawerStage
 import eu.kanade.tachiyomi.core.ui.components.TachiExtendedFab
 import eu.kanade.tachiyomi.core.ui.components.TachiFilledButton
 import eu.kanade.tachiyomi.core.ui.components.TachiFilterChip
+import eu.kanade.tachiyomi.core.ui.components.TachiFloatingSwitch
 import eu.kanade.tachiyomi.core.ui.components.TachiFoldArrow
 import eu.kanade.tachiyomi.core.ui.components.TachiFoldCountRow
 import eu.kanade.tachiyomi.core.ui.components.TachiFoldRow
@@ -115,6 +117,7 @@ import eu.kanade.tachiyomi.core.ui.components.TachiRestoreButton
 import eu.kanade.tachiyomi.core.ui.components.TachiScaffold
 import eu.kanade.tachiyomi.core.ui.components.TachiSearchBar
 import eu.kanade.tachiyomi.core.ui.components.TachiSearchCard
+import eu.kanade.tachiyomi.core.ui.components.TachiSearchPageScaffold
 import eu.kanade.tachiyomi.core.ui.components.TachiSectionTitle
 import eu.kanade.tachiyomi.core.ui.components.TachiSegmentedButtons
 import eu.kanade.tachiyomi.core.ui.components.TachiSelectionActions
@@ -141,6 +144,7 @@ import eu.kanade.tachiyomi.core.ui.components.TachiSwap
 import eu.kanade.tachiyomi.core.ui.components.TachiSwatch
 import eu.kanade.tachiyomi.core.ui.components.TachiSwipeRow
 import eu.kanade.tachiyomi.core.ui.components.TachiSwitch
+import eu.kanade.tachiyomi.core.ui.components.TachiSwitchOption
 import eu.kanade.tachiyomi.core.ui.components.TachiSwitchRow
 import eu.kanade.tachiyomi.core.ui.components.TachiTab
 import eu.kanade.tachiyomi.core.ui.components.TachiTabHeader
@@ -634,6 +638,10 @@ internal fun BarSection() {
 
         Specimen("TachiLargeScaffold") { Box(modifier = Modifier.height(ScreenHeight)) { LargeScaffoldSample() } }
 
+        Specimen("TachiSearchPageScaffold with TachiFloatingSwitch") {
+            Box(modifier = Modifier.height(ScreenHeight)) { SearchPageSample() }
+        }
+
         Specimen("TachiScaffold with TachiSnackbarHost") { ScaffoldSample() }
     }
 }
@@ -642,6 +650,36 @@ internal fun BarSection() {
 private fun LargeScaffoldSample() {
     TachiLargeScaffold(title = "Large title", navigationIcon = { BackButton() }) { padding ->
         Text(text = "Content", modifier = Modifier.padding(padding).padding(CardPadding))
+    }
+}
+
+@Composable
+private fun SearchPageSample() {
+    TachiSearchPageScaffold(
+        title = "Page title",
+        navigationIcon = { BackButton() },
+        card = { place ->
+            TachiSearchBar(
+                field = rememberTextFieldState(),
+                hint = "Search the page",
+                clearLabel = "Clear",
+                onSearch = {},
+                modifier = place,
+            )
+        },
+        actions = { RefreshButton() },
+    ) { padding ->
+        Box(modifier = Modifier.padding(padding).padding(CardPadding)) {
+            TachiFloatingSwitch(
+                options =
+                    listOf(
+                        TachiSwitchOption(label = "One", icon = rememberVectorPainter(Icons.Default.Check), tag = "1"),
+                        TachiSwitchOption(label = "Two", icon = rememberVectorPainter(Icons.Default.Close), tag = "2"),
+                    ),
+                selectedIndex = 0,
+                onSelect = {},
+            )
+        }
     }
 }
 

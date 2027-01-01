@@ -48,9 +48,12 @@ data class SourceUiState(
     val openedEntry: WorkKey? = null,
     val libraryTitles: LibraryTitles = LibraryTitles.EMPTY,
 ) {
+    val hasActiveFilters: Boolean
+        get() = appliedFilters != defaultFilters
+
     /** A query or a changed filter runs a search, as J2K's pager does. */
     val isFiltered: Boolean
-        get() = query.isNotBlank() || appliedFilters != defaultFilters
+        get() = query.isNotBlank() || hasActiveFilters
 
     val section: CatalogSection
         get() =

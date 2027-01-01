@@ -6,10 +6,12 @@ import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import eu.kanade.tachiyomi.feature.browse.components.BROWSE_SEARCH_TAG
+import eu.kanade.tachiyomi.feature.browse.components.SOURCE_DISPLAY_TAG
 import eu.kanade.tachiyomi.feature.browse.components.SOURCE_FILTER_APPLY_TAG
 import eu.kanade.tachiyomi.feature.browse.components.SOURCE_FILTER_TAG
 import eu.kanade.tachiyomi.feature.browse.components.SOURCE_LATEST_TAG
 import eu.kanade.tachiyomi.feature.browse.components.SOURCE_MENU_PIN_TAG
+import eu.kanade.tachiyomi.feature.browse.components.SOURCE_MORE_TAG
 import eu.kanade.tachiyomi.feature.browse.components.SOURCE_RESULTS_TAG
 import eu.kanade.tachiyomi.feature.browse.components.SOURCE_SEARCH_TAG
 import eu.kanade.tachiyomi.feature.browse.screens.BROWSE_FILTER_TAG
@@ -70,8 +72,10 @@ internal class BrowseMotionTest : MotionTest() {
             tap(hasTestTag(SOURCE_FILTER_APPLY_TAG), then = 1_300)
 
             step("Mostrar em lista")
-            tap(hasContentDescription("Mostrar em lista"))
-            tap(hasContentDescription("Mostrar em grade"))
+            tap(hasTestTag(SOURCE_MORE_TAG))
+            tap(hasTestTag(SOURCE_DISPLAY_TAG))
+            tap(hasTestTag(SOURCE_MORE_TAG))
+            tap(hasTestTag(SOURCE_DISPLAY_TAG))
 
             step("Pesquisar na fonte")
             tap(hasTestTag(SOURCE_SEARCH_TAG))
@@ -80,6 +84,7 @@ internal class BrowseMotionTest : MotionTest() {
             tap(hasContentDescription("Limpar pesquisa"), then = 1_300)
 
             step("Adicionar à biblioteca")
+            scroll(from = 0.75f, by = -0.4f)
             longPress(hasTitle(ExampleWorks.all.first { work -> !work.isFavorite }), inside = SOURCE_RESULTS_TAG)
             back()
 

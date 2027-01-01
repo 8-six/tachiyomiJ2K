@@ -3,7 +3,6 @@ package eu.kanade.tachiyomi.feature.browse.screens
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.graphics.toPixelMap
 import androidx.compose.ui.input.InputMode
 import androidx.compose.ui.input.InputModeManager
 import androidx.compose.ui.input.key.Key
@@ -13,7 +12,7 @@ import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertHeightIsAtLeast
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotFocused
-import androidx.compose.ui.test.captureToImage
+import androidx.compose.ui.test.assertIsNotSelected
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createComposeRule
@@ -39,11 +38,13 @@ import eu.kanade.tachiyomi.domain.catalog.CatalogState
 import eu.kanade.tachiyomi.domain.catalog.CatalogWebIssue
 import eu.kanade.tachiyomi.feature.browse.components.SOURCE_ERROR_WEBVIEW_TAG
 import eu.kanade.tachiyomi.feature.browse.components.SOURCE_FILTER_APPLY_TAG
-import eu.kanade.tachiyomi.feature.browse.components.SOURCE_FILTER_SAVED_TAG
 import eu.kanade.tachiyomi.feature.browse.components.SOURCE_FILTER_TAG
 import eu.kanade.tachiyomi.feature.browse.components.SOURCE_LATEST_TAG
+import eu.kanade.tachiyomi.feature.browse.components.SOURCE_MORE_TAG
 import eu.kanade.tachiyomi.feature.browse.components.SOURCE_PAGE_RETRY_TAG
 import eu.kanade.tachiyomi.feature.browse.components.SOURCE_POPULAR_TAG
+import eu.kanade.tachiyomi.feature.browse.components.SOURCE_SAVED_SEARCHES_TAG
+import eu.kanade.tachiyomi.feature.browse.components.SOURCE_SAVE_SEARCH_TAG
 import eu.kanade.tachiyomi.feature.browse.components.SOURCE_SEARCH_TAG
 import eu.kanade.tachiyomi.feature.browse.components.sourceEntryTag
 import eu.kanade.tachiyomi.feature.browse.components.sourceHistoryTag
@@ -247,20 +248,6 @@ class SourceContentTest {
     }
 
     @Test
-    fun `the chosen list's button stays round while it is held`() {
-        show(LOADED)
-
-        val button = composeRule.onNodeWithTag(SOURCE_POPULAR_TAG)
-        val corner = with(composeRule.density) { 4.dp.roundToPx() }
-        val atRest = button.captureToImage().toPixelMap()[corner, corner]
-
-        button.performTouchInput { down(center) }
-        composeRule.waitForIdle()
-
-        assertEquals(atRest, button.captureToImage().toPixelMap()[corner, corner])
-    }
-
-    @Test
     fun `any failure of a web source offers the webview as j2k does`() {
         val events = mutableListOf<SourceEvent>()
 
@@ -304,25 +291,56 @@ class SourceContentTest {
 
         composeRule.onNodeWithText("No results found").assertIsDisplayed()
         composeRule.onNodeWithTag(SOURCE_SEARCH_TAG).assertIsDisplayed()
-        composeRule.onNodeWithContentDescription("Show as list").assertIsDisplayed()
-        composeRule.onNodeWithContentDescription("Settings").assertIsDisplayed()
+        composeRule.onNodeWithContentDescription("More options").assertIsDisplayed()
     }
 
     @Test
-    fun `the filter sheet leads to the saved searches only when there are any`() {
+    fun `the overflow menu leads to the saved searches only when there are any`() {
         val events = mutableListOf<SourceEvent>()
 
-        show(HISTORY.copy(isHistoryOpen = false, draftFilters = FILTERS), onEvent = { events += it })
-        composeRule.onNodeWithTag(SOURCE_FILTER_SAVED_TAG).performClick()
+        show(HISTORY.copy(isHistoryOpen = false), onEvent = { events += it })
+        composeRule.onNodeWithTag(SOURCE_MORE_TAG).performClick()
+        composeRule.onNodeWithTag(SOURCE_SAVED_SEARCHES_TAG).performClick()
 
         assertEquals(listOf<SourceEvent>(SourceEvent.SavedSearchesOpened), events)
     }
 
     @Test
-    fun `the filter sheet has no saved searches row without one`() {
-        show(LOADED.copy(draftFilters = FILTERS))
+    fun `the overflow menu has nothing to save or to run on the source's own list`() {
+        show(LOADED)
+        composeRule.onNodeWithTag(SOURCE_MORE_TAG).performClick()
 
-        composeRule.onNodeWithTag(SOURCE_FILTER_SAVED_TAG).assertDoesNotExist()
+        composeRule.onNodeWithText("Show as list").assertIsDisplayed()
+        composeRule.onNodeWithText("Settings").assertIsDisplayed()
+        composeRule.onNodeWithTag(SOURCE_SAVE_SEARCH_TAG).assertDoesNotExist()
+        composeRule.onNodeWithTag(SOURCE_SAVED_SEARCHES_TAG).assertDoesNotExist()
+    }
+
+    @Test
+    fun `a search that runs can be saved from the overflow menu`() {
+        val events = mutableListOf<SourceEvent>()
+
+        show(LOADED.copy(query = "Drama", searchText = "Drama"), onEvent = { events += it })
+        composeRule.onNodeWithTag(SOURCE_MORE_TAG).performClick()
+        composeRule.onNodeWithTag(SOURCE_SAVE_SEARCH_TAG).performClick()
+
+        assertEquals(listOf<SourceEvent>(SourceEvent.SaveSearchOpened), events)
+    }
+
+    @Test
+    fun `a source with one list and no filters shows neither the switch nor the filter button`() {
+        show(LOADED.copy(hasLatest = false, defaultFilters = emptyList(), appliedFilters = emptyList()))
+
+        composeRule.onNodeWithTag(SOURCE_POPULAR_TAG).assertDoesNotExist()
+        composeRule.onNodeWithTag(SOURCE_FILTER_TAG).assertDoesNotExist()
+    }
+
+    @Test
+    fun `a search marks neither of the source's own lists`() {
+        show(LOADED.copy(query = "Drama", searchText = "Drama"))
+
+        composeRule.onNodeWithTag(SOURCE_POPULAR_TAG).assertIsNotSelected()
+        composeRule.onNodeWithTag(SOURCE_LATEST_TAG).assertIsNotSelected()
     }
 
     @Test

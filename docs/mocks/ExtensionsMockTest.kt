@@ -35,7 +35,7 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 
-@OptIn(ExperimentalMaterial3Api::class, ExperimentalRoborazziApi::class, ExperimentalLayoutApi::class)
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalRoborazziApi::class, ExperimentalLayoutApi::class, ExperimentalMaterial3ExpressiveApi::class)
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(qualifiers = "pt-rBR-w411dp-h891dp-night-360dpi", fontScale = 0.9f)
@@ -49,27 +49,26 @@ class ExtensionsMockTest {
     private val moreOpen: @Composable () -> Unit = { Strip("Instalar extensões") { Icon(vec("down"), null, Modifier.padding(12.dp), tint = C.onSurfaceVariant) } }
     private val fresh: @Composable () -> Unit = { Strip("Ilha Scans e Novelário têm versão nova") { Word("Atualizar") } }
 
-    @Test fun c1() = shot("c1") { Page(more) { One() } }
-    @Test fun c1o() = shot("c1o") { Page(moreOpen, 564.dp, { One() }) { OneCat() } }
-    @Test @Config(qualifiers = "+notnight") fun c1l() = shot("c1l", false) { Page(fresh) { One() } }
-    @Test fun c2() = shot("c2") { Page(more) { Loose() } }
-    @Test fun c2o() = shot("c2o") { Page(moreOpen, 564.dp, { Loose() }) { LooseCat() } }
-    @Test @Config(qualifiers = "+notnight") fun c2l() = shot("c2l", false) { Page(fresh) { Loose() } }
-    @Test fun c3() = shot("c3") { Page(more) { Pairs() } }
-    @Test fun c3o() = shot("c3o") { Page(moreOpen, 564.dp, { Pairs() }) { PairsCat() } }
-    @Test @Config(qualifiers = "+notnight") fun c3l() = shot("c3l", false) { Page(fresh) { Pairs() } }
-    @Test fun c4() = shot("c4") { Page(more) { Hist() } }
-    @Test fun c4o() = shot("c4o") { Page(moreOpen, 564.dp, { Hist() }) { HistCat() } }
-    @Test @Config(qualifiers = "+notnight") fun c4l() = shot("c4l", false) { Page(fresh) { Hist() } }
-    @Test fun d1() = shot("d1") { Page(more, -1.dp, { One() }) { Detail(true) } }
-    @Test fun d2() = shot("d2") { Page(more, -1.dp, { One() }) { Detail(false) } }
-    @Test @Config(qualifiers = "+notnight") fun d3() = shot("d3", false) { Page(more, -1.dp, { One() }) { Detail(true) } }
+    private enum class Novel { TAG, MARK }
+    private var novel = Novel.TAG
+    private fun tag(name: String, dark: Boolean = true, body: @Composable () -> Unit) { novel = Novel.TAG; shot(name, dark, body) }
+    private fun mark(name: String, dark: Boolean = true, body: @Composable () -> Unit) { novel = Novel.MARK; shot(name, dark, body) }
 
-    @Test fun c1r() = shot("c1r") { Page(more) { Up(216.dp) { One() } } }
-    @Test fun c2r() = shot("c2r") { Page(more) { Up(250.dp) { Loose() } } }
-    @Test fun c3r() = shot("c3r") { Page(more) { Up(120.dp) { Pairs() } } }
-    @Test fun c4r() = shot("c4r") { Page(more) { Up(262.dp) { Hist() } } }
-    @Composable private fun Up(y: Dp, b: @Composable () -> Unit) = Box(Modifier.offset(y = -y)) { Column { b() } }
+    // 1: "Novel" is a tag, as +18 is. 2: it is the mark that the library draws on a cover.
+    @Test fun e1() = tag("e1") { Page(more) { One() } }
+    @Test fun e1o() = tag("e1o") { Page(moreOpen, 564.dp, { One() }) { Catalog() } }
+    @Test fun e1d() = tag("e1d") { Page(more, -1.dp, { One() }) { Detail("Novelário", "8 novels na Biblioteca", "1.2.0", update = true) } }
+    @Test @Config(qualifiers = "+notnight") fun e1l() = tag("e1l", false) { Page(fresh) { One() } }
+    @Test fun e2() = mark("e2") { Page(more) { One() } }
+    @Test fun e2o() = mark("e2o") { Page(moreOpen, 564.dp, { One() }) { Catalog() } }
+    @Test fun e2d() = mark("e2d") { Page(more, -1.dp, { One() }) { Detail("Novelário", "8 novels na Biblioteca", "1.2.0", update = true) } }
+    @Test @Config(qualifiers = "+notnight") fun e2l() = mark("e2l", false) { Page(fresh) { One() } }
+
+    // The same in both: without an update, and with many languages.
+    @Test fun m1() = tag("m1") { Page(more, -1.dp, { One() }) { Detail("Estação Norte", "12 obras na Biblioteca", "1.4.11", langs = "Português e inglês") } }
+    @Test fun m2() = tag("m2") { Page(more, -1.dp, { One() }) { Languages() } }
+    @Test @Config(qualifiers = "+notnight") fun m1l() = tag("m1l", false) { Page(more, -1.dp, { One() }) { Detail("Estação Norte", "12 obras na Biblioteca", "1.4.11", langs = "Português e inglês") } }
+
     @Composable private fun Flat(t: String, add: Boolean = false) = Row(Modifier.fillMaxWidth().padding(start = M, end = M + 4.dp, top = 8.dp).height(40.dp), verticalAlignment = Alignment.CenterVertically) { Text(t, style = Y.titleSmall, modifier = Modifier.weight(1f)); if (add) Word("Adicionar") }
 
     private val C @Composable get() = MaterialTheme.colorScheme
@@ -112,90 +111,63 @@ class ExtensionsMockTest {
     }
     @Composable private fun Title(t: String, add: Boolean = false) = TachiSectionTitle(title = t, action = { if (add) TachiTextButton(onClick = {}, modifier = Modifier.padding(end = 4.dp)) { Text("Adicionar") } })
     @Composable private fun Side(t: String, bad: Boolean = false) = Text(t, style = Y.bodySmall, color = if (bad) C.error else C.onSurfaceVariant)
-    @Composable private fun Adult() = Text("+18", style = Y.labelSmall, color = C.error, modifier = Modifier.border(1.dp, C.error.copy(.5f), RoundedCornerShape(4.dp)).padding(horizontal = 4.dp, vertical = 1.dp))
+    private val novels = setOf("Novelário", "Tinta Fresca"); private val adults = setOf("Mu", "Recife", "Meia-noite")
+    @Composable private fun Tag(t: String, c: Color) = Text(t, style = Y.labelSmall, color = c, maxLines = 1, modifier = Modifier.border(1.dp, c.copy(.5f), RoundedCornerShape(4.dp)).padding(horizontal = 4.dp, vertical = 1.dp))
+    @Composable private fun Tags(n: String) { if (n in novels && novel == Novel.TAG) Tag("Novel", C.primary); if (n in adults) Tag("+18", C.error) }
 
-    // 1. One line for each
-    @Composable private fun Line(n: String, first: Boolean = false, last: Boolean = false, logo: Boolean = true, card: Boolean = true, side: @Composable () -> Unit = {}, end: @Composable () -> Unit = { More() }) =
-        Row((if (card) Modifier.tachiCardRow(first, last) else Modifier).fillMaxWidth().height(48.dp).padding(start = if (logo && card) 10.dp else if (card) 16.dp else edge, end = 2.dp), verticalAlignment = Alignment.CenterVertically) {
-            if (logo) { Logo(n, 28.dp); Spacer(Modifier.width(12.dp)) }
-            Text(n, style = Y.bodyMedium, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f).padding(end = 8.dp)); side(); end()
+    /** The library's mark of a novel, on the corner of the icon. */
+    @Composable private fun Pic(n: String, size: Dp) = Box {
+        Logo(n, size)
+        if (n in novels && novel == Novel.MARK) Box(Modifier.align(Alignment.BottomEnd).offset(5.dp, 5.dp).size(size * .3f + 8.dp).background(C.primary, MaterialShapes.Cookie9Sided.toShape()), Alignment.Center) { Icon(vec("book"), null, Modifier.size((size * .3f + 8.dp) / 2), tint = C.onPrimary) }
+    }
+
+    /** The chapter's row: the same height, edges, texts and place for its control. */
+    @Composable private fun Line(n: String, first: Boolean = false, last: Boolean = false, logo: Boolean = true, card: Boolean = true, note: String? = null, bad: Boolean = false, end: @Composable () -> Unit = { More() }) =
+        Row((if (card) Modifier.tachiCardRow(first, last) else Modifier).fillMaxWidth().heightIn(min = 56.dp).padding(start = if (card) 16.dp else edge, end = if (card) 4.dp else M), verticalAlignment = Alignment.CenterVertically) {
+            if (logo) { Pic(n, 32.dp); Spacer(Modifier.width(14.dp)) }
+            Column(Modifier.weight(1f).padding(vertical = 8.dp)) {
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) { Text(n, style = Y.bodyMedium, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, false)); Tags(n) }
+                if (note != null) Side(note, bad)
+            }
+            Spacer(Modifier.width(10.dp)); end()
         }
     @Composable private fun One() {
         Title("Repositórios", true)
-        Line("Costa", true, logo = false); Line("Prateleira Azul", logo = false); Line("Porto Velho", last = true, logo = false, side = { Side("Não respondeu", true) }, end = { Act("refresh") })
+        Line("Costa", true, logo = false); Line("Prateleira Azul", logo = false); Line("Porto Velho", last = true, logo = false, note = "Não respondeu", bad = true, end = { Act("refresh") })
         Title("Pendentes")
-        Line("Estúdio Maré", true, side = { Side("Não confiável", true); Spacer(Modifier.width(4.dp)) }, end = { Word("Confiar") }); Line("Porto Scans", last = true, side = { Side("4 obras sem fonte", true); Spacer(Modifier.width(4.dp)) }, end = { Word("Migrar") })
+        Line("Estúdio Maré", true, note = "Não confiável", bad = true, end = { Word("Confiar") }); Line("Porto Scans", last = true, note = "4 obras sem fonte", bad = true, end = { Word("Migrar") })
         Title("Instaladas")
-        Line("Ilha Scans", true); Line("Novelário"); Line("Biblioteca Popular do Bairro Alto"); Line("Mu"); Line("Estação Norte", side = { Side("3 idiomas") }); Line("Harbor Reads", side = { Side("Inglês") }); Line("Pastas locais", last = true)
+        Line("Novelário", true); Line("Mu"); Line("Ilha Scans"); Line("Biblioteca Popular do Bairro Alto"); Line("Estação Norte", last = true)
     }
     private val cat = listOf("Ancoradouro", "Farol Comics", "Maresia", "Quadrinhos do Sertão", "Recife", "Tinta Fresca", "Ventania", "Meia-noite")
-    @Composable private fun OneCat() { Flat("Português"); cat.forEach { n -> Line(n, card = false, side = { if (n == "Recife" || n == "Meia-noite") Adult() else if (n == "Tinta Fresca") Side("Novels") }, end = { Act("download") }) }; Flat("Todos os idiomas"); Line("Bússola", card = false, end = { Act("download") }) }
+    @Composable private fun Catalog() { Flat("Português"); cat.forEach { n -> Line(n, card = false, end = { Act("download") }) }; Flat("Todos os idiomas"); Line("Bússola", card = false, end = { Act("download") }) }
 
-    // 2. Without cards: a bigger icon, and what the person has from each
-    @Composable private fun Open2(n: String, note: String?, bad: Boolean = false, end: @Composable () -> Unit = { More() }) = Row(Modifier.fillMaxWidth().height(62.dp).padding(start = M, end = 2.dp + M / 2), verticalAlignment = Alignment.CenterVertically) {
-        Logo(n, 44.dp); Column(Modifier.weight(1f).padding(horizontal = 14.dp)) { Text(n, style = Y.bodyLarge, maxLines = 1, overflow = TextOverflow.Ellipsis); if (note != null) Side(note, bad) }; end()
-    }
-    @Composable private fun Shelf1(n: String, vararg l: String, bad: Boolean = false) = Column(Modifier.width(136.dp).clip(MaterialTheme.shapes.large).background(C.surfaceContainerHigh).padding(14.dp, 12.dp)) {
-        if (bad) Box(Modifier.height(28.dp), Alignment.CenterStart) { Icon(vec("refresh"), null, Modifier.size(24.dp), tint = C.error) } else Row(Modifier.height(28.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) { l.forEach { Logo(it, 28.dp) } }
-        Text(n, style = Y.titleSmall, modifier = Modifier.padding(top = 10.dp), maxLines = 1); if (bad) Side("Não respondeu", true) else Spacer(Modifier.height(18.dp))
-    }
-    @Composable private fun Loose() {
-        Flat("Repositórios", true)
-        Row(Modifier.padding(start = M).wrapContentWidth(Alignment.Start, true), horizontalArrangement = Arrangement.spacedBy(8.dp)) { Shelf1("Costa", "Ilha Scans", "Mu", "Estação Norte"); Shelf1("Prateleira Azul", "Novelário"); Shelf1("Porto Velho", bad = true) }
-        Spacer(Modifier.height(8.dp)); Flat("Pendentes")
-        Open2("Estúdio Maré", "Não confiável", true) { Btn("Confiar") }; Open2("Porto Scans", "4 obras sem fonte", true) { Btn("Migrar") }
-        Flat("Instaladas")
-        Open2("Ilha Scans", "31 obras"); Open2("Novelário", "8 novels"); Open2("Biblioteca Popular do Bairro Alto", "Nenhuma obra ainda"); Open2("Mu", "2 obras"); Open2("Estação Norte", "12 obras")
-    }
-    @Composable private fun LooseCat() { Flat("Português"); cat.forEach { n -> Open2(n, if (n == "Recife" || n == "Meia-noite") "Só para adultos" else if (n == "Tinta Fresca") "Novels" else null) { Btn("Instalar") } }; Flat("Todos os idiomas"); Open2("Bússola", null) { Btn("Instalar") } }
-
-    // 3. Two to a row
-    @Composable private fun Tile(n: String, m: Modifier, note: String? = null, bad: Boolean = false, color: Color = C.surfaceContainerHigh, lead: (@Composable () -> Unit)? = null, end: @Composable () -> Unit = {}) = Row(m.height(56.dp).clip(RoundedCornerShape(12.dp)).background(color), verticalAlignment = Alignment.CenterVertically) {
-        if (lead == null) Logo(n, 56.dp, androidx.compose.ui.graphics.RectangleShape) else lead()
-        Column(Modifier.weight(1f).padding(start = 10.dp, end = 6.dp)) { Text(n, style = Y.labelLarge, maxLines = if (note == null) 2 else 1, overflow = TextOverflow.Ellipsis); if (note != null) Side(note, bad) }; end()
-    }
-    @Composable private fun Two(vararg t: @Composable (Modifier) -> Unit) = t.toList().chunked(2).forEach { p -> Row(Modifier.padding(horizontal = M, vertical = 4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) { p.forEach { it(Modifier.weight(1f)) }; if (p.size == 1) Spacer(Modifier.weight(1f)) } }
-    @Composable private fun Quad(vararg l: String) = Column(Modifier.size(56.dp).background(C.surfaceContainerHighest)) { l.toList().chunked(2).forEach { r -> Row { r.forEach { Logo(it, 28.dp, androidx.compose.ui.graphics.RectangleShape) } } } }
-    @Composable private fun Sign(i: String, bad: Boolean = false) = Box(Modifier.size(56.dp).background(C.surfaceContainerHighest), Alignment.Center) { Icon(vec(i), null, tint = if (bad) C.error else C.onSurfaceVariant) }
-    @Composable private fun Pairs() {
-        Title("Repositórios", true)
-        Two({ Tile("Costa", it, lead = { Quad("Ilha Scans", "Mu", "Estação Norte", "Harbor Reads") }) }, { Tile("Prateleira Azul", it, lead = { Logo("Novelário", 56.dp, androidx.compose.ui.graphics.RectangleShape) }) }, { Tile("Porto Velho", it, "Não respondeu", true, lead = { Sign("refresh", true) }) })
-        Title("Pendentes")
-        Two({ Tile("Estúdio Maré", it, "Confiar", true) }, { Tile("Porto Scans", it, "Migrar 4 obras", true) })
-        Title("Instaladas")
-        Two({ Tile("Ilha Scans", it) }, { Tile("Novelário", it) }, { Tile("Biblioteca Popular do Bairro Alto", it) }, { Tile("Mu", it) }, { Tile("Estação Norte", it, "3 idiomas") }, { Tile("Harbor Reads", it, "Inglês") }, { Tile("Pastas locais", it) })
-    }
-    @Composable private fun PairsCat() { Flat("Português"); Two(*cat.map { n -> val f: @Composable (Modifier) -> Unit = { Tile(n, it, if (n == "Recife" || n == "Meia-noite") "+18" else if (n == "Tinta Fresca") "Novels" else null, n != "Tinta Fresca", C.surfaceContainerHighest) { Icon(vec("download"), null, Modifier.padding(end = 12.dp).size(20.dp), tint = C.onSurfaceVariant) } }; f }.toTypedArray()); Flat("Todos os idiomas"); Two({ Tile("Bússola", it, color = C.surfaceContainerHighest) { Icon(vec("download"), null, Modifier.padding(end = 12.dp).size(20.dp), tint = C.onSurfaceVariant) } }) ; Flat("Inglês"); Two({ Tile("Lighthouse Weekly", it, color = C.surfaceContainerHighest) { Icon(vec("download"), null, Modifier.padding(end = 12.dp).size(20.dp), tint = C.onSurfaceVariant) } }) }
-
-    // 4. The history's row
-    @Composable private fun Round(i: String, on: Boolean = false) = Box(Modifier.size(48.dp), Alignment.Center) { Box(Modifier.size(32.dp).clip(CircleShape).background(if (on) C.primary else C.secondaryContainer), Alignment.Center) { Icon(vec(i), null, Modifier.size(18.dp), tint = if (on) C.onPrimary else C.onSecondaryContainer) } }
-    @Composable private fun Past(n: String, note: String, first: Boolean = false, last: Boolean = false, bad: Boolean = false, card: Boolean = true, end: @Composable () -> Unit = { More() }) =
-        Row((if (card) Modifier.tachiCardRow(first, last) else Modifier).fillMaxWidth().height(60.dp).padding(start = if (card) 8.dp else M, end = 2.dp), verticalAlignment = Alignment.CenterVertically) {
-            Logo(n, 44.dp, MaterialTheme.shapes.small); Column(Modifier.weight(1f).padding(horizontal = 12.dp)) { Text(n, style = Y.bodyLarge.copy(fontWeight = FontWeight.Medium), maxLines = 1, overflow = TextOverflow.Ellipsis); if (note.isNotEmpty()) Side(note, bad) }; end()
+    @Composable private fun Half(m: Modifier, shape: androidx.compose.ui.graphics.Shape, bg: Color, fg: Color, body: @Composable () -> Unit) = Box(m.height(48.dp).clip(shape).background(bg), Alignment.Center) { CompositionLocalProvider(LocalContentColor provides fg) { body() } }
+    /** Update alone on top; under it, open and uninstall as one group. */
+    @Composable private fun Buttons(update: Boolean) = Column(Modifier.padding(horizontal = edge), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        val out = 24.dp; val inn = 6.dp
+        if (update) Half(Modifier.fillMaxWidth(), RoundedCornerShape(out), C.primary, C.onPrimary) { Text("Atualizar", style = Y.labelLarge) }
+        Row(horizontalArrangement = Arrangement.spacedBy(2.dp)) {
+            Half(Modifier.weight(1f), RoundedCornerShape(out, inn, inn, out), if (update) C.secondaryContainer else C.primary, if (update) C.onSecondaryContainer else C.onPrimary) { Text("Abrir", style = Y.labelLarge) }
+            Half(Modifier.width(64.dp), RoundedCornerShape(inn, out, out, inn), C.surfaceContainerHighest, C.error) { Icon(vec("delete_outline"), null, Modifier.size(22.dp)) }
         }
-    @Composable private fun Hist() {
-        Title("Repositórios", true)
-        listOf("Costa" to listOf("Ilha Scans", "Mu", "Estação Norte"), "Prateleira Azul" to listOf("Novelário"), "Porto Velho" to listOf()).forEachIndexed { i, (n, l) ->
-            Row(Modifier.tachiCardRow(i == 0, i == 2).fillMaxWidth().height(52.dp).padding(start = 16.dp, end = 2.dp), verticalAlignment = Alignment.CenterVertically) { Text(n, style = Y.bodyLarge.copy(fontWeight = FontWeight.Medium), modifier = Modifier.weight(1f)); if (i == 2) { Side("Não respondeu", true); Act("refresh") } else { Row(horizontalArrangement = Arrangement.spacedBy((-8).dp)) { l.forEach { Logo(it, 24.dp, CircleShape) } }; More() } }
-        }
-        Title("Pendentes")
-        Past("Estúdio Maré", "Não confiável", true, bad = true) { Btn("Confiar") }; Past("Porto Scans", "4 obras sem fonte", last = true, bad = true) { Btn("Migrar") }
-        Title("Instaladas")
-        Past("Ilha Scans", "31 obras", true); Past("Novelário", "8 novels"); Past("Biblioteca Popular do Bairro Alto", "Nenhuma obra ainda"); Past("Mu", "2 obras"); Past("Estação Norte", "12 obras, 3 idiomas"); Past("Harbor Reads", "5 obras, em inglês", last = true)
     }
-    @Composable private fun HistCat() { Flat("Português"); cat.forEach { n -> Past(n, if (n == "Recife" || n == "Meia-noite") "Só para adultos" else if (n == "Tinta Fresca") "Novels" else "", card = false) { Round("download") } }; Flat("Todos os idiomas"); Past("Bússola", "", card = false) { Round("download") } }
-
-    @Composable private fun Opt(t: String, bad: Boolean = false, note: String? = null, end: @Composable () -> Unit = {}) = Row(Modifier.fillMaxWidth().padding(horizontal = edge).height(48.dp), verticalAlignment = Alignment.CenterVertically) { Text(t, style = Y.bodyLarge, color = if (bad) C.error else C.onSurface, modifier = Modifier.weight(1f)); end() }
+    @Composable private fun Opt(t: String, note: String? = null, end: @Composable () -> Unit = {}) = Row(Modifier.fillMaxWidth().padding(horizontal = edge).heightIn(min = 48.dp), verticalAlignment = Alignment.CenterVertically) { Column(Modifier.weight(1f)) { Text(t, style = Y.bodyLarge); if (note != null) Side(note) }; end() }
     @Composable private fun Flip(on: Boolean) = Switch(on, {}, Modifier.graphicsLayer(scaleX = .8f, scaleY = .8f), thumbContent = if (on) ({ Icon(Icons.Filled.Check, null, Modifier.size(16.dp)) }) else null)
-    @Composable private fun Detail(fresh: Boolean) = Column {
-        val n = if (fresh) "Ilha Scans" else "Estação Norte"
-        Row(Modifier.fillMaxWidth().padding(start = edge, end = edge, bottom = 14.dp), verticalAlignment = Alignment.CenterVertically) {
-            Logo(n, 52.dp); Column(Modifier.weight(1f).padding(start = 14.dp)) { Text(n, style = Y.titleLarge); Text(if (fresh) "31 obras na Biblioteca" else "12 obras na Biblioteca", style = Y.bodyMedium, color = C.onSurfaceVariant) }
+    @Composable private fun Next() = Icon(vec("down"), null, Modifier.padding(end = 12.dp).rotate(-90f), tint = C.onSurfaceVariant)
+    @Composable private fun Detail(n: String, works: String, version: String, langs: String? = null, update: Boolean = false) = Column {
+        Row(Modifier.fillMaxWidth().padding(start = edge, end = edge, bottom = 16.dp), verticalAlignment = Alignment.CenterVertically) {
+            Pic(n, 52.dp); Column(Modifier.weight(1f).padding(start = 16.dp)) { Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) { Text(n, style = Y.titleLarge); Tags(n) }; Text(works, style = Y.bodyMedium, color = C.onSurfaceVariant) }
         }
-        Row(Modifier.padding(horizontal = edge), horizontalArrangement = Arrangement.spacedBy(8.dp)) { Button(onClick = {}, modifier = Modifier.weight(1f).height(44.dp)) { Text("Abrir") }; if (fresh) Btn("Atualizar", null, Modifier.weight(1f).height(44.dp)) }
-        Spacer(Modifier.height(8.dp))
-        if (!fresh) { listOf("Português" to true, "Espanhol" to true, "Inglês" to false).forEach { (t, on) -> Opt(t) { Flip(on) } }; TachiDivider(Modifier.padding(vertical = 6.dp)) }
-        Opt("Fixar no topo") { Flip(fresh) }; Opt("Modo anônimo") { Flip(false) }; Opt("Configurações"); Opt("Abrir o site"); Opt("Desinstalar", true)
-        Text(if (fresh) "Versão 1.4.20, do repositório Costa" else "Versão 1.4.11, do repositório Costa", style = Y.bodySmall, color = C.onSurfaceVariant, modifier = Modifier.padding(start = edge, top = 6.dp, bottom = 6.dp))
+        Buttons(update); Spacer(Modifier.height(10.dp))
+        if (langs != null) Opt("Idiomas", langs) { Next() }
+        Opt("Fixar no topo") { Flip(update) }; Opt("Modo anônimo") { Flip(false) }; Opt("Configurações"); Opt("Abrir o site")
+        Text("Versão $version, do repositório Costa", style = Y.bodySmall, color = C.onSurfaceVariant, modifier = Modifier.padding(start = edge, top = 6.dp, bottom = 6.dp))
+    }
+    /** The languages are a page of the same drawer, with what is on first. */
+    @Composable private fun Languages() = Column {
+        Row(Modifier.fillMaxWidth().padding(start = edge - 12.dp).height(48.dp), verticalAlignment = Alignment.CenterVertically) { TachiIconButton(icon = Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "", onClick = {}); Spacer(Modifier.width(4.dp)); Text("Idiomas", style = Y.titleMedium) }
+        listOf("Inglês", "Português").forEach { Opt(it) { Flip(true) } }; TachiDivider(Modifier.padding(vertical = 6.dp))
+        listOf("Alemão", "Árabe", "Búlgaro", "Catalão", "Chinês", "Coreano", "Espanhol", "Francês").forEach { Opt(it) { Flip(false) } }
     }
 }

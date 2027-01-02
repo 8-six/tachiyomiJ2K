@@ -18,22 +18,20 @@ Os `MockX.kt` são as peças comuns. Cada `XMockTest.kt` é uma tela.
 
 ## Extensões: `ExtensionsMockTest`
 
-Aprovado o modelo 1, uma linha para cada extensão.
+Aprovado: uma linha para cada extensão, igual à do capítulo na página da obra (`ChapterItem`). Nos detalhes, Atualizar
+fica em cima. Embaixo, Abrir e o ícone vermelho de desinstalar formam um grupo de botões.
 
-| Imagem      | O que mostra                                                     |
-| ----------- | ---------------------------------------------------------------- |
-| `c1`, `c1l` | a tela, no escuro e no claro                                     |
-| `c1o`       | o catálogo aberto na gaveta                                      |
-| `d1`, `d2`  | os detalhes, com um idioma e com vários: ainda sem o ajuste novo |
-| `c2` a `c4` | os modelos recusados                                             |
+Falta o dono escolher como a linha mostra que a extensão é de novels:
 
-O dono pediu mudanças que a maquete ainda não tem:
+| Imagem | Opção                                                              |
+| ------ | ------------------------------------------------------------------ |
+| `e1`   | etiqueta ao lado do nome, como a do +18; a que recomendamos        |
+| `e2`   | o ícone da Library (`LibraryNovelMark`) no canto do ícone da fonte |
 
-- A linha é a mesma do capítulo na página da obra (`ChapterItem`), com o nome como está hoje.
-- Novel é uma etiqueta, como o +18, ou o mesmo ícone da Library (`LibraryNovelMark`). Falta ele escolher.
-- Nos detalhes, Atualizar fica em cima. Embaixo, Abrir e um botão só com o ícone vermelho de desinstalar, juntos num
-  grupo de botões.
-- Com muitos idiomas, as ações continuam à mão. É o defeito 35 do [handoff](../../.agents/docs/HANDOFF.md).
+O sufixo `o` é o catálogo aberto, o `d` são os detalhes, e o `l` é o tema claro.
+
+Com muitos idiomas, os detalhes têm uma linha só, "Idiomas" (`m1`, `m1l`), que abre a lista na mesma gaveta (`m2`). É a
+saída para o defeito 35 do [handoff](../../.agents/docs/HANDOFF.md).
 
 ## Recentes: `RecentsMockTest`
 
@@ -48,17 +46,25 @@ Aprovadas as três abas, sem mudança:
 
 Histórico deixa de ser um item do ⋮, e a fila de downloads passa para a gaveta.
 
-### A gaveta de downloads
+### A gaveta de downloads: `RecentsDrawerMockTest`
 
-Aprovada com um capítulo por linha (`q2`). Ela mostra só os downloads em andamento. Fechada, tem uma linha com o
-progresso (`q1`); sem nada baixando, só a alça. Aberta e vazia, está em `q4`. `q3` foi recusada.
+Aprovada com um capítulo por linha. Ela mostra só os downloads em andamento. Fechada, tem uma linha com o progresso
+(`q1` de `RecentsMockTest`); sem nada baixando, só a alça.
 
-Falta desenhar o que o dono pediu por cima:
+Falta o dono escolher o grupo de botões:
 
-- As linhas se arrastam pela mesma alça de Categorias.
-- Um menu na linha leva o capítulo ou a série inteira ao topo ou ao fim da fila.
-- Pausar e Cancelar num grupo de botões, no lugar de "Cancelar tudo".
-- Uma carinha no vazio, sorteada de uma lista a cada vez. A Library vazia ganha a mesma coisa (`LibraryEmptyStates.kt`).
+| Imagem | Opção                                                               |
+| ------ | ------------------------------------------------------------------- |
+| `d1`   | Pausar largo e um X vermelho, como em Extensões; a que recomendamos |
+| `d2`   | Cancelar tudo e Pausar, por escrito e do mesmo tamanho              |
+| `d3`   | os dois só com ícone, na linha de cima da gaveta                    |
+
+`d1p` é pausado, e o sufixo `l` é o tema claro. O X cancela tudo, então pede confirmação. O resto é igual nas três:
+
+- `dd`: as linhas se arrastam pela mesma alça de Categorias.
+- `dm`: o menu leva o capítulo ou a série inteira ao início ou ao fim da fila, ou cancela.
+- `dv`, `dh`: o vazio da gaveta e o da Library, com uma carinha sorteada a cada vez. `df` tem as listas, uma para cada
+  caso. Hoje a Library vazia mostra um ícone (`LibraryEmptyStates.kt`).
 
 ## Gaveta da Library: `LibraryMockTest` e `LibraryDrawerMockTest`
 

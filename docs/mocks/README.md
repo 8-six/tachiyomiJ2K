@@ -11,6 +11,9 @@ docs/mocks/render.sh RecentsMockTest
 As imagens saem em `build/mocks`, uma para cada `@Test`, com o nome que ele tem. O script copia os arquivos para os
 testes da `:core:ui` e os tira de lá ao terminar. O código é rascunho: copie o desenho, não o código.
 
+As imagens já mostradas ao dono ficam com ele, numa página privada, e não no repositório. O hook de commit trata os
+`.kt` daqui como código e testa o projeto inteiro, o que demora: junte as mudanças de maquete num commit só.
+
 Os `MockX.kt` são as peças comuns. Cada `XMockTest.kt` é uma tela.
 
 ## Extensões: `ExtensionsMockTest`

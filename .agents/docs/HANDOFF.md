@@ -27,7 +27,9 @@ Populares/Novidades (`TachiFloatingSwitch`), o layout da Library por fonte (`Sou
 O banco está na versão 6. Quem instala não volta a um nightly antigo sem apagar os dados.
 
 **Combinado agora: só desenhos.** O dono pediu em 01/01/2027 para não escrever código novo. Só o que derruba o app ou
-perde dados se corrige sem perguntar. Quando ele liberar o código, siga a ordem abaixo.
+perde dados se corrige sem perguntar. Os desenhos que faltam, nesta ordem: alternativas da gaveta da Library (prontas,
+esperam a escolha), a linha e os detalhes de Extensões, e a gaveta de downloads. Quando ele liberar o código, siga a
+ordem abaixo.
 
 ## O que falta no código, na ordem
 

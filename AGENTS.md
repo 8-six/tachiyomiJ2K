@@ -3,8 +3,8 @@
 An Android manga and novel reader: TachiyomiJ2K rebuilt with Compose, Material 3 and Metro. The original, on `master`,
 is the reference for behavior and layout. Port what it does, not how it is built: `git show origin/master:<path>`.
 
-Read [the handoff](.agents/docs/HANDOFF.md) first, and update it before you stop: it holds the state and what is
-missing.
+Read [the handoff](.agents/docs/HANDOFF.md) first, and update it before you stop: it holds the state, what is missing
+and what the owner decided. The designs that wait to be built are in [docs/mocks](docs/mocks/README.md).
 
 Skills live in `.agents/skills`. Load `kotlin` before touching Kotlin, Gradle scripts included, `compose` as well before
 touching a screen, `device-qa` before running the app on a device, and `anti-slop` before writing anything, this file
@@ -92,8 +92,7 @@ Every new string goes in `values` and `values-pt-rBR` together.
 
 ## Commits
 
-Work on a branch of your own. Whoever integrates reviews it and puts about three reviewed commits at a time in `next`,
-without waiting for the CI of the last batch. A red CI comes before any new batch. A change to the CI, the release or a
-lint rule needs the owner's yes first. Conventional commit with only a subject, unsigned, without trailers;
-`scripts/hooks/commit-msg` refuses any other. A push to `next` that touches more than Markdown publishes the
-`tachi-nightly` prerelease.
+Work on a branch of your own. Each finished item goes to `next` at once, reviewed, without waiting for the CI of the
+last one. A red CI comes before any new item. A change to the CI, the release or a lint rule needs the owner's yes
+first. Conventional commit with only a subject, unsigned, without trailers; `scripts/hooks/commit-msg` refuses any
+other. A push to `next` that touches more than Markdown publishes the `tachi-nightly` prerelease.
